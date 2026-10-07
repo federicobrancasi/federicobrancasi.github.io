@@ -1,28 +1,21 @@
 import * as THREE from 'three';
 import { formatBadgePeriod, type BadgeEntry } from '@/content/badges';
 import { PERSONAL_INFO } from '@/constants';
-import {
-  CARD_CENTER_Y,
-  CARD_HEIGHT,
-  CARD_WIDTH,
-  HOLDER_HEIGHT,
-  HOLDER_RADIUS,
-  HOLDER_WIDTH,
-  HOLE_RADIUS,
-  HOLE_X,
-  SLOT_HEIGHT,
-  SLOT_WIDTH,
-  SLOT_Y,
-} from './dimensions';
+import type { BadgeDimensions } from './dimensions';
 
 export const BADGE_FONTS = {
   mono: '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
   sans: 'Inter, system-ui, sans-serif',
 };
 
-const CARD_PX_WIDTH = 1024;
-const CARD_PX_HEIGHT = Math.round((CARD_PX_WIDTH * CARD_HEIGHT) / CARD_WIDTH);
+/** Generated card faces are 1024 px on their short side, like the photographed ones. */
+const CARD_PX_SHORT = 1024;
 const PAPER = '#F2F2EE';
+
+function cardCanvasSize(dimensions: BadgeDimensions) {
+  const scale = CARD_PX_SHORT / Math.min(dimensions.cardWidth, dimensions.cardHeight);
+  return { width: Math.round(dimensions.cardWidth * scale), height: Math.round(dimensions.cardHeight * scale) };
+}
 
 function createContext(width: number, height: number): CanvasRenderingContext2D {
   const canvas = document.createElement('canvas');
@@ -82,23 +75,24 @@ function drawSpecimenStamp(context: CanvasRenderingContext2D, color: string, x: 
   context.restore();
 }
 
-/** Front of a badge we don't have a photo of yet: same proportions as the Microsoft card, clearly marked. */
-export function createPlaceholderFront(badge: BadgeEntry): THREE.CanvasTexture {
-  const context = createContext(CARD_PX_WIDTH, CARD_PX_HEIGHT);
-  const bandHeight = Math.round(CARD_PX_HEIGHT * 0.56);
+/** Front of a badge we don't have a photo of yet: same proportions as a real card, clearly marked. */
+export function createPlaceholderFront(badge: BadgeEntry, dimensions: BadgeDimensions): THREE.CanvasTexture {
+  const { width, height } = cardCanvasSize(dimensions);
+  const context = createContext(width, height);
+  const bandHeight = Math.round(height * 0.56);
 
   context.fillStyle = PAPER;
-  context.fillRect(0, 0, CARD_PX_WIDTH, CARD_PX_HEIGHT);
+  context.fillRect(0, 0, width, height);
   context.fillStyle = badge.accent;
-  context.fillRect(0, 0, CARD_PX_WIDTH, bandHeight);
+  context.fillRect(0, 0, width, bandHeight);
 
   context.fillStyle = '#FFFFFF';
   context.font = `700 104px ${BADGE_FONTS.sans}`;
   context.fillText(badge.org, 88, 190);
 
-  const centerX = CARD_PX_WIDTH / 2;
+  const centerX = width / 2;
   const centerY = bandHeight * 0.6;
-  const radius = 230;
+  const radius = Math.min(230, bandHeight * 0.36);
   context.save();
   context.beginPath();
   context.arc(centerX, centerY, radius, 0, Math.PI * 2);
@@ -126,21 +120,25 @@ export function createPlaceholderFront(badge: BadgeEntry): THREE.CanvasTexture {
   context.fillText(badge.experience.role.toUpperCase(), 88, bandHeight + 380);
   context.fillText(formatBadgePeriod(badge.experience.period), 88, bandHeight + 440);
 
-  drawSpecimenStamp(context, badge.accent, CARD_PX_WIDTH * 0.64, CARD_PX_HEIGHT * 0.9);
+  drawSpecimenStamp(context, badge.accent, width * 0.64, height * 0.9);
   addGrain(context);
   return toTexture(context);
 }
 
-/** Back of a placeholder badge: a small spec sheet instead of a real credential's markings. */
-export function createPlaceholderBack(badge: BadgeEntry): THREE.CanvasTexture {
-  const context = createContext(CARD_PX_WIDTH, CARD_PX_HEIGHT);
+/**
+ * Back of a badge without a back photo: a small spec sheet rather than a real credential's markings.
+ * Placeholders are additionally marked as specimens.
+ */
+export function createSpecBack(badge: BadgeEntry, dimensions: BadgeDimensions, specimen: boolean): THREE.CanvasTexture {
+  const { width, height } = cardCanvasSize(dimensions);
+  const context = createContext(width, height);
   context.fillStyle = PAPER;
-  context.fillRect(0, 0, CARD_PX_WIDTH, CARD_PX_HEIGHT);
+  context.fillRect(0, 0, width, height);
 
   context.fillStyle = '#1E1E1C';
   context.font = `600 40px ${BADGE_FONTS.mono}`;
   context.fillText(`${badge.code} / ${badge.title}`, 88, 230);
-  context.fillRect(88, 266, CARD_PX_WIDTH - 176, 3);
+  context.fillRect(88, 266, width - 176, 3);
 
   const rows: Array<[string, string]> = [
     ['HOLDER', PERSONAL_INFO.name],
@@ -160,9 +158,9 @@ export function createPlaceholderBack(badge: BadgeEntry): THREE.CanvasTexture {
 
   context.fillStyle = '#6A6964';
   context.font = `400 24px ${BADGE_FONTS.mono}`;
-  context.fillText('SPECIMEN — NOT A VALID CREDENTIAL', 88, CARD_PX_HEIGHT - 120);
+  context.fillText(specimen ? 'SPECIMEN — NOT A VALID CREDENTIAL' : `${badge.org.toUpperCase()} / ${badge.city.toUpperCase()}`, 88, height - 120);
   context.fillStyle = badge.accent;
-  context.fillRect(0, CARD_PX_HEIGHT - 44, CARD_PX_WIDTH, 44);
+  context.fillRect(0, height - 44, width, 44);
 
   addGrain(context);
   return toTexture(context);
@@ -193,21 +191,22 @@ export function createLanyardTexture(badge: BadgeEntry): THREE.CanvasTexture {
 }
 
 /** Clear vinyl sleeve: mostly transparent, with a frosted zip strip, a rim and outlined holes. */
-export function createHolderTexture(): THREE.CanvasTexture {
-  const scale = 512 / HOLDER_WIDTH;
-  const width = 512;
-  const height = Math.round(HOLDER_HEIGHT * scale);
+export function createHolderTexture(dimensions: BadgeDimensions): THREE.CanvasTexture {
+  const { holderWidth, holderHeight, holderRadius, cardCenterY, cardHeight, slotY, slotWidth, slotHeight, holeX, holeRadius } = dimensions;
+  const scale = 512 / Math.min(holderWidth, holderHeight);
+  const width = Math.round(holderWidth * scale);
+  const height = Math.round(holderHeight * scale);
   const context = createContext(width, height);
-  const toX = (x: number) => (x + HOLDER_WIDTH / 2) * scale;
-  const toY = (y: number) => (HOLDER_HEIGHT / 2 - y) * scale;
-  const radius = HOLDER_RADIUS * scale;
+  const toX = (x: number) => (x + holderWidth / 2) * scale;
+  const toY = (y: number) => (holderHeight / 2 - y) * scale;
+  const radius = holderRadius * scale;
 
   context.fillStyle = 'rgba(255, 255, 255, 0.012)';
   context.beginPath();
   context.roundRect(0, 0, width, height, radius);
   context.fill();
 
-  const stripBottom = toY(CARD_CENTER_Y + CARD_HEIGHT / 2) - 6;
+  const stripBottom = toY(cardCenterY + cardHeight / 2) - 6;
   context.fillStyle = 'rgba(255, 255, 255, 0.2)';
   context.fillRect(0, 0, width, stripBottom);
   context.fillStyle = 'rgba(255, 255, 255, 0.6)';
@@ -228,14 +227,14 @@ export function createHolderTexture(): THREE.CanvasTexture {
 
   context.strokeStyle = 'rgba(255, 255, 255, 0.75)';
   context.lineWidth = 3;
-  const slotRadius = (SLOT_HEIGHT / 2) * scale + 1.5;
-  const slotHalf = ((SLOT_WIDTH - SLOT_HEIGHT) / 2) * scale;
+  const slotRadius = (slotHeight / 2) * scale + 1.5;
+  const slotHalf = ((slotWidth - slotHeight) / 2) * scale;
   context.beginPath();
-  context.roundRect(toX(0) - slotHalf - slotRadius, toY(SLOT_Y) - slotRadius, (slotHalf + slotRadius) * 2, slotRadius * 2, slotRadius);
+  context.roundRect(toX(0) - slotHalf - slotRadius, toY(slotY) - slotRadius, (slotHalf + slotRadius) * 2, slotRadius * 2, slotRadius);
   context.stroke();
-  for (const x of [-HOLE_X, HOLE_X]) {
+  for (const x of [-holeX, holeX]) {
     context.beginPath();
-    context.arc(toX(x), toY(SLOT_Y), HOLE_RADIUS * scale + 1.5, 0, Math.PI * 2);
+    context.arc(toX(x), toY(slotY), holeRadius * scale + 1.5, 0, Math.PI * 2);
     context.stroke();
   }
 

@@ -6,13 +6,14 @@ import {
   CuboidCollider,
   RigidBody,
   interactionGroups,
+  useBeforePhysicsStep,
   useRopeJoint,
   useSphericalJoint,
   type RapierRigidBody,
 } from '@react-three/rapier';
-import { MeshLineGeometry, MeshLineMaterial } from 'meshline';
 import { BadgeCard, type BadgeCardTextures } from './BadgeCard';
-import { HOLDER_HEIGHT, HOLDER_WIDTH, JOINT_Y, SEGMENT_COUNT, SEGMENT_LENGTH } from './dimensions';
+import { SEGMENT_COUNT, SEGMENT_LENGTH, type BadgeDimensions } from './dimensions';
+import { StrapRibbon, createStrapHardwareGeometries } from './strap';
 
 /** Per-badge values written every frame by the physics and read by the HTML overlay, without React renders. */
 export interface BadgeTelemetry {
@@ -25,14 +26,18 @@ export interface LanyardTextures extends BadgeCardTextures {
   band: THREE.Texture;
 }
 
+/** Fixed physics step. Forces and kinematic targets are applied per step, so motion is frame-rate independent. */
+export const PHYSICS_STEP = 1 / 60;
+
 interface LanyardProps {
   index: number;
+  dimensions: BadgeDimensions;
   /** Where the lanyard's top anchor should be; it springs there, which drives drop-ins and re-centering. */
   target: THREE.Vector3Tuple;
   /** Anchor height used while the badge is parked above the viewport. */
   parkY: number;
   textures: LanyardTextures;
-  /** Studio environment for the printed faces, which use it at a lower intensity than the metal and plastic. */
+  /** Studio environment for the printed surfaces, which use it at a lower intensity than the metal. */
   environment: THREE.Texture | null;
   reducedMotion: boolean;
   telemetry: MutableRefObject<BadgeTelemetry>;
@@ -52,69 +57,81 @@ interface PointerGesture {
 
 const SEGMENT_GROUPS = interactionGroups([1], []);
 const CARD_GROUPS = interactionGroups([0], [0]);
+// A light rope and a heavier badge, but within ~6x of each other so the joints stay stiff.
+const SEGMENT_MASS = 0.03;
+const CARD_MASS = 0.18;
 const SPRING_STIFFNESS = 42;
 const SPRING_DAMPING = 9.5;
-const BAND_REPEAT = 3;
+/** How strongly a spun badge turns back to show its front. */
+const FACE_FRONT = 0.25;
 
-// Scratch objects; frame callbacks run one after another, so they can be shared between lanyards.
+// Scratch objects; frame and step callbacks run one after another, so lanyards can share them.
 const scratch = new THREE.Vector3();
 const hit = new THREE.Vector3();
-const angular = new THREE.Vector3();
+const eye = new THREE.Vector3();
 const quaternion = new THREE.Quaternion();
 const euler = new THREE.Euler();
 const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
 const raycaster = new THREE.Raycaster();
 const ZERO = { x: 0, y: 0, z: 0 };
 
-export const Lanyard: React.FC<LanyardProps> = ({ index, target, parkY, textures, environment, reducedMotion, telemetry, onFocus }) => {
+export const Lanyard: React.FC<LanyardProps> = ({
+  index,
+  dimensions,
+  target,
+  parkY,
+  textures,
+  environment,
+  reducedMotion,
+  telemetry,
+  onFocus,
+}) => {
   const anchor = useRef<RapierRigidBody>(null);
   const j1 = useRef<RapierRigidBody>(null);
   const j2 = useRef<RapierRigidBody>(null);
   const j3 = useRef<RapierRigidBody>(null);
   const card = useRef<RapierRigidBody>(null);
+  const cardVisual = useRef<THREE.Group>(null);
+  const strapMesh = useRef<THREE.Mesh>(null);
+  const hardware = useRef<THREE.Group>(null);
 
   const [targetX, targetY, targetZ] = target;
   const [initial] = useState(() => new THREE.Vector3(targetX, reducedMotion ? targetY : parkY, targetZ));
   const goal = useRef(new THREE.Vector3(targetX, targetY, targetZ));
   const spring = useRef({ position: initial.clone(), velocity: new THREE.Vector3() });
   const smoothed = useRef<[THREE.Vector3, THREE.Vector3] | null>(null);
+  const pivot = useRef(new THREE.Vector3());
   const gesture = useRef<PointerGesture | null>(null);
   const pendingSpin = useRef<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const getState = useThree((state) => state.get);
 
   useRopeJoint(anchor, j1, [[0, 0, 0], [0, 0, 0], SEGMENT_LENGTH]);
   useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], SEGMENT_LENGTH]);
   useRopeJoint(j2, j3, [[0, 0, 0], [0, 0, 0], SEGMENT_LENGTH]);
-  useSphericalJoint(j3, card, [[0, 0, 0], [0, JOINT_Y, 0]]);
+  useSphericalJoint(j3, card, [[0, 0, 0], [0, dimensions.pivotY, 0]]);
 
-  const size = useThree((state) => state.size);
-  const curve = useMemo(() => {
-    const result = new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]);
-    result.curveType = 'chordal';
-    return result;
-  }, []);
-  const band = useMemo(() => {
-    const geometry = new MeshLineGeometry();
-    const material = new MeshLineMaterial({
-      color: new THREE.Color('#FFFFFF'),
-      lineWidth: 1,
-      resolution: new THREE.Vector2(1, 1),
-      useMap: 1,
-      map: textures.band,
-      repeat: new THREE.Vector2(-BAND_REPEAT, 1),
-    });
-    return { geometry, material };
-  }, [textures.band]);
+  const ribbon = useMemo(() => new StrapRibbon(), []);
+  const strapMaterial = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        map: textures.band,
+        roughness: 0.85,
+        side: THREE.DoubleSide,
+        envMap: environment,
+        envMapIntensity: 0.35,
+      }),
+    [environment, textures.band],
+  );
+  const hardwareParts = useMemo(
+    () => ({ ...createStrapHardwareGeometries(), metal: new THREE.MeshStandardMaterial({ color: '#E6E6E6', metalness: 1, roughness: 0.28 }) }),
+    [],
+  );
 
-  useEffect(() => () => {
-    band.geometry.dispose();
-    band.material.dispose();
-  }, [band]);
-
-  useEffect(() => {
-    band.material.resolution.set(size.width, size.height);
-  }, [band, size.width, size.height]);
+  useEffect(() => () => ribbon.dispose(), [ribbon]);
+  useEffect(() => () => strapMaterial.dispose(), [strapMaterial]);
+  useEffect(() => () => Object.values(hardwareParts).forEach((part) => part.dispose()), [hardwareParts]);
 
   useEffect(() => {
     if (hovered) {
@@ -126,6 +143,7 @@ export const Lanyard: React.FC<LanyardProps> = ({ index, target, parkY, textures
   }, [hovered, dragging]);
 
   const bodies = () => [anchor.current, j1.current, j2.current, j3.current, card.current];
+  const wakeAll = () => bodies().forEach((body) => body?.wakeUp());
 
   /** Teleports the whole lanyard so it hangs still below the given anchor (used when motion is reduced). */
   const hangFrom = (point: THREE.Vector3) => {
@@ -137,7 +155,7 @@ export const Lanyard: React.FC<LanyardProps> = ({ index, target, parkY, textures
     spring.current.velocity.set(0, 0, 0);
     anchorBody.setTranslation(point, true);
     rest.forEach((body, segment) => {
-      const drop = segment < SEGMENT_COUNT ? (segment + 1) * SEGMENT_LENGTH : SEGMENT_COUNT * SEGMENT_LENGTH + JOINT_Y;
+      const drop = segment < SEGMENT_COUNT ? (segment + 1) * SEGMENT_LENGTH : SEGMENT_COUNT * SEGMENT_LENGTH + dimensions.pivotY;
       body!.setTranslation({ x: point.x, y: point.y - drop, z: point.z }, true);
       body!.setLinvel(ZERO, true);
       body!.setAngvel(ZERO, true);
@@ -155,21 +173,19 @@ export const Lanyard: React.FC<LanyardProps> = ({ index, target, parkY, textures
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetX, targetY, targetZ, reducedMotion]);
 
-  const wakeAll = () => bodies().forEach((body) => body?.wakeUp());
-
-  useFrame((state, delta) => {
+  // Everything that moves bodies runs once per fixed physics step, never per rendered frame.
+  useBeforePhysicsStep(() => {
     const anchorBody = anchor.current;
     const cardBody = card.current;
-    if (!anchorBody || !cardBody || !j1.current || !j2.current || !j3.current) {
+    if (!anchorBody || !cardBody) {
       return;
     }
-    const dt = Math.min(delta, 1 / 30);
 
     const { position, velocity } = spring.current;
     if (!reducedMotion) {
       scratch.copy(goal.current).sub(position).multiplyScalar(SPRING_STIFFNESS).addScaledVector(velocity, -SPRING_DAMPING);
-      velocity.addScaledVector(scratch, dt);
-      position.addScaledVector(velocity, dt);
+      velocity.addScaledVector(scratch, PHYSICS_STEP);
+      position.addScaledVector(velocity, PHYSICS_STEP);
     }
     anchorBody.setNextKinematicTranslation(position);
     if (velocity.lengthSq() > 1e-4) {
@@ -178,44 +194,59 @@ export const Lanyard: React.FC<LanyardProps> = ({ index, target, parkY, textures
 
     const active = gesture.current;
     if (active?.dragging) {
-      raycaster.setFromCamera(state.pointer, state.camera);
+      const { pointer, camera } = getState();
+      raycaster.setFromCamera(pointer, camera);
       plane.constant = -active.planeZ;
       if (raycaster.ray.intersectPlane(plane, hit)) {
-        wakeAll();
         cardBody.setNextKinematicTranslation({ x: hit.x - active.grabOffset.x, y: hit.y - active.grabOffset.y, z: active.planeZ });
+        wakeAll();
       }
+      return;
     }
-
-    if (pendingSpin.current !== null && cardBody.isDynamic()) {
+    if (!cardBody.isDynamic()) {
+      return;
+    }
+    if (pendingSpin.current !== null) {
       const direction = pendingSpin.current;
       pendingSpin.current = null;
       cardBody.setAngvel({ x: 0.4, y: direction * 13, z: 0 }, true);
       cardBody.setLinvel({ x: direction * 1.2, y: 1.5, z: 0 }, true);
       wakeAll();
     }
+    // Ease the badge back towards facing the viewer, so it settles front-side up after a spin.
+    const angular = cardBody.angvel();
+    const rotation = cardBody.rotation();
+    cardBody.setAngvel({ x: angular.x, y: angular.y - rotation.y * FACE_FRONT, z: angular.z }, false);
+  });
 
-    // Smooth the two middle rope points; this hides most jitter when the card is pulled hard.
-    const points = smoothed.current ?? [
-      new THREE.Vector3().copy(j1.current.translation()),
-      new THREE.Vector3().copy(j2.current.translation()),
-    ];
+  // Runs after the physics step (see updatePriority in BadgeWall), so it sees this frame's poses.
+  useFrame((state, delta) => {
+    const anchorBody = anchor.current;
+    const cardBody = card.current;
+    const visual = cardVisual.current;
+    if (!anchorBody || !cardBody || !j1.current || !j2.current || !visual || !strapMesh.current || !hardware.current) {
+      return;
+    }
+
+    // Smooth the two upper rope points; this hides most jitter when the badge is pulled hard.
+    const points = smoothed.current ?? [new THREE.Vector3().copy(j1.current.translation()), new THREE.Vector3().copy(j2.current.translation())];
     smoothed.current = points;
     [j1.current, j2.current].forEach((body, i) => {
       scratch.copy(body.translation());
       const distance = THREE.MathUtils.clamp(points[i].distanceTo(scratch), 0.1, 1);
-      points[i].lerp(scratch, Math.min(1, dt * (10 + distance * 40)));
+      points[i].lerp(scratch, Math.min(1, delta * (10 + distance * 40)));
     });
-    curve.points[0].copy(j3.current.translation());
-    curve.points[1].copy(points[1]);
-    curve.points[2].copy(points[0]);
-    curve.points[3].copy(anchorBody.translation());
-    band.geometry.setPoints(curve.getPoints(32));
 
-    // Ease the card back towards facing the viewer, so it settles front-side up after a spin.
-    angular.copy(cardBody.angvel());
+    // The strap ends at the swivel exactly where the badge is drawn this frame (with physics interpolation),
+    // so the strap and the clip can never drift apart.
+    visual.updateWorldMatrix(true, false);
+    pivot.current.set(0, dimensions.pivotY, 0).applyMatrix4(visual.matrixWorld);
+    state.camera.getWorldPosition(eye);
+    ribbon.update(pivot.current, points[1], points[0], scratch.copy(anchorBody.translation()), eye, hardware.current);
+    strapMesh.current.visible = true;
+    hardware.current.visible = true;
+
     const rotation = cardBody.rotation();
-    cardBody.setAngvel({ x: angular.x, y: angular.y - rotation.y * 0.25, z: angular.z }, false);
-
     quaternion.set(rotation.x, rotation.y, rotation.z, rotation.w);
     euler.setFromQuaternion(quaternion, 'YXZ');
     telemetry.current.yaw[index] = (THREE.MathUtils.radToDeg(euler.y) + 360) % 360;
@@ -295,35 +326,47 @@ export const Lanyard: React.FC<LanyardProps> = ({ index, target, parkY, textures
           position={[initial.x, initial.y - (segment + 1) * SEGMENT_LENGTH, initial.z]}
           {...segmentProps}
         >
-          <BallCollider args={[0.1]} collisionGroups={SEGMENT_GROUPS} />
+          <BallCollider args={[0.1]} mass={SEGMENT_MASS} collisionGroups={SEGMENT_GROUPS} />
         </RigidBody>
       ))}
       <RigidBody
         ref={card}
         type={dragging ? 'kinematicPosition' : 'dynamic'}
-        position={[initial.x, initial.y - SEGMENT_COUNT * SEGMENT_LENGTH - JOINT_Y, initial.z]}
+        position={[initial.x, initial.y - SEGMENT_COUNT * SEGMENT_LENGTH - dimensions.pivotY, initial.z]}
         {...segmentProps}
       >
-        <CuboidCollider args={[HOLDER_WIDTH / 2, HOLDER_HEIGHT / 2, 0.02]} collisionGroups={CARD_GROUPS} />
-        <BadgeCard
-          textures={textures}
-          environment={environment}
-          onPointerOver={(event) => {
-            event.stopPropagation();
-            setHovered(true);
-            const dragged = telemetry.current.dragging;
-            if (dragged === null || dragged === index) {
-              onFocus(index);
-            }
-          }}
-          onPointerOut={() => setHovered(false)}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={(event) => endGesture(event, false)}
-          onPointerCancel={(event) => endGesture(event, true)}
+        <CuboidCollider
+          args={[dimensions.holderWidth / 2, dimensions.holderHeight / 2, 0.02]}
+          mass={CARD_MASS}
+          collisionGroups={CARD_GROUPS}
         />
+        <group ref={cardVisual}>
+          <BadgeCard
+            dimensions={dimensions}
+            textures={textures}
+            environment={environment}
+            onPointerOver={(event) => {
+              event.stopPropagation();
+              setHovered(true);
+              const dragged = telemetry.current.dragging;
+              if (dragged === null || dragged === index) {
+                onFocus(index);
+              }
+            }}
+            onPointerOut={() => setHovered(false)}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={(event) => endGesture(event, false)}
+            onPointerCancel={(event) => endGesture(event, true)}
+          />
+        </group>
       </RigidBody>
-      <mesh geometry={band.geometry} material={band.material} frustumCulled={false} />
+      {/* Hidden until the first update has posed them, so they never flash at the origin. */}
+      <mesh ref={strapMesh} geometry={ribbon.geometry} material={strapMaterial} castShadow frustumCulled={false} visible={false} />
+      <group ref={hardware} visible={false}>
+        <mesh geometry={hardwareParts.crimp} material={hardwareParts.metal} castShadow />
+        <mesh geometry={hardwareParts.ring} material={hardwareParts.metal} castShadow />
+      </group>
     </>
   );
 };

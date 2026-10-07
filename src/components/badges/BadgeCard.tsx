@@ -1,23 +1,8 @@
 import React, { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import type { GroupProps } from '@react-three/fiber';
-import {
-  CARD_CENTER_Y,
-  CARD_DEPTH,
-  CARD_HEIGHT,
-  CARD_RADIUS,
-  CARD_WIDTH,
-  HOLDER_GAP,
-  HOLDER_HEIGHT,
-  HOLDER_RADIUS,
-  HOLDER_WIDTH,
-  HOLE_RADIUS,
-  HOLE_X,
-  JOINT_Y,
-  SLOT_HEIGHT,
-  SLOT_WIDTH,
-  SLOT_Y,
-} from './dimensions';
+import { RING_RADIUS, WIRE_RADIUS, type BadgeDimensions } from './dimensions';
+import { normalizeUVs, roundedRect } from './geometry';
 
 export interface BadgeCardTextures {
   front: THREE.Texture;
@@ -26,70 +11,71 @@ export interface BadgeCardTextures {
 }
 
 interface BadgeCardProps extends GroupProps {
+  dimensions: BadgeDimensions;
   textures: BadgeCardTextures;
   environment: THREE.Texture | null;
 }
 
-function roundedRect(path: THREE.Path, width: number, height: number, radius: number, centerY = 0) {
-  const x = -width / 2;
-  const y = centerY - height / 2;
-  path.moveTo(x + radius, y);
-  path.lineTo(x + width - radius, y);
-  path.absarc(x + width - radius, y + radius, radius, -Math.PI / 2, 0, false);
-  path.lineTo(x + width, y + height - radius);
-  path.absarc(x + width - radius, y + height - radius, radius, 0, Math.PI / 2, false);
-  path.lineTo(x + radius, y + height);
-  path.absarc(x + radius, y + height - radius, radius, Math.PI / 2, Math.PI, false);
-  path.lineTo(x, y + radius);
-  path.absarc(x + radius, y + radius, radius, Math.PI, Math.PI * 1.5, false);
-}
+const BARREL_RADIUS = 0.026;
+const BARREL_HEIGHT = 0.075;
 
-/** ShapeGeometry UVs are in shape units; textures need 0..1 across the bounding box. */
-function normalizeUVs(geometry: THREE.BufferGeometry, width: number, height: number, centerY = 0) {
-  const position = geometry.getAttribute('position');
-  const uv = geometry.getAttribute('uv');
-  for (let i = 0; i < position.count; i++) {
-    uv.setXY(i, position.getX(i) / width + 0.5, (position.getY(i) - centerY) / height + 0.5);
-  }
-  uv.needsUpdate = true;
-}
+function createGeometries(dimensions: BadgeDimensions) {
+  const { cardWidth, cardHeight, cardRadius, cardDepth, holderWidth, holderHeight, holderRadius, holderGap } = dimensions;
+  const { slotY, slotWidth, slotHeight, holeX, holeRadius, pivotY } = dimensions;
 
-function createGeometries() {
   const cardShape = new THREE.Shape();
-  roundedRect(cardShape, CARD_WIDTH, CARD_HEIGHT, CARD_RADIUS);
+  roundedRect(cardShape, cardWidth, cardHeight, cardRadius);
 
-  const body = new THREE.ExtrudeGeometry(cardShape, { depth: CARD_DEPTH, bevelEnabled: false, curveSegments: 10 });
-  body.translate(0, 0, -CARD_DEPTH / 2);
+  const body = new THREE.ExtrudeGeometry(cardShape, { depth: cardDepth, bevelEnabled: false, curveSegments: 10 });
+  body.translate(0, 0, -cardDepth / 2);
 
   const face = new THREE.ShapeGeometry(cardShape, 10);
-  normalizeUVs(face, CARD_WIDTH, CARD_HEIGHT);
+  normalizeUVs(face, cardWidth, cardHeight);
 
   const holderShape = new THREE.Shape();
-  roundedRect(holderShape, HOLDER_WIDTH, HOLDER_HEIGHT, HOLDER_RADIUS);
+  roundedRect(holderShape, holderWidth, holderHeight, holderRadius);
   const slot = new THREE.Path();
-  roundedRect(slot, SLOT_WIDTH, SLOT_HEIGHT, SLOT_HEIGHT / 2 - 0.001, SLOT_Y);
+  roundedRect(slot, slotWidth, slotHeight, slotHeight / 2 - 0.001, slotY);
   holderShape.holes.push(slot);
-  for (const x of [-HOLE_X, HOLE_X]) {
+  for (const x of [-holeX, holeX]) {
     const hole = new THREE.Path();
-    hole.absarc(x, SLOT_Y, HOLE_RADIUS, 0, Math.PI * 2, true);
+    hole.absarc(x, slotY, holeRadius, 0, Math.PI * 2, true);
     holderShape.holes.push(hole);
   }
   const holder = new THREE.ShapeGeometry(holderShape, 12);
-  normalizeUVs(holder, HOLDER_WIDTH, HOLDER_HEIGHT);
+  normalizeUVs(holder, holderWidth, holderHeight);
 
-  const ring = new THREE.TorusGeometry(0.075, 0.014, 10, 28);
-  const clamp = new THREE.BoxGeometry(0.11, 0.22, 0.045);
-  const eye = new THREE.TorusGeometry(0.038, 0.011, 8, 20);
+  // Swivel barrel hanging from the strap's ring, and a wire J-hook from it through the sleeve's slot:
+  // down in front of the sleeve, around through the slot, and back up behind it.
+  const barrelTop = pivotY - RING_RADIUS + WIRE_RADIUS * 0.7;
+  const barrel = new THREE.CylinderGeometry(BARREL_RADIUS, BARREL_RADIUS, BARREL_HEIGHT, 16);
+  barrel.translate(0, barrelTop - BARREL_HEIGHT / 2, 0);
+  const barrelBottom = barrelTop - BARREL_HEIGHT;
+  const clearance = cardDepth / 2 + holderGap + WIRE_RADIUS + 0.004;
+  const hookPath = new THREE.CatmullRomCurve3(
+    [
+      new THREE.Vector3(0, barrelBottom + 0.01, 0),
+      new THREE.Vector3(0, barrelBottom - 0.04, clearance * 0.4),
+      new THREE.Vector3(0, slotY + 0.06, clearance),
+      new THREE.Vector3(0, slotY + 0.004, clearance),
+      new THREE.Vector3(0, slotY - 0.026, 0),
+      new THREE.Vector3(0, slotY + 0.004, -clearance),
+      new THREE.Vector3(0, slotY + 0.07, -clearance),
+    ],
+    false,
+    'centripetal',
+  );
+  const hook = new THREE.TubeGeometry(hookPath, 64, WIRE_RADIUS, 8, false);
 
-  return { body, face, holder, ring, clamp, eye };
+  return { body, face, holder, barrel, hook };
 }
 
 /**
- * Visual part of a badge: an ID-1 card with photographed or generated faces, inside a clear holder,
- * hanging from a metal clip. Physics lives in Lanyard; this only renders.
+ * Visual part of a badge: an ID-1 card with photographed or generated faces inside a clear sleeve,
+ * hooked onto the lanyard's swivel. Physics lives in Lanyard; this only renders.
  */
-export const BadgeCard: React.FC<BadgeCardProps> = ({ textures, environment, ...groupProps }) => {
-  const geometries = useMemo(createGeometries, []);
+export const BadgeCard: React.FC<BadgeCardProps> = ({ dimensions, textures, environment, ...groupProps }) => {
+  const geometries = useMemo(() => createGeometries(dimensions), [dimensions]);
   const materials = useMemo(() => {
     // Bound explicitly so envMapIntensity applies; together with the lights this sums to ~1 for true colors.
     const face = (map: THREE.Texture) =>
@@ -116,28 +102,27 @@ export const BadgeCard: React.FC<BadgeCardProps> = ({ textures, environment, ...
       back: face(textures.back),
       edge: new THREE.MeshStandardMaterial({ color: '#F4F4F2', roughness: 0.6, envMap: environment, envMapIntensity: 0.35 }),
       holder,
-      metal: new THREE.MeshStandardMaterial({ color: '#D2D2D2', metalness: 1, roughness: 0.26 }),
+      metal: new THREE.MeshStandardMaterial({ color: '#E6E6E6', metalness: 1, roughness: 0.28 }),
     };
   }, [environment, textures.back, textures.front, textures.holder]);
 
   useEffect(() => () => Object.values(geometries).forEach((geometry) => geometry.dispose()), [geometries]);
   useEffect(() => () => Object.values(materials).forEach((material) => material.dispose()), [materials]);
 
-  const faceOffset = CARD_DEPTH / 2 + 0.0008;
-  const holderOffset = CARD_DEPTH / 2 + HOLDER_GAP;
+  const faceOffset = dimensions.cardDepth / 2 + 0.0008;
+  const holderOffset = dimensions.cardDepth / 2 + dimensions.holderGap;
 
   return (
     <group {...groupProps}>
-      <group position={[0, CARD_CENTER_Y, 0]}>
+      <group position={[0, dimensions.cardCenterY, 0]}>
         <mesh geometry={geometries.body} material={materials.edge} castShadow />
         <mesh geometry={geometries.face} material={materials.front} position={[0, 0, faceOffset]} />
         <mesh geometry={geometries.face} material={materials.back} position={[0, 0, -faceOffset]} rotation={[0, Math.PI, 0]} />
       </group>
       <mesh geometry={geometries.holder} material={materials.holder} position={[0, 0, holderOffset]} renderOrder={1} />
       <mesh geometry={geometries.holder} material={materials.holder} position={[0, 0, -holderOffset]} rotation={[0, Math.PI, 0]} renderOrder={1} />
-      <mesh geometry={geometries.ring} material={materials.metal} position={[0, SLOT_Y + 0.02, 0]} rotation={[0, Math.PI / 2, 0]} castShadow />
-      <mesh geometry={geometries.clamp} material={materials.metal} position={[0, JOINT_Y - 0.15, 0]} castShadow />
-      <mesh geometry={geometries.eye} material={materials.metal} position={[0, JOINT_Y - 0.02, 0]} castShadow />
+      <mesh geometry={geometries.barrel} material={materials.metal} castShadow />
+      <mesh geometry={geometries.hook} material={materials.metal} castShadow />
     </group>
   );
 };

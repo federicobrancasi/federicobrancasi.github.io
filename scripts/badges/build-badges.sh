@@ -1,31 +1,48 @@
 #!/usr/bin/env bash
-# Rebuilds the Microsoft badge textures used by the /badges page.
+# Rebuilds the badge textures used by the /badges page.
 #
 # Usage:
-#   scripts/badges/build-microsoft-badge.sh <front-photo.heic>
+#   scripts/badges/build-badges.sh <cern-and-microsoft-photo.heic> <eth-legi-scan.jpg>
 #
-# The front is the real photo: perspective-corrected, color-graded, the employee number covered,
-# and all metadata (including GPS) stripped. The back is recreated from scratch because the photo of
-# it is blurry; its card serial and HID markings are intentionally left out.
+# Fronts are the real cards: flattened, color-corrected and stripped of all metadata (including GPS).
+# Identifiers are covered: the Microsoft employee number, the CERN card number and barcode, and the
+# ETH date of birth and student number (plus the scanner app's watermark and a glare spot).
+#
+# The Microsoft back is recreated because the photo of it is blurry; its card serial and HID markings are
+# intentionally left out. CERN and ETH backs are generated at runtime from src/content/badges.ts.
 #
 # The back uses Open Sans (SIL OFL), a close match for Segoe UI by the same designer. It is downloaded
 # from Google Fonts unless FONT_REGULAR and FONT_SEMIBOLD point to local TTF files.
 set -euo pipefail
 
-if [[ $# -ne 1 ]]; then
-	sed -n '2,13p' "$0" >&2
+if [[ $# -ne 2 ]]; then
+	sed -n '2,15p' "$0" >&2
 	exit 1
 fi
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
+process="$root/scripts/badges/process-badge-photo.sh"
 out="$root/public/badges"
 mkdir -p "$out"
 
-# Corners measured on IMG_0941 (3024x4032 after auto-orient), inset ~5px. The patch copies clean
-# blue from the left of the vertical "Brancasi 6598838" label over the number, keeping the surname.
-"$root/scripts/badges/process-badge-photo.sh" "$1" "$out/microsoft-front.webp" \
-	"536.5,474.7 2501.5,491.3 2494.9,3609.4 528.8,3613.2" \
-	"80x260+856+294@936,294"
+# Both cards are in one 3024x4032 photo (CERN left, Microsoft right). Corners were fitted to the card
+# edges and inset 3px; redactions are in texture pixels. CERN: card number, barcode, a pen mark.
+WHITE=300x60+20+800 "$process" "$1" "$out/cern-front.webp" \
+	"220.1,910.3 1473.5,928.8 1454.4,2914.8 193.4,2908.4" \
+	"310x62+20+500" \
+	"410x278+50+1320" \
+	"110x30+178+1594"
+
+WHITE=300x60+100+1540 "$process" "$1" "$out/microsoft-front.webp" \
+	"1627.0,939.4 2874.3,937.7 2883.1,2937.7 1616.7,2926.5" \
+	"66x250+940+290"
+
+# The Legi scan is already cropped to the card. Patches: date of birth, glare, then the study program,
+# student number and scanner watermark (which overlap, so they are cleared together).
+WHITE=600x14+60+846 "$process" "$2" "$out/eth-front.webp" full \
+	"355x85+470+595@105,595" \
+	"260x200+805+345@540,345" \
+	"855x130+50+865"
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

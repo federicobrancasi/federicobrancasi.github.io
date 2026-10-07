@@ -10,7 +10,7 @@ interface BadgeFallbackProps {
 export const BadgeFallback: React.FC<BadgeFallbackProps> = ({ badges, activeCount }) => (
   <div className="badges-fallback">
     {badges.slice(0, activeCount).map((badge) => (
-      <figure key={badge.id} className="badges-fallback-card">
+      <figure key={badge.id} className={`badges-fallback-card badges-fallback-card--${badge.orientation}`}>
         {badge.artwork.kind === 'photo' ? (
           <img src={badge.artwork.front} alt={`${badge.org} badge`} />
         ) : (

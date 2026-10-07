@@ -278,6 +278,10 @@ html.badges-snap body::before {
   margin: 0;
 }
 
+.badges-fallback-card--landscape {
+  width: min(348px, 41vw);
+}
+
 .badges-fallback-card img,
 .badges-fallback-placeholder {
   width: 100%;
@@ -285,6 +289,11 @@ html.badges-snap body::before {
   border-radius: 10px;
   object-fit: cover;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+}
+
+.badges-fallback-card--landscape img,
+.badges-fallback-card--landscape .badges-fallback-placeholder {
+  aspect-ratio: 85.6 / 54;
 }
 
 .badges-fallback-placeholder {

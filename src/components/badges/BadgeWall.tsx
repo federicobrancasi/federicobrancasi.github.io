@@ -2,10 +2,10 @@ import React, { Suspense, useEffect, useLayoutEffect, useMemo, useState, type Mu
 import * as THREE from 'three';
 import { Canvas, useLoader, useThree } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
-import type { BadgeEntry } from '@/content/badges';
-import { HOLDER_HEIGHT, HOLDER_WIDTH, JOINT_Y, SEGMENT_COUNT, SEGMENT_LENGTH } from './dimensions';
-import { Lanyard, type BadgeTelemetry, type LanyardTextures } from './Lanyard';
-import { createHolderTexture, createLanyardTexture, createPlaceholderBack, createPlaceholderFront } from './textures';
+import type { BadgeEntry, BadgeOrientation } from '@/content/badges';
+import { BADGE_DIMENSIONS, SEGMENT_COUNT, SEGMENT_LENGTH } from './dimensions';
+import { Lanyard, PHYSICS_STEP, type BadgeTelemetry, type LanyardTextures } from './Lanyard';
+import { createHolderTexture, createLanyardTexture, createPlaceholderFront, createSpecBack } from './textures';
 
 export interface BadgeWallProps {
   badges: BadgeEntry[];
@@ -18,8 +18,9 @@ export interface BadgeWallProps {
 
 const FOV = 25;
 const TAN_HALF_FOV = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-/** Distance from a lanyard's anchor down to the bottom edge of its hanging badge. */
-const HANGING_LENGTH = SEGMENT_COUNT * SEGMENT_LENGTH + JOINT_Y + HOLDER_HEIGHT / 2;
+/** Distance from a lanyard's anchor down to the bottom edge of the tallest hanging badge. */
+const HANGING_LENGTH =
+  SEGMENT_COUNT * SEGMENT_LENGTH + Math.max(...Object.values(BADGE_DIMENSIONS).map((d) => d.pivotY + d.holderHeight / 2));
 /** Anchors sit just above the top edge so the strap enters the frame from outside. */
 const ANCHOR_CLEARANCE = 0.5;
 const BOTTOM_MARGIN = 1.7;
@@ -27,27 +28,41 @@ const MIN_VISIBLE_HEIGHT = HANGING_LENGTH - ANCHOR_CLEARANCE + BOTTOM_MARGIN;
 
 interface WallLayout {
   cameraZ: number;
-  spacing: number;
+  /** Anchor x positions: rows[k] holds the slots of badges 0..k when k + 1 badges hang. */
+  rows: number[][];
   depthStep: number;
   restY: number;
   parkY: number;
+}
+
+/** Centers a row of badges with the given sleeve widths and gap between neighbours (negative overlaps). */
+function rowPositions(widths: number[], gap: number): number[] {
+  const xs = [0];
+  for (let i = 1; i < widths.length; i++) {
+    xs.push(xs[i - 1] + (widths[i - 1] + widths[i]) / 2 + gap);
+  }
+  const center = (xs[0] - widths[0] / 2 + xs[xs.length - 1] + widths[widths.length - 1] / 2) / 2;
+  return xs.map((x) => x - center);
 }
 
 /**
  * Fits the camera so the full row of badges is visible. On narrow screens the badges overlap and hang
  * at different depths, newest in front, instead of shrinking until they are unreadable.
  */
-function computeLayout(width: number, height: number, count: number): WallLayout {
+function computeLayout(width: number, height: number, badges: BadgeEntry[]): WallLayout {
   const aspect = width / Math.max(height, 1);
   const narrow = aspect < 0.9;
-  const spacing = narrow ? 1.05 : 2.35;
-  const margin = narrow ? 0.5 : 1.6;
-  const wallWidth = (count - 1) * spacing + HOLDER_WIDTH + margin;
+  const gap = narrow ? -0.8 : 0.6;
+  const margin = narrow ? 0.45 : 1.6;
+  const widths = badges.map((badge) => BADGE_DIMENSIONS[badge.orientation].holderWidth);
+  const rows = widths.map((_, i) => rowPositions(widths.slice(0, i + 1), gap));
+  const full = rows[rows.length - 1];
+  const wallWidth = full[full.length - 1] + widths[widths.length - 1] / 2 - (full[0] - widths[0] / 2) + margin;
   const visibleHeight = Math.max(MIN_VISIBLE_HEIGHT, wallWidth / aspect);
   const top = visibleHeight / 2;
   return {
     cameraZ: top / TAN_HALF_FOV,
-    spacing,
+    rows,
     depthStep: narrow ? 0.3 : 0.08,
     restY: top + ANCHOR_CLEARANCE,
     // High enough that parked badges' shadows stay out of view too.
@@ -58,31 +73,48 @@ function computeLayout(width: number, height: number, count: number): WallLayout
 /** Active badges are centered as a row; parked ones wait directly above the slot they will drop into. */
 function anchorTarget(layout: WallLayout, index: number, activeCount: number): THREE.Vector3Tuple {
   const active = index < activeCount;
-  const slots = active ? activeCount : index + 1;
-  return [(index - (slots - 1) / 2) * layout.spacing, active ? layout.restY : layout.parkY, index * layout.depthStep];
+  const row = layout.rows[active ? activeCount - 1 : index];
+  return [row[index], active ? layout.restY : layout.parkY, index * layout.depthStep];
 }
 
 function useBadgeTextures(badges: BadgeEntry[]): LanyardTextures[] {
   const gl = useThree((state) => state.gl);
   const photoUrls = useMemo(
-    () => badges.flatMap((badge) => (badge.artwork.kind === 'photo' ? [badge.artwork.front, badge.artwork.back] : [])),
+    () =>
+      badges.flatMap((badge) =>
+        badge.artwork.kind === 'photo' ? [badge.artwork.front, ...(badge.artwork.back ? [badge.artwork.back] : [])] : [],
+      ),
     [badges],
   );
   const photos = useLoader(THREE.TextureLoader, photoUrls);
 
   const generated = useMemo(() => {
-    const holder = createHolderTexture();
-    const perBadge = badges.map((badge) => ({
-      band: createLanyardTexture(badge),
-      front: badge.artwork.kind === 'placeholder' ? createPlaceholderFront(badge) : null,
-      back: badge.artwork.kind === 'placeholder' ? createPlaceholderBack(badge) : null,
-    }));
-    return { holder, perBadge };
+    const holders = new Map<BadgeOrientation, THREE.CanvasTexture>();
+    const holderFor = (orientation: BadgeOrientation) => {
+      let holder = holders.get(orientation);
+      if (!holder) {
+        holder = createHolderTexture(BADGE_DIMENSIONS[orientation]);
+        holders.set(orientation, holder);
+      }
+      return holder;
+    };
+    const perBadge = badges.map((badge) => {
+      const dimensions = BADGE_DIMENSIONS[badge.orientation];
+      const { artwork } = badge;
+      const placeholder = artwork.kind === 'placeholder';
+      return {
+        band: createLanyardTexture(badge),
+        holder: holderFor(badge.orientation),
+        front: placeholder ? createPlaceholderFront(badge, dimensions) : null,
+        back: placeholder || !artwork.back ? createSpecBack(badge, dimensions, placeholder) : null,
+      };
+    });
+    return { holders: [...holders.values()], perBadge };
   }, [badges]);
 
   useEffect(
     () => () => {
-      generated.holder.dispose();
+      generated.holders.forEach((holder) => holder.dispose());
       generated.perBadge.forEach((textures) => [textures.band, textures.front, textures.back].forEach((texture) => texture?.dispose()));
     },
     [generated],
@@ -97,12 +129,13 @@ function useBadgeTextures(badges: BadgeEntry[]): LanyardTextures[] {
     const photoByUrl = new Map(photoUrls.map((url, i) => [url, photos[i]]));
     return badges.map((badge, i) => {
       const own = generated.perBadge[i];
-      const front = badge.artwork.kind === 'photo' ? photoByUrl.get(badge.artwork.front) : own.front;
-      const back = badge.artwork.kind === 'photo' ? photoByUrl.get(badge.artwork.back) : own.back;
+      const { artwork } = badge;
+      const front = artwork.kind === 'photo' ? photoByUrl.get(artwork.front) : own.front;
+      const back = artwork.kind === 'photo' && artwork.back ? photoByUrl.get(artwork.back) : own.back;
       if (!front || !back) {
         throw new Error(`Missing textures for badge ${badge.id}`);
       }
-      return { front, back, holder: generated.holder, band: own.band };
+      return { front, back, holder: own.holder, band: own.band };
     });
   }, [badges, generated, gl, photoUrls, photos]);
 }
@@ -163,7 +196,7 @@ const Wall: React.FC<BadgeWallProps> = ({ badges, activeCount, reducedMotion, te
   const camera = useThree((state) => state.camera);
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
-  const layout = useMemo(() => computeLayout(width, height, badges.length), [width, height, badges.length]);
+  const layout = useMemo(() => computeLayout(width, height, badges), [width, height, badges]);
   const textures = useBadgeTextures(badges);
   const environment = useStudioEnvironment();
 
@@ -179,6 +212,7 @@ const Wall: React.FC<BadgeWallProps> = ({ badges, activeCount, reducedMotion, te
         <Lanyard
           key={badge.id}
           index={index}
+          dimensions={BADGE_DIMENSIONS[badge.orientation]}
           target={anchorTarget(layout, index, activeCount)}
           parkY={layout.parkY}
           textures={textures[index]}
@@ -227,7 +261,8 @@ const BadgeWall: React.FC<BadgeWallProps> = (props) => (
       <shadowMaterial transparent opacity={0.13} />
     </mesh>
     <Suspense fallback={null}>
-      <Physics gravity={[0, -40, 0]} timeStep={1 / 60} interpolate>
+      {/* Stepping before the default frame priority lets each Lanyard pose its strap from this frame's physics. */}
+      <Physics gravity={[0, -40, 0]} timeStep={PHYSICS_STEP} interpolate updatePriority={-1} numSolverIterations={8}>
         <Wall {...props} />
       </Physics>
     </Suspense>

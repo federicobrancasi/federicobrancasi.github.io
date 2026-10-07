@@ -2,9 +2,15 @@ import { experienceEntries, type ExperienceEntry } from './profile';
 
 export type BadgeId = 'microsoft' | 'cern' | 'eth';
 
-/** Real photos go through scripts/badges/process-badge-photo.sh; placeholders are drawn at runtime. */
+/** ID-1 cards come in both orientations; landscape ones hang in a landscape sleeve. */
+export type BadgeOrientation = 'portrait' | 'landscape';
+
+/**
+ * Real photos go through scripts/badges/process-badge-photo.sh. Without a back photo, the back is a
+ * generated spec sheet; placeholders (for badges without any photo yet) are drawn entirely at runtime.
+ */
 export type BadgeArtwork =
-  | { kind: 'photo'; front: string; back: string }
+  | { kind: 'photo'; front: string; back?: string }
   | { kind: 'placeholder' };
 
 export interface BadgeEntry {
@@ -13,14 +19,15 @@ export interface BadgeEntry {
   code: string;
   /** What kind of credential this is, e.g. "ACCESS BADGE". */
   title: string;
-  /** Short organization name used on lanyards and placeholder cards. */
+  /** Short organization name used on lanyards and generated cards. */
   org: string;
   /** City shown in the overlay footer. */
   city: string;
   /** Material line shown under the footer, Probst-style. */
   material: string;
+  orientation: BadgeOrientation;
   experience: ExperienceEntry;
-  /** Brand color used for placeholder cards and accents. */
+  /** Brand color used for generated cards and accents. */
   accent: string;
   lanyard: { color: string; textColor: string; text: string };
   artwork: BadgeArtwork;
@@ -42,7 +49,8 @@ export const badgeEntries: BadgeEntry[] = [
     title: 'ACCESS BADGE',
     org: 'Microsoft',
     city: 'Zurich',
-    material: 'PVC ID-1 / CLEAR HOLDER',
+    material: 'PVC ID-1 / CLEAR SLEEVE',
+    orientation: 'portrait',
     experience: findExperience('Microsoft'),
     accent: '#2B88D8',
     lanyard: { color: '#1C1C1C', textColor: '#F2F2F2', text: 'MICROSOFT' },
@@ -58,23 +66,25 @@ export const badgeEntries: BadgeEntry[] = [
     title: 'ACCESS CARD',
     org: 'CERN',
     city: 'Geneva',
-    material: 'SPECIMEN / PHOTO PENDING',
+    material: 'PVC ID-1 / CLEAR SLEEVE',
+    orientation: 'portrait',
     experience: findExperience('CERN'),
     accent: '#0053A1',
     lanyard: { color: '#0053A1', textColor: '#FFFFFF', text: 'CERN' },
-    artwork: { kind: 'placeholder' },
+    artwork: { kind: 'photo', front: '/badges/cern-front.webp' },
   },
   {
     id: 'eth',
     code: 'ETHZ—003',
-    title: 'ID CARD',
+    title: 'LEGI CARD',
     org: 'ETH Zürich',
     city: 'Zurich',
-    material: 'SPECIMEN / PHOTO PENDING',
+    material: 'PVC ID-1 / LANDSCAPE SLEEVE',
+    orientation: 'landscape',
     experience: findExperience('ETH Zurich'),
     accent: '#215CAF',
     lanyard: { color: '#111111', textColor: '#FFFFFF', text: 'ETH ZÜRICH' },
-    artwork: { kind: 'placeholder' },
+    artwork: { kind: 'photo', front: '/badges/eth-front.webp' },
   },
 ];
 
