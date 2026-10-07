@@ -117,3 +117,8 @@ Thumbs.db
 # Claude Code files
 .claude/
 
+# Raw badge photos embed GPS metadata; only the processed textures in public/badges are committed
+*.heic
+*.HEIC
+*.heif
+*.HEIF

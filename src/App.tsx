@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -12,6 +12,9 @@ import Projects from "./pages/Projects";
 import Movies from "./pages/Movies";
 import NotFound from "./pages/NotFound";
 import SimpleTest from "./pages/SimpleTest";
+
+// Lazy so the 3D stack (three.js + Rapier physics) only loads on the experimental badges page.
+const Badges = lazy(() => import('./pages/Badges'));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,6 +37,14 @@ const App: React.FC = () => (
           <Route path={ROUTES.RESUME} element={<Resume />} />
           <Route path={ROUTES.PROJECTS} element={<Projects />} />
           <Route path={ROUTES.MOVIES} element={<Movies />} />
+          <Route
+            path={ROUTES.BADGES}
+            element={
+              <Suspense fallback={<div className="min-h-screen bg-[#BFBEB8]" />}>
+                <Badges />
+              </Suspense>
+            }
+          />
           <Route path="/simple" element={<SimpleTest />} />
           <Route path="/test" element={<NotFound />} />
           <Route path="*" element={<NotFound />} />

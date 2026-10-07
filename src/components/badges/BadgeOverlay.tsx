@@ -1,0 +1,145 @@
+import React, { useEffect, useRef, type MutableRefObject } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { formatBadgePeriod, type BadgeEntry } from '@/content/badges';
+import type { BadgeTelemetry } from './Lanyard';
+
+interface BadgeOverlayProps {
+  badges: BadgeEntry[];
+  focusIndex: number;
+  activeCount: number;
+  telemetry: MutableRefObject<BadgeTelemetry>;
+  coarsePointer: boolean;
+}
+
+const GIZMO_ORIGIN = { x: 46, y: 52 };
+const GIZMO_LENGTH = 34;
+
+/** Oblique projection of a turntable axis frame: X right, Y receding down-left, Z up. */
+function projectAxis(x: number, y: number) {
+  return {
+    x: GIZMO_ORIGIN.x + (x - 0.55 * y) * GIZMO_LENGTH,
+    y: GIZMO_ORIGIN.y + 0.35 * y * GIZMO_LENGTH,
+  };
+}
+
+const twoDigits = (value: number) => String(value).padStart(2, '0');
+
+/**
+ * Technical-drawing annotations around the badge wall, after Josh Probst's "assembly study":
+ * corner crosshairs, a spec block for the focused badge, its figure number and a live rotation readout.
+ */
+export const BadgeOverlay: React.FC<BadgeOverlayProps> = ({ badges, focusIndex, activeCount, telemetry, coarsePointer }) => {
+  const badge = badges[focusIndex];
+  const theta = useRef<HTMLSpanElement>(null);
+  const axisX = useRef<SVGLineElement>(null);
+  const axisY = useRef<SVGLineElement>(null);
+  const labelX = useRef<SVGTextElement>(null);
+  const labelY = useRef<SVGTextElement>(null);
+  const focused = useRef(focusIndex);
+
+  useEffect(() => {
+    focused.current = focusIndex;
+  }, [focusIndex]);
+
+  useEffect(() => {
+    let frame = 0;
+    let shown = '';
+    const update = () => {
+      frame = requestAnimationFrame(update);
+      const yaw = telemetry.current.yaw[focused.current] ?? 0;
+      const text = `θ ${yaw.toFixed(1).padStart(5, '0')}°`;
+      if (text === shown) {
+        return;
+      }
+      shown = text;
+      if (theta.current) {
+        theta.current.textContent = text;
+      }
+      const radians = (yaw * Math.PI) / 180;
+      const x = projectAxis(Math.cos(radians), Math.sin(radians));
+      const y = projectAxis(-Math.sin(radians), Math.cos(radians));
+      axisX.current?.setAttribute('x2', x.x.toFixed(1));
+      axisX.current?.setAttribute('y2', x.y.toFixed(1));
+      axisY.current?.setAttribute('x2', y.x.toFixed(1));
+      axisY.current?.setAttribute('y2', y.y.toFixed(1));
+      labelX.current?.setAttribute('x', (x.x + 4).toFixed(1));
+      labelX.current?.setAttribute('y', (x.y + 3).toFixed(1));
+      labelY.current?.setAttribute('x', (y.x - 9).toFixed(1));
+      labelY.current?.setAttribute('y', (y.y + 9).toFixed(1));
+    };
+    frame = requestAnimationFrame(update);
+    return () => cancelAnimationFrame(frame);
+  }, [telemetry]);
+
+  const fade = {
+    initial: { opacity: 0, y: 4 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -4 },
+    transition: { duration: 0.22, ease: 'easeOut' as const },
+  };
+  const hasMore = activeCount < badges.length;
+
+  return (
+    <div className="badges-overlay">
+      <span className="badges-cross badges-cross--tl" />
+      <span className="badges-cross badges-cross--tr" />
+      <span className="badges-cross badges-cross--bl" />
+      <span className="badges-cross badges-cross--br" />
+
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={`tl-${badge.id}`} className="badges-corner badges-corner--tl" {...fade}>
+          <p className="badges-strong">
+            {badge.code} / {badge.title}
+          </p>
+          <dl className="badges-spec">
+            <dt>ROLE</dt>
+            <dd>{badge.experience.role.toUpperCase()}</dd>
+            <dt>ISSUED</dt>
+            <dd>{formatBadgePeriod(badge.experience.period)}</dd>
+          </dl>
+        </motion.div>
+      </AnimatePresence>
+
+      <div className="badges-corner badges-corner--tr">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.p key={`fig-${badge.id}`} className="badges-strong" {...fade}>
+            FIG. {twoDigits(focusIndex + 1)}
+          </motion.p>
+        </AnimatePresence>
+        <p className="badges-theta">
+          <span ref={theta}>θ 000.0°</span>
+        </p>
+      </div>
+
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={`bl-${badge.id}`} className="badges-corner badges-corner--bl" {...fade}>
+          <p className="badges-strong">
+            {badge.org.toUpperCase()} / {badge.city.toUpperCase()}
+          </p>
+          <p className="badges-muted">{badge.material}</p>
+        </motion.div>
+      </AnimatePresence>
+
+      <svg className="badges-gizmo" viewBox="0 0 92 92" style={{ color: badge.accent }} aria-hidden="true">
+        <line x1={GIZMO_ORIGIN.x} y1={GIZMO_ORIGIN.y} x2={GIZMO_ORIGIN.x} y2={GIZMO_ORIGIN.y - GIZMO_LENGTH} />
+        <line ref={axisX} x1={GIZMO_ORIGIN.x} y1={GIZMO_ORIGIN.y} x2={GIZMO_ORIGIN.x + GIZMO_LENGTH} y2={GIZMO_ORIGIN.y} />
+        <line ref={axisY} x1={GIZMO_ORIGIN.x} y1={GIZMO_ORIGIN.y} x2={GIZMO_ORIGIN.x - 19} y2={GIZMO_ORIGIN.y + 12} />
+        <circle cx={GIZMO_ORIGIN.x} cy={GIZMO_ORIGIN.y} r={2.2} />
+        <text x={GIZMO_ORIGIN.x + 3} y={GIZMO_ORIGIN.y - GIZMO_LENGTH - 2}>Z</text>
+        <text ref={labelX} x={GIZMO_ORIGIN.x + GIZMO_LENGTH + 4} y={GIZMO_ORIGIN.y + 3}>X</text>
+        <text ref={labelY} x={GIZMO_ORIGIN.x - 28} y={GIZMO_ORIGIN.y + 21}>Y</text>
+      </svg>
+
+      <div className="badges-progress">
+        <p className="badges-strong">
+          {twoDigits(activeCount)} / {twoDigits(badges.length)}
+        </p>
+        <p className="badges-muted">
+          {coarsePointer ? 'TAP TO SPIN' : 'DRAG · CLICK TO SPIN'}
+          {hasMore ? ' · SCROLL FOR NEXT' : ''}
+        </p>
+        {hasMore && <span className="badges-scroll-cue" aria-hidden="true" />}
+      </div>
+    </div>
+  );
+};

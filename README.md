@@ -68,6 +68,14 @@ The automated build system:
 - Automatically updates `index.html` with correct asset references
 - Copies all files to the repository root for GitHub Pages
 
+## 🪪 Badges Experiment (`/badges`)
+
+An unlisted, `noindex` page where real ID badges hang on 3D lanyards (React Three Fiber + Rapier physics). Each scroll drops in the next badge; badges can be dragged, and clicked or tapped to spin. The 3D stack is lazy-loaded, so it does not affect the rest of the site.
+
+- Badge content lives in `src/content/badges.ts`; roles and dates come from `src/content/profile.ts`.
+- Badges without a photo use a generated "specimen" card. To add a photo, run it through `scripts/badges/process-badge-photo.sh` (perspective-corrects it, covers sensitive numbers, strips all metadata including GPS), save it to `public/badges/`, and switch the entry's `artwork` to `photo`. See `scripts/badges/build-microsoft-badge.sh` for an example.
+- Before publishing, add `badges` to `scripts/generate-route-entrypoints.mjs`.
+
 ## 📝 License
 
 This project is personal portfolio code. Feel free to use as inspiration.

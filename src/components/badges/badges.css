@@ -1,0 +1,345 @@
+/* Experimental /badges page. Everything is scoped to .badges-page or the html.badges-snap class it toggles. */
+
+html.badges-snap {
+  scroll-snap-type: y mandatory;
+  background: #bfbeb8;
+}
+
+html.badges-snap body {
+  background: #bfbeb8;
+}
+
+/* The portfolio's animated dark backdrop would show through during overscroll. */
+html.badges-snap body::before {
+  display: none;
+}
+
+.badges-page {
+  --badges-paper: #bfbeb8;
+  --badges-ink: #23221f;
+  --badges-muted: #6a6964;
+  --badges-faint: #acaba4;
+  --badges-inset: clamp(16px, 2.6vw, 36px);
+  position: relative;
+  background: var(--badges-paper);
+  color: var(--badges-ink);
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.badges-track {
+  position: relative;
+  height: calc(var(--steps) * 100vh);
+  height: calc(var(--steps) * 100svh);
+}
+
+.badges-viewport {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* One invisible snap target per badge; scroll-snap-stop makes every gesture advance exactly one badge. */
+.badges-step {
+  position: absolute;
+  left: 0;
+  top: calc(var(--step) * 100vh);
+  top: calc(var(--step) * 100svh);
+  width: 1px;
+  height: 100vh;
+  height: 100svh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  pointer-events: none;
+}
+
+/* The name sits at the top like a title; the lanyard straps hang across it, in front of the "wall". */
+.badges-name {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--badges-inset) + 4px);
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: 'Instrument Serif', 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(44px, 6.2vw, 120px);
+  line-height: 1;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  color: var(--badges-faint);
+  pointer-events: none;
+  user-select: none;
+}
+
+.badges-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.badges-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--badges-muted);
+}
+
+.badges-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.badges-cross {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+}
+
+.badges-cross::before,
+.badges-cross::after {
+  content: '';
+  position: absolute;
+  background: var(--badges-muted);
+}
+
+.badges-cross::before {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+}
+
+.badges-cross::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+}
+
+.badges-cross--tl {
+  top: calc(var(--badges-inset) - 7px);
+  left: calc(var(--badges-inset) - 7px);
+}
+
+.badges-cross--tr {
+  top: calc(var(--badges-inset) - 7px);
+  right: calc(var(--badges-inset) - 7px);
+}
+
+.badges-cross--bl {
+  bottom: calc(var(--badges-inset) - 7px);
+  left: calc(var(--badges-inset) - 7px);
+}
+
+.badges-cross--br {
+  bottom: calc(var(--badges-inset) - 7px);
+  right: calc(var(--badges-inset) - 7px);
+}
+
+/* The backing matches the wall, so it only shows where a strap or badge would otherwise run through the text. */
+.badges-corner {
+  position: absolute;
+  padding: 6px 10px;
+  background: rgb(191 190 184 / 0.94);
+}
+
+.badges-corner--tl {
+  top: calc(var(--badges-inset) + 10px);
+  left: calc(var(--badges-inset) + 10px);
+}
+
+.badges-corner--tr {
+  top: calc(var(--badges-inset) + 10px);
+  right: calc(var(--badges-inset) + 10px);
+  text-align: right;
+}
+
+.badges-corner--bl {
+  bottom: calc(var(--badges-inset) + 10px);
+  left: calc(var(--badges-inset) + 10px);
+}
+
+.badges-strong {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--badges-ink);
+}
+
+.badges-muted {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  color: var(--badges-muted);
+}
+
+.badges-spec {
+  display: grid;
+  grid-template-columns: max-content auto;
+  column-gap: 1.4em;
+  row-gap: 4px;
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  color: var(--badges-muted);
+}
+
+.badges-spec dt,
+.badges-spec dd {
+  margin: 0;
+}
+
+.badges-spec dd::before {
+  content: ':\00a0';
+}
+
+.badges-theta {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--badges-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.badges-gizmo {
+  position: absolute;
+  right: calc(var(--badges-inset) + 8px);
+  bottom: calc(var(--badges-inset) + 8px);
+  width: 92px;
+  height: 92px;
+  overflow: visible;
+}
+
+.badges-gizmo line {
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.badges-gizmo circle {
+  fill: currentColor;
+}
+
+.badges-gizmo text {
+  fill: currentColor;
+  font-family: inherit;
+  font-size: 9px;
+}
+
+.badges-progress {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--badges-inset) + 8px);
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.badges-scroll-cue {
+  display: block;
+  width: 1px;
+  height: 26px;
+  margin: 10px auto 0;
+  background: linear-gradient(var(--badges-ink), transparent);
+  transform-origin: top;
+  animation: badges-scroll-cue 1.8s ease-in-out infinite;
+}
+
+@keyframes badges-scroll-cue {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.35;
+  }
+
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.badges-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 32px);
+  padding: 120px 24px;
+}
+
+.badges-fallback-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(220px, 26vw);
+  margin: 0;
+}
+
+.badges-fallback-card img,
+.badges-fallback-placeholder {
+  width: 100%;
+  aspect-ratio: 54 / 85.6;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+}
+
+.badges-fallback-placeholder {
+  padding: 16px;
+  color: #fff;
+  font: 700 20px Inter, system-ui, sans-serif;
+}
+
+.badges-fallback-card figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Below ~1200px the title would collide with the corner labels, so it drops under them. */
+@media (max-width: 1200px) {
+  .badges-name {
+    top: calc(var(--badges-inset) + 104px);
+    font-size: clamp(40px, 6.4vw, 72px);
+  }
+}
+
+@media (max-width: 640px) {
+  .badges-strong {
+    font-size: 12.5px;
+  }
+
+  .badges-muted,
+  .badges-spec {
+    font-size: 10px;
+  }
+
+  .badges-theta {
+    font-size: 11px;
+  }
+
+  .badges-gizmo {
+    width: 64px;
+    height: 64px;
+  }
+
+  /* On phones the badges hang in the upper half, so the name moves below them. */
+  .badges-name {
+    top: auto;
+    bottom: 25vh;
+    font-size: 13vw;
+  }
+
+  .badges-progress {
+    bottom: calc(var(--badges-inset) + 92px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badges-scroll-cue {
+    animation: none;
+  }
+}

@@ -57,5 +57,6 @@ export const ROUTES = {
   RESUME: '/resume',
   PROJECTS: '/projects',
   MOVIES: '/movies',
+  BADGES: '/badges',
   NOT_FOUND: '*'
 } as const;
