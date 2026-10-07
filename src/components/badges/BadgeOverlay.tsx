@@ -75,7 +75,7 @@ export const BadgeOverlay: React.FC<BadgeOverlayProps> = ({ badges, focusIndex, 
     initial: { opacity: 0, y: 4 },
     animate: { opacity: 1, y: 0 },
     exit: { opacity: 0, y: -4 },
-    transition: { duration: 0.22, ease: 'easeOut' as const },
+    transition: { duration: 0.14, ease: 'easeOut' as const },
   };
   const hasMore = activeCount < badges.length;
 

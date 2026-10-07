@@ -65,8 +65,8 @@ function computeLayout(width: number, height: number, badges: BadgeEntry[]): Wal
     rows,
     depthStep: narrow ? 0.3 : 0.08,
     restY: top + ANCHOR_CLEARANCE,
-    // High enough that parked badges' shadows stay out of view too.
-    parkY: top + HANGING_LENGTH + 3,
+    // Just high enough that parked badges and their shadows on the wall stay out of view.
+    parkY: top + HANGING_LENGTH + 2,
   };
 }
 

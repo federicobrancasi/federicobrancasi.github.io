@@ -60,8 +60,15 @@ const CARD_GROUPS = interactionGroups([0], [0]);
 // A light rope and a heavier badge, but within ~6x of each other so the joints stay stiff.
 const SEGMENT_MASS = 0.03;
 const CARD_MASS = 0.18;
-const SPRING_STIFFNESS = 42;
-const SPRING_DAMPING = 9.5;
+const SPRING_STIFFNESS = 70;
+const SPRING_DAMPING = 12.5;
+/**
+ * Share of the anchor's movement passed on to the rope and badge. Left to physics alone, they trail a
+ * moving anchor like a slow pendulum (and free-fall on drop-ins), taking a second or more to arrive. The
+ * share not passed on still turns into a natural swing sideways, and a small bounce at the end of a drop.
+ */
+const CARRY_SIDEWAYS = 0.9;
+const CARRY_VERTICAL = 0.95;
 /** How strongly a spun badge turns back to show its front. */
 const FACE_FRONT = 0.25;
 
@@ -185,7 +192,24 @@ export const Lanyard: React.FC<LanyardProps> = ({
     if (!reducedMotion) {
       scratch.copy(goal.current).sub(position).multiplyScalar(SPRING_STIFFNESS).addScaledVector(velocity, -SPRING_DAMPING);
       velocity.addScaledVector(scratch, PHYSICS_STEP);
-      position.addScaledVector(velocity, PHYSICS_STEP);
+      // Moved as a displacement rather than a velocity, so the bodies' damping can't make them fall behind.
+      scratch.copy(velocity).multiplyScalar(PHYSICS_STEP);
+      position.add(scratch);
+      if (scratch.lengthSq() > 1e-10) {
+        for (const body of [j1.current, j2.current, j3.current, cardBody]) {
+          if (body?.isDynamic()) {
+            const current = body.translation();
+            body.setTranslation(
+              {
+                x: current.x + scratch.x * CARRY_SIDEWAYS,
+                y: current.y + scratch.y * CARRY_VERTICAL,
+                z: current.z + scratch.z * CARRY_SIDEWAYS,
+              },
+              true,
+            );
+          }
+        }
+      }
     }
     anchorBody.setNextKinematicTranslation(position);
     if (velocity.lengthSq() > 1e-4) {

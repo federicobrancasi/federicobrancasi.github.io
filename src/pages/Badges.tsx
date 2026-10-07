@@ -6,14 +6,11 @@ import { BadgeFallback } from '@/components/badges/BadgeFallback';
 import { BadgeOverlay } from '@/components/badges/BadgeOverlay';
 import { loadBadgeFonts } from '@/components/badges/fonts';
 import type { BadgeTelemetry } from '@/components/badges/Lanyard';
+import { createWheelIntent } from '@/components/badges/wheelIntent';
 import '@/components/badges/badges.css';
 
-/** When a scroll skips stages (keyboard, scrollbar drag), badges still drop in one after another. */
-const STEP_DELAY_MS = 380;
-/** A wheel gesture (including trackpad momentum) ends after this much silence. */
-const WHEEL_GESTURE_GAP_MS = 200;
-/** How long a programmatic smooth scroll is assumed to be in flight. */
-const SMOOTH_SCROLL_MS = 700;
+/** When several stages change at once (keyboard End, scrollbar drag), badges still move one after another. */
+const STAGGER_MS = 140;
 
 function supportsWebGL(): boolean {
   try {
@@ -61,46 +58,41 @@ function usePageChrome() {
   }, []);
 }
 
+/** Height of one scroll stage, fractional so it matches the CSS snap positions exactly. */
+function stageHeight(firstStep: React.RefObject<HTMLElement>): number {
+  return Math.max(firstStep.current?.getBoundingClientRect().height || window.innerHeight, 1);
+}
+
 /**
- * Snap scrolling alone can skip a stage on a fast trackpad flick, because browsers don't reliably honor
- * scroll-snap-stop for pixel-precise wheel input. So each wheel gesture moves exactly one stage. Keyboard,
- * scrollbar and touch scrolling stay native.
+ * Snap scrolling alone can skip a stage on a fast trackpad flick, so the wheel moves exactly one stage per
+ * scroll intent, immediately, including a new swipe while the previous one's momentum is still coming in
+ * (see wheelIntent.ts). It jumps straight to the stage's position: everything visible is in a sticky
+ * viewport, so a smooth scroll would only delay the badges. Keyboard, scrollbar and touch stay native.
  */
-function useWheelStepper(stepCount: number, firstStep: React.RefObject<HTMLElement>, reducedMotion: boolean) {
+function useWheelStepper(stepCount: number, firstStep: React.RefObject<HTMLElement>) {
   useEffect(() => {
-    let inGesture = false;
-    let quietTimer = 0;
-    let target = 0;
-    let targetSetAt = 0;
+    const intent = createWheelIntent();
 
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
         return;
       }
       event.preventDefault();
-      window.clearTimeout(quietTimer);
-      quietTimer = window.setTimeout(() => {
-        inGesture = false;
-      }, WHEEL_GESTURE_GAP_MS);
-      if (inGesture) {
+      const direction = intent(event);
+      if (direction === 0) {
         return;
       }
-      inGesture = true;
-
-      const stepHeight = firstStep.current?.offsetHeight || window.innerHeight;
-      const scrolling = performance.now() - targetSetAt < SMOOTH_SCROLL_MS;
-      const current = scrolling ? target : Math.round(window.scrollY / stepHeight);
-      target = Math.min(stepCount - 1, Math.max(0, current + Math.sign(event.deltaY)));
-      targetSetAt = performance.now();
-      window.scrollTo({ top: target * stepHeight, behavior: reducedMotion ? 'auto' : 'smooth' });
+      const height = stageHeight(firstStep);
+      const current = Math.round(window.scrollY / height);
+      const target = Math.min(stepCount - 1, Math.max(0, current + direction));
+      if (target !== current) {
+        window.scrollTo({ top: target * height, behavior: 'instant' });
+      }
     };
 
     window.addEventListener('wheel', onWheel, { passive: false });
-    return () => {
-      window.removeEventListener('wheel', onWheel);
-      window.clearTimeout(quietTimer);
-    };
-  }, [stepCount, firstStep, reducedMotion]);
+    return () => window.removeEventListener('wheel', onWheel);
+  }, [stepCount, firstStep]);
 }
 
 const Badges: React.FC = () => {
@@ -114,8 +106,8 @@ const Badges: React.FC = () => {
   const [focusIndex, setFocusIndex] = useState(0);
   const telemetry = useRef<BadgeTelemetry>({ yaw: badgeEntries.map(() => 0), dragging: null });
   const firstStep = useRef<HTMLDivElement>(null);
-  const lastStepAt = useRef(0);
-  useWheelStepper(badgeEntries.length, firstStep, reducedMotion);
+  const lastStep = useRef({ at: -Infinity, direction: 0 });
+  useWheelStepper(badgeEntries.length, firstStep);
 
   useEffect(() => {
     let cancelled = false;
@@ -131,8 +123,7 @@ const Badges: React.FC = () => {
 
   useEffect(() => {
     const update = () => {
-      const stepHeight = firstStep.current?.offsetHeight || window.innerHeight;
-      const next = Math.round(window.scrollY / Math.max(stepHeight, 1));
+      const next = Math.round(window.scrollY / stageHeight(firstStep));
       setStage(Math.min(badgeEntries.length - 1, Math.max(0, next)));
     };
     update();
@@ -149,11 +140,19 @@ const Badges: React.FC = () => {
     if (activeCount === goal) {
       return;
     }
-    const wait = reducedMotion ? 0 : Math.max(0, lastStepAt.current + STEP_DELAY_MS - performance.now());
-    const timer = window.setTimeout(() => {
-      lastStepAt.current = performance.now();
-      setActiveCount((count) => count + Math.sign(goal - count));
-    }, wait);
+    const direction = Math.sign(goal - activeCount);
+    const apply = () => {
+      lastStep.current = { at: performance.now(), direction };
+      setActiveCount((count) => count + direction);
+    };
+    // Turning around always responds at once; only a run of changes in one direction is staggered.
+    const sameDirection = direction === lastStep.current.direction;
+    const wait = reducedMotion || !sameDirection ? 0 : lastStep.current.at + STAGGER_MS - performance.now();
+    if (wait <= 0) {
+      apply();
+      return;
+    }
+    const timer = window.setTimeout(apply, wait);
     return () => window.clearTimeout(timer);
   }, [stage, activeCount, reducedMotion]);
 
