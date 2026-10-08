@@ -47,8 +47,11 @@ interface LanyardProps {
   reducedMotion: boolean;
   telemetry: MutableRefObject<BadgeTelemetry>;
   onFocus: (index: number) => void;
-  /** Called when the badge is clicked or tapped. */
-  onSelect: (index: number) => void;
+  /**
+   * Called when the badge is touched: clicked, tapped or grabbed. Hovering doesn't count, nor does a swipe on a touch
+   * screen that scrolls the page.
+   */
+  onTouch: (index: number) => void;
 }
 
 interface PointerGesture {
@@ -102,7 +105,7 @@ export const Lanyard: React.FC<LanyardProps> = ({
   reducedMotion,
   telemetry,
   onFocus,
-  onSelect,
+  onTouch,
 }) => {
   const anchor = useRef<RapierRigidBody>(null);
   const j1 = useRef<RapierRigidBody>(null);
@@ -341,6 +344,7 @@ export const Lanyard: React.FC<LanyardProps> = ({
       active.dragging = true;
       telemetry.current.dragging = index;
       setDragging(true);
+      onTouch(index);
     }
   };
 
@@ -357,9 +361,9 @@ export const Lanyard: React.FC<LanyardProps> = ({
     setDragging(false);
     const moved = Math.hypot(event.clientX - active.startX, event.clientY - active.startY);
     if (!cancelled && !active.dragging && moved < 8 && performance.now() - active.startTime < 400) {
-      // A click or tap spins the badge around, showing its back, towards the side that was hit, and brings up its room.
+      // A click or tap spins the badge around, showing its back, towards the side that was hit.
       pendingSpin.current = active.grabOffset.x >= 0 ? 1 : -1;
-      onSelect(index);
+      onTouch(index);
     }
   };
 

@@ -312,6 +312,11 @@ html[data-badges-theme='dark'] .badges-page {
   outline-offset: 1px;
 }
 
+/* A switch's name, before its options. */
+.badges-mode-label {
+  margin-right: 3px;
+}
+
 /* The axis gizmo takes the focused badge's accent; on dark rooms, which can be that same blue, the ink color. */
 .badges-gizmo {
   position: absolute;

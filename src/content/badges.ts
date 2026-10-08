@@ -16,7 +16,7 @@ export type BadgeArtwork =
 /** The page's two color modes; it starts in dark mode. */
 export type BadgeTheme = 'dark' | 'light';
 
-/** The room behind the badges in one color mode, while it's this badge's: the newest one hanging, or picked. */
+/** The room behind the badges in one color mode, while it's this badge's: the newest one hanging, or touched last. */
 export interface BadgeRoom {
   /** The wall's color. */
   wall: string;

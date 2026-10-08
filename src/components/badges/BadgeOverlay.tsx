@@ -11,12 +11,22 @@ interface BadgeOverlayProps {
   coarsePointer: boolean;
   theme: BadgeTheme;
   onThemeChange: (theme: BadgeTheme) => void;
-  /** The badge whose room is behind the wall. */
-  room: number;
-  onRoomChange: (index: number) => void;
+  roomMode: BadgeRoomMode;
+  onRoomModeChange: (mode: BadgeRoomMode) => void;
 }
 
+/**
+ * Whether the room behind the wall follows the badges: with `follow`, touching a badge (clicking, tapping or grabbing
+ * it) brings up its room; with `fixed`, the room stays the newest hanging badge's.
+ */
+export type BadgeRoomMode = 'fixed' | 'follow';
+
 const THEMES: BadgeTheme[] = ['dark', 'light'];
+
+const ROOM_MODES: { mode: BadgeRoomMode; hint: string }[] = [
+  { mode: 'fixed', hint: 'The background stays on the newest badge' },
+  { mode: 'follow', hint: 'The background changes to the badge you touch' },
+];
 
 /**
  * The phone layout (see badges.css). There the corners are too narrow for the switches next to the spec block, and
@@ -48,7 +58,7 @@ const twoDigits = (value: number) => String(value).padStart(2, '0');
 /**
  * Technical-drawing annotations around the badge wall, after Josh Probst's "assembly study":
  * corner crosshairs, a spec block for the focused badge, its figure number, a live rotation readout,
- * and switches for the color mode and the room (whose badge's logo and colors are behind the wall).
+ * and switches for the color mode and whether the room behind the wall follows the badges you touch.
  */
 export const BadgeOverlay: React.FC<BadgeOverlayProps> = ({
   badges,
@@ -58,8 +68,8 @@ export const BadgeOverlay: React.FC<BadgeOverlayProps> = ({
   coarsePointer,
   theme,
   onThemeChange,
-  room,
-  onRoomChange,
+  roomMode,
+  onRoomModeChange,
 }) => {
   const badge = badges[focusIndex];
   const phone = useSyncExternalStore(subscribeToPhoneLayout, isPhoneLayout);
@@ -133,16 +143,20 @@ export const BadgeOverlay: React.FC<BadgeOverlayProps> = ({
       </div>
       {phone && <span aria-hidden="true">/</span>}
       <div className="badges-mode" role="group" aria-label="Background">
-        {badges.map((entry, index) => (
-          <React.Fragment key={entry.id}>
+        <span className="badges-mode-label" aria-hidden="true">
+          BG:
+        </span>
+        {ROOM_MODES.map(({ mode, hint }, index) => (
+          <React.Fragment key={mode}>
             {index > 0 && <span aria-hidden="true">·</span>}
             <button
               type="button"
               className="badges-mode-option"
-              aria-pressed={room === index}
-              onClick={() => onRoomChange(index)}
+              aria-pressed={roomMode === mode}
+              title={hint}
+              onClick={() => onRoomModeChange(mode)}
             >
-              {entry.id.toUpperCase()}
+              {mode.toUpperCase()}
             </button>
           </React.Fragment>
         ))}

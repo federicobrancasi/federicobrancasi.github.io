@@ -4,7 +4,7 @@ import { badgeEntries, type BadgeTheme } from '@/content/badges';
 import BadgeWall from '@/components/badges/BadgeWall';
 import { Backdrop } from '@/components/badges/Backdrop';
 import { BadgeFallback } from '@/components/badges/BadgeFallback';
-import { BadgeOverlay } from '@/components/badges/BadgeOverlay';
+import { BadgeOverlay, type BadgeRoomMode } from '@/components/badges/BadgeOverlay';
 import { loadBadgeFonts } from '@/components/badges/fonts';
 import type { BadgeTelemetry } from '@/components/badges/Lanyard';
 import { createWheelIntent } from '@/components/badges/wheelIntent';
@@ -128,16 +128,23 @@ const Badges: React.FC = () => {
   const [focusIndex, setFocusIndex] = useState(0);
   // Always starts in dark mode; the switch in the overlay changes it for this visit.
   const [theme, setTheme] = useState<BadgeTheme>('dark');
-  // The badge whose room was picked, by clicking the badge or in the overlay; null while the room follows the newest.
-  const [roomChoice, setRoomChoice] = useState<number | null>(null);
+  // Touching a badge brings up its room, unless the switch in the overlay keeps the room on the newest badge.
+  const [roomMode, setRoomMode] = useState<BadgeRoomMode>('follow');
+  // The badge touched last, since the last one dropped in or left; null when none was.
+  const [touched, setTouched] = useState<number | null>(null);
   const telemetry = useRef<BadgeTelemetry>({ yaw: badgeEntries.map(() => 0), dragging: null });
   const firstStep = useRef<HTMLDivElement>(null);
   const lastStep = useRef({ at: -Infinity, direction: 0 });
   useWheelStepper(badgeEntries.length, firstStep);
-  // The room is the newest hanging badge's, so it changes as each badge drops in, unless another badge's room was
-  // picked since the last one dropped in or left.
-  const roomIndex = roomChoice ?? activeCount - 1;
+  // The room is the newest hanging badge's, so it changes as each badge drops in; when it follows the badges, it's
+  // the one touched last instead, until the next one drops in or leaves.
+  const roomIndex = (roomMode === 'follow' ? touched : null) ?? activeCount - 1;
   useRoomChrome(theme, badgeEntries[roomIndex].backdrop.rooms[theme].wall);
+  // A badge touched before the mode changed doesn't bring up its room afterwards.
+  const changeRoomMode = useCallback((mode: BadgeRoomMode) => {
+    setRoomMode(mode);
+    setTouched(null);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -175,7 +182,7 @@ const Badges: React.FC = () => {
       lastStep.current = { at: performance.now(), direction };
       setActiveCount((count) => count + direction);
       // A badge dropping in brings its room, and the newest one leaving brings back the one before.
-      setRoomChoice(null);
+      setTouched(null);
     };
     // Turning around always responds at once; only a run of changes in one direction is staggered.
     const sameDirection = direction === lastStep.current.direction;
@@ -215,7 +222,7 @@ const Badges: React.FC = () => {
                     reducedMotion={reducedMotion}
                     telemetry={telemetry}
                     onFocus={onFocus}
-                    onSelect={setRoomChoice}
+                    onTouch={setTouched}
                   />
                 </SceneBoundary>
               ) : (
@@ -230,8 +237,8 @@ const Badges: React.FC = () => {
               coarsePointer={coarsePointer}
               theme={theme}
               onThemeChange={setTheme}
-              room={roomIndex}
-              onRoomChange={setRoomChoice}
+              roomMode={roomMode}
+              onRoomModeChange={changeRoomMode}
             />
           </div>
           {badgeEntries.map((badge, index) => (

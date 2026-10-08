@@ -15,8 +15,8 @@ export interface BadgeWallProps {
   reducedMotion: boolean;
   telemetry: MutableRefObject<BadgeTelemetry>;
   onFocus: (index: number) => void;
-  /** Called when a badge is clicked or tapped. */
-  onSelect: (index: number) => void;
+  /** Called when a badge is touched: clicked, tapped or grabbed (see Lanyard). */
+  onTouch: (index: number) => void;
 }
 
 /** Relief of the lanyard fabric's ribs, one strap width square; lights every printed strap. */
@@ -151,7 +151,7 @@ function useStudioEnvironment(): THREE.Texture | null {
   return texture;
 }
 
-const Wall: React.FC<BadgeWallProps> = ({ badges, activeCount, reducedMotion, telemetry, onFocus, onSelect }) => {
+const Wall: React.FC<BadgeWallProps> = ({ badges, activeCount, reducedMotion, telemetry, onFocus, onTouch }) => {
   const camera = useThree((state) => state.camera);
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
@@ -179,7 +179,7 @@ const Wall: React.FC<BadgeWallProps> = ({ badges, activeCount, reducedMotion, te
           reducedMotion={reducedMotion}
           telemetry={telemetry}
           onFocus={onFocus}
-          onSelect={onSelect}
+          onTouch={onTouch}
         />
       ))}
     </>
