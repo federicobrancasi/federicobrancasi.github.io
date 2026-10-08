@@ -56,6 +56,49 @@ html.badges-snap body::before {
   pointer-events: none;
 }
 
+/*
+ * The logo wall (LogoWall.tsx): each organization's logos are a repeating mask over the wall's ink. The tile
+ * size matches the SVG tiles from scripts/badges/build-wall.sh (3 cells by 2 rows).
+ */
+@property --badges-wall-reveal {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+.badges-wall {
+  --badges-wall-ink: rgb(35 34 31 / 0.075);
+  --badges-wall-tile-size: 750px 280px;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Sweeps the logos onto the wall from the top as the badge drops in, and off again upwards. */
+.badges-wall-sweep {
+  /* Also set here so the mask stays valid in browsers without @property (which just skip the sweep). */
+  --badges-wall-reveal: 0%;
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(to bottom, #000 calc(var(--badges-wall-reveal) - 30%), transparent var(--badges-wall-reveal));
+  transition: --badges-wall-reveal 0.7s cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+.badges-wall-sweep[data-shown='true'] {
+  --badges-wall-reveal: 130%;
+  transition-duration: 1.1s;
+}
+
+.badges-wall-logos {
+  position: absolute;
+  inset: 0;
+  background: var(--badges-wall-ink);
+  mask-image: var(--badges-wall-tile);
+  mask-repeat: repeat;
+  mask-position: 50% 0;
+  mask-size: var(--badges-wall-tile-size);
+}
+
 /* The name sits at the top like a title; the lanyard straps hang across it, in front of the "wall". */
 .badges-name {
   position: absolute;
@@ -342,6 +385,11 @@ html.badges-snap body::before {
     font-size: 13vw;
   }
 
+  /* A smaller pattern, so the wall still reads as a backdrop rather than a few big logos. */
+  .badges-wall {
+    --badges-wall-tile-size: 525px 196px;
+  }
+
   .badges-progress {
     bottom: calc(var(--badges-inset) + 92px);
   }
@@ -350,5 +398,9 @@ html.badges-snap body::before {
 @media (prefers-reduced-motion: reduce) {
   .badges-scroll-cue {
     animation: none;
+  }
+
+  .badges-wall-sweep {
+    transition: none;
   }
 }

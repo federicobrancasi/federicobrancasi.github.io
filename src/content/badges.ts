@@ -34,6 +34,11 @@ export interface BadgeEntry {
    * generated from the color and text.
    */
   lanyard: { color: string; textColor: string; text: string; print?: string };
+  /**
+   * This organization's logos on the wall behind the badges, from scripts/badges/build-wall.sh. They join the
+   * wall when the badge drops in.
+   */
+  wall?: string;
   artwork: BadgeArtwork;
 }
 
@@ -58,6 +63,7 @@ export const badgeEntries: BadgeEntry[] = [
     experience: findExperience('Microsoft'),
     accent: '#2B88D8',
     lanyard: { color: '#161616', textColor: '#F2F2F2', text: 'MICROSOFT', print: '/badges/lanyard-microsoft.webp' },
+    wall: '/badges/wall-microsoft.svg',
     artwork: {
       kind: 'photo',
       front: '/badges/microsoft-front.webp',
@@ -75,6 +81,7 @@ export const badgeEntries: BadgeEntry[] = [
     experience: findExperience('CERN'),
     accent: '#0053A1',
     lanyard: { color: '#163B85', textColor: '#FFFFFF', text: 'CERN', print: '/badges/lanyard-cern.webp' },
+    wall: '/badges/wall-cern.svg',
     artwork: { kind: 'photo', front: '/badges/cern-front.webp', back: '/badges/cern-back.webp' },
   },
   {
@@ -88,6 +95,7 @@ export const badgeEntries: BadgeEntry[] = [
     experience: findExperience('ETH Zurich'),
     accent: '#215CAF',
     lanyard: { color: '#215CAF', textColor: '#FFFFFF', text: 'ETH ZÜRICH', print: '/badges/lanyard-eth.webp' },
+    wall: '/badges/wall-eth.svg',
     artwork: { kind: 'photo', front: '/badges/eth-front.webp', back: '/badges/eth-back.webp' },
   },
 ];

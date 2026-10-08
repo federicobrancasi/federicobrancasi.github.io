@@ -44,11 +44,9 @@ readonly ink='#ECEDEF'
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-# The Google Fonts CSS API serves static TrueType files to non-browser user agents.
-download_font() {
-	curl -fsSL "https://fonts.googleapis.com/css2?family=$1" | grep -o 'https://fonts.gstatic.com[^)]*\.ttf' | head -1 |
-		xargs curl -fsSL -o "$2"
-}
+# shellcheck source=scripts/badges/logos.sh
+source "$root/scripts/badges/logos.sh"
+
 font_serif=${FONT_SERIF:-}
 if [[ -z $font_serif ]]; then
 	font_serif="$tmp/serif.ttf"
@@ -70,19 +68,10 @@ fit_height() {
 	awk -v aspect="$1" -v preferred="$2" -v fit=$fit 'BEGIN { split(aspect, a, "/"); h = fit * a[2] / a[1]; printf "%d", (h < preferred ? h : preferred) }'
 }
 
-# White line art from a card texture: thresholded, then scratch specks removed (only white ones, so the
-# letters' counters stay open) and scratches across strokes filled, with the edges kept soft.
-logo_mask() {
-	local source=$1 area=$2 threshold=$3 levels=$4 output=$5
-	shift 5
-	magick "$source" -crop "$area" +repage -colorspace Gray "$@" -write mpr:gray +delete \
-		\( mpr:gray -threshold "$threshold" -write mpr:binary +delete \) \
-		\( mpr:binary \( mpr:binary -define connected-components:area-threshold=120 \
-			-define connected-components:mean-color=true -connected-components 8 \) \
-			-compose Darken -composite -write mpr:clean +delete \) \
-		\( mpr:clean -morphology Dilate Disk:2 \) \( mpr:gray -level "$levels" \) -compose Multiply -composite \
-		\( mpr:clean -morphology Close Disk:2 -morphology Erode Disk:1 \) -compose Lighten -composite \
-		-trim +repage -background "$ink" -alpha shape "$output"
+# A logo mask from logos.sh, in the ink color.
+logo_ink() {
+	"$1" "$out" "$tmp/mask.png"
+	magick "$tmp/mask.png" -background "$ink" -alpha shape "$2"
 }
 
 # Text in the ink color, trimmed to its ink and rendered large for clean edges.
@@ -134,7 +123,7 @@ weave() {
 }
 
 # CERN: deep blue, the wordmark alternating with the logo, as on the real strap.
-logo_mask "$out/cern-front.webp" 404x399+31+58 52% 27%,78% "$tmp/cern-logo.png"
+logo_ink cern_logo_mask "$tmp/cern-logo.png"
 text_ink "$font_serif" CERN "$tmp/cern-text.png"
 text_height=$(fit_height "$(magick identify -format '%w/%h' "$tmp/cern-text.png")" 80)
 draw_print $length "$tmp/cern-text.png:$first:$text_height" "$tmp/cern-logo.png:$((first + pitch)):134"
@@ -164,7 +153,7 @@ draw_print $length $(microsoft_lockup $first) $(microsoft_lockup $((first + pitc
 weave $length '#161616' "$out/lanyard-microsoft.webp"
 
 # ETH: ETH blue with the white "ETH zürich" logo.
-logo_mask "$out/eth-front.webp" 720x170+80+60 45% 15%,75% "$tmp/eth-logo.png" -negate
+logo_ink eth_logo_mask "$tmp/eth-logo.png"
 logo_height=$(fit_height "$(magick identify -format '%w/%h' "$tmp/eth-logo.png")" 76)
 draw_print $length "$tmp/eth-logo.png:$first:$logo_height" "$tmp/eth-logo.png:$((first + pitch)):$logo_height"
 weave $length '#215CAF' "$out/lanyard-eth.webp"

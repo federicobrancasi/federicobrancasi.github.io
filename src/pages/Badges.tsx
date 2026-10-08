@@ -6,6 +6,7 @@ import { BadgeFallback } from '@/components/badges/BadgeFallback';
 import { BadgeOverlay } from '@/components/badges/BadgeOverlay';
 import { loadBadgeFonts } from '@/components/badges/fonts';
 import type { BadgeTelemetry } from '@/components/badges/Lanyard';
+import { LogoWall } from '@/components/badges/LogoWall';
 import { createWheelIntent } from '@/components/badges/wheelIntent';
 import '@/components/badges/badges.css';
 
@@ -170,6 +171,7 @@ const Badges: React.FC = () => {
       <main className="badges-page">
         <div className="badges-track" style={{ '--steps': badgeEntries.length } as React.CSSProperties}>
           <div className="badges-viewport">
+            <LogoWall badges={badgeEntries} activeCount={activeCount} />
             <h1 className="badges-name">Federico Brancasi</h1>
             <div className="badges-stage">
               {!webgl ? (
