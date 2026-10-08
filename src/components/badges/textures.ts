@@ -166,9 +166,13 @@ export function createSpecBack(badge: BadgeEntry, dimensions: BadgeDimensions, s
   return toTexture(context);
 }
 
-/** One repeating tile of the lanyard strap, with the organization name woven in. */
+/**
+ * One repeating tile of a lanyard strap without a print tile, with the organization name. Like the print
+ * tiles, it is the strap lying flat from the D-ring up: its height is the strap's width, and its text reads
+ * upwards from the clip, centered where the strap shows between the buckle and the top edge.
+ */
 export function createLanyardTexture(badge: BadgeEntry): THREE.CanvasTexture {
-  // 5:1 matches roughly one strap-width of length per tile, so the text isn't squashed along the strap.
+  // 5:1, so one tile covers five strap widths and the text isn't squashed along the strap.
   const width = 640;
   const height = 128;
   const context = createContext(width, height);
@@ -179,15 +183,43 @@ export function createLanyardTexture(badge: BadgeEntry): THREE.CanvasTexture {
   context.fillRect(0, 12, width, 3);
   context.fillRect(0, height - 15, width, 3);
 
-  context.fillStyle = badge.lanyard.textColor;
+  // At most 1.5 strap widths long, so it fits between the buckle and the top edge (see build-lanyards.sh).
   context.font = `700 56px ${BADGE_FONTS.sans}`;
+  const size = Math.min(56, (56 * height * 1.5) / context.measureText(badge.lanyard.text).width);
+  context.font = `700 ${size.toFixed(1)}px ${BADGE_FONTS.sans}`;
+  context.fillStyle = badge.lanyard.textColor;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  context.fillText(badge.lanyard.text, width / 2, height / 2 + 3);
+  context.fillText(badge.lanyard.text, height * 3.33, height / 2 + 3);
 
   const texture = toTexture(context);
   texture.wrapS = THREE.RepeatWrapping;
   return texture;
+}
+
+/**
+ * The sewn edge of a strap's folded-back end, drawn over the strap near its D-ring: the edge's shadow and
+ * the light catching it at the top, and a row of stitches below. x runs across the strap.
+ */
+export function createFoldTexture(): THREE.CanvasTexture {
+  const width = 256;
+  const height = 64;
+  const context = createContext(width, height);
+  const crease = context.createLinearGradient(0, 0, 0, 22);
+  crease.addColorStop(0, 'rgba(0, 0, 0, 0.75)');
+  crease.addColorStop(0.3, 'rgba(0, 0, 0, 0.35)');
+  crease.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  context.fillStyle = crease;
+  context.fillRect(0, 0, width, 22);
+  context.fillStyle = 'rgba(255, 255, 255, 0.35)';
+  context.fillRect(0, 6, width, 3);
+  for (let x = 6; x < width - 10; x += 14) {
+    context.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    context.fillRect(x, 39, 9, 5);
+    context.fillStyle = 'rgba(255, 255, 255, 0.5)';
+    context.fillRect(x, 38, 9, 3);
+  }
+  return toTexture(context);
 }
 
 /** Clear vinyl sleeve: mostly transparent, with a frosted zip strip, a rim and outlined holes. */

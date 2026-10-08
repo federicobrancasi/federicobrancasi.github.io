@@ -10,19 +10,25 @@
 #            Portrait (1024x1624) or landscape (1624x1024) output is picked from the corners.
 #   patch    Redaction applied after flattening, in output-texture pixels:
 #              WxH+X+Y                   repaint an area from the colors around it (plain backgrounds)
+#              WxH+X+Y~WxH+X+Y           the same, plus the fine texture of the second (clean) area, for
+#                                        mottled surfaces such as stickers
 #              WxH+srcX+srcY@dstX,dstY   copy a clean area from the same rows (textured backgrounds),
 #                                        shifted so its brightness matches on the left and right
-#            Both follow the lighting gradient of the photo instead of leaving a visible rectangle.
+#            All follow the lighting gradient of the photo instead of leaving a visible rectangle.
 #
-# Environment:
-#   WHITE     "WxH+X+Y" area of the flattened card that should be neutral white; removes the color cast
-#             of the lighting and matches the brightness of the other badges.
+# Environment (areas in output-texture pixels, space-separated):
+#   WHITE     "WxH+X+Y ..." plain areas of the card that should be neutral white; removes the color cast
+#             of the lighting and matches the brightness of the other badges. With several areas, uneven
+#             lighting is evened out too: the bare card's color is estimated everywhere from them.
+#   BLACK     "WxH+X+Y ..." areas with the darkest ink: black print, or dark blue print (dark in red).
+#             Removes the haze a glossy card adds to dark colors, which washes out logos and photos.
+#             Each area's darkest ink is brought down to 5% of white, with smooth transitions between.
 #
 # The output is stripped of ALL metadata, because phone photos embed GPS coordinates.
 set -euo pipefail
 
 if [[ $# -lt 3 ]]; then
-	sed -n '2,20p' "$0" >&2
+	sed -n '2,27p' "$0" >&2
 	exit 1
 fi
 
@@ -62,14 +68,73 @@ mapping="${points[0]} 0,0 ${points[1]} $width,0 ${points[2]} $width,$height ${po
 magick "$tmp/oriented.png" -virtual-pixel edge -define "distort:viewport=${width}x${height}+0+0" \
 	-distort Perspective "$mapping" +repage "$tmp/card.png"
 
+read -r card_width card_height <<< "$(magick identify -format '%w %h' "$tmp/card.png")"
+
+# Sets area_w, area_h, area_x and area_y from "WxH+X+Y".
+parse_area() {
+	if [[ ! $1 =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]]; then
+		echo "Invalid area '$1', expected WxH+X+Y" >&2
+		exit 1
+	fi
+	area_w=${BASH_REMATCH[1]} area_h=${BASH_REMATCH[2]} area_x=${BASH_REMATCH[3]} area_y=${BASH_REMATCH[4]}
+}
+
+# The light falling on the card, estimated at 1/8 scale from the WHITE areas: a local average (blur 32px) where
+# they are, blending into a wide one (blur 128px) across large areas without bare card, such as photos and logos.
+# Dividing by it, scaled to the target white, evens out the lighting and removes the color cast.
+flat_field() {
+	local area draw="" small_width=$(((card_width + 4) / 8)) small_height=$(((card_height + 4) / 8)) scale
+	for area in "$@"; do
+		parse_area "$area"
+		draw+="rectangle $area_x,$area_y $((area_x + area_w - 1)),$((area_y + area_h - 1)) "
+	done
+	scale=$(awk -v tr="${white_target[0]}" -v tg="${white_target[1]}" -v tb="${white_target[2]}" \
+		'BEGIN { printf "%.5f 0 0 0 %.5f 0 0 0 %.5f", 255 / tr, 255 / tg, 255 / tb }')
+	magick "$tmp/card.png" -alpha off -write mpr:card +delete \
+		-size "${card_width}x${card_height}" xc:black -fill white -draw "$draw" \
+		-scale "${small_width}x${small_height}!" -threshold 99.9% -alpha off -write mpr:mask +delete \
+		\( mpr:card -scale "${small_width}x${small_height}!" mpr:mask -compose Multiply -composite \) -write mpr:white +delete \
+		\( mpr:white -blur 0x16 \) \( mpr:mask -blur 0x16 \) -compose DivideDst -composite \
+		-evaluate Multiply 0.02 -write mpr:wide +delete \
+		\( mpr:white -blur 0x4 mpr:wide -compose Plus -composite \) \( mpr:mask -blur 0x4 -evaluate Add 2% \) \
+		-compose DivideDst -composite -resize "${card_width}x${card_height}!" -color-matrix "$scale" -write mpr:light +delete \
+		mpr:card mpr:light -compose DivideDst -composite "$tmp/card.png"
+}
+
+# Haze per BLACK area: its darkest pixel's darkest channel (denoised), minus the 5% left for ink. Interpolated
+# smoothly across the card, then removed: out = (in - haze * white) / (1 - haze), so white stays white.
+remove_haze() {
+	local area darkest haze points=""
+	for area in "$@"; do
+		parse_area "$area"
+		darkest=$(magick "$tmp/card.png" -alpha off -crop "$area" +repage -blur 0x2 -separate -evaluate-sequence Min \
+			-format '%[fx:255*minima]' info:)
+		haze=$(awk -v d="$darkest" -v w="${white_target[0]}" 'BEGIN { h = d / w - 0.05; printf "%.2f", 100 * (h < 0 ? 0 : h) }')
+		points+="$((area_x + area_w / 2)),$((area_y + area_h / 2)) gray($haze%) "
+	done
+	magick -size "${card_width}x${card_height}" xc: -define shepards:power=3 -sparse-color Shepards "$points" "$tmp/haze.png"
+	magick "$tmp/card.png" -alpha off \
+		\( "$tmp/haze.png" -evaluate Multiply "$(awk -v w="${white_target[0]}" 'BEGIN { printf "%.4f", w / 255 }')" \) \
+		-compose MinusSrc -composite \( "$tmp/haze.png" -negate \) -compose DivideDst -composite "$tmp/card.png"
+}
+
 if [[ -n ${WHITE:-} ]]; then
-	read -r r g b <<< "$(magick "$tmp/card.png" -crop "$WHITE" +repage -format '%[fx:255*mean.r] %[fx:255*mean.g] %[fx:255*mean.b]' info:)"
-	gains=$(awk -v r="$r" -v g="$g" -v b="$b" -v tr="${white_target[0]}" -v tg="${white_target[1]}" -v tb="${white_target[2]}" \
-		'BEGIN { printf "%.4f 0 0 0 %.4f 0 0 0 %.4f", tr / r, tg / g, tb / b }')
-	magick "$tmp/card.png" -color-matrix "$gains" "$tmp/card.png"
+	read -r -a white_areas <<< "$WHITE"
+	if ((${#white_areas[@]} > 1)); then
+		flat_field "${white_areas[@]}"
+	else
+		parse_area "$WHITE"
+		read -r r g b <<< "$(magick "$tmp/card.png" -crop "$WHITE" +repage -format '%[fx:255*mean.r] %[fx:255*mean.g] %[fx:255*mean.b]' info:)"
+		gains=$(awk -v r="$r" -v g="$g" -v b="$b" -v tr="${white_target[0]}" -v tg="${white_target[1]}" -v tb="${white_target[2]}" \
+			'BEGIN { printf "%.4f 0 0 0 %.4f 0 0 0 %.4f", tr / r, tg / g, tb / b }')
+		magick "$tmp/card.png" -color-matrix "$gains" "$tmp/card.png"
+	fi
 fi
 
-read -r card_width card_height <<< "$(magick identify -format '%w %h' "$tmp/card.png")"
+if [[ -n ${BLACK:-} ]]; then
+	read -r -a black_areas <<< "$BLACK"
+	remove_haze "${black_areas[@]}"
+fi
 
 mean_rgb() {
 	magick "$tmp/card.png" -crop "$1" +repage -format '%[fx:255*mean.r] %[fx:255*mean.g] %[fx:255*mean.b]' info:
@@ -103,15 +168,25 @@ copy_rows() {
 		-compose Mathematics -define compose:args='0,1,1,-0.5' -composite "$tmp/patch.png"
 }
 
+# Adds the fine texture (grain, blotches) of a clean area to the patch, mirrored to fill it.
+add_texture() {
+	local area=$1 w=$2 h=$3
+	magick "$tmp/card.png" -crop "$area" +repage -virtual-pixel Mirror -filter Point \
+		-set option:distort:viewport "${w}x${h}+0+0" -distort SRT 0 +repage \
+		\( +clone -blur 0x6 \) -compose Mathematics -define compose:args='0,-1,1,0.5' -composite "$tmp/texture.png"
+	magick "$tmp/patch.png" "$tmp/texture.png" -compose Mathematics -define compose:args='0,1,1,-0.5' -composite "$tmp/patch.png"
+}
+
 for patch in "$@"; do
-	if [[ $patch =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]]; then
-		w=${BASH_REMATCH[1]} h=${BASH_REMATCH[2]} dx=${BASH_REMATCH[3]} dy=${BASH_REMATCH[4]}
+	if [[ $patch =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)(~([0-9]+x[0-9]+\+[0-9]+\+[0-9]+))?$ ]]; then
+		w=${BASH_REMATCH[1]} h=${BASH_REMATCH[2]} dx=${BASH_REMATCH[3]} dy=${BASH_REMATCH[4]} texture=${BASH_REMATCH[6]}
 		repaint "$dx" "$dy" "$w" "$h"
+		[[ -z $texture ]] || add_texture "$texture" "$w" "$h"
 	elif [[ $patch =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)@([0-9]+),([0-9]+)$ ]]; then
 		w=${BASH_REMATCH[1]} h=${BASH_REMATCH[2]} dx=${BASH_REMATCH[5]} dy=${BASH_REMATCH[6]}
 		copy_rows "${BASH_REMATCH[3]}" "${BASH_REMATCH[4]}" "$dx" "$dy" "$w" "$h"
 	else
-		echo "Invalid patch '$patch', expected WxH+X+Y or WxH+srcX+srcY@dstX,dstY" >&2
+		echo "Invalid patch '$patch', expected WxH+X+Y, WxH+X+Y~WxH+X+Y or WxH+srcX+srcY@dstX,dstY" >&2
 		exit 1
 	fi
 	# Feathered mask; sides touching the image border stay solid so the edit reaches the edge.

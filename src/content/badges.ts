@@ -29,7 +29,11 @@ export interface BadgeEntry {
   experience: ExperienceEntry;
   /** Brand color used for generated cards and accents. */
   accent: string;
-  lanyard: { color: string; textColor: string; text: string };
+  /**
+   * The strap: `print` is a woven print tile from scripts/badges/build-lanyards.sh; without it, the strap is
+   * generated from the color and text.
+   */
+  lanyard: { color: string; textColor: string; text: string; print?: string };
   artwork: BadgeArtwork;
 }
 
@@ -53,7 +57,7 @@ export const badgeEntries: BadgeEntry[] = [
     orientation: 'portrait',
     experience: findExperience('Microsoft'),
     accent: '#2B88D8',
-    lanyard: { color: '#1C1C1C', textColor: '#F2F2F2', text: 'MICROSOFT' },
+    lanyard: { color: '#161616', textColor: '#F2F2F2', text: 'MICROSOFT', print: '/badges/lanyard-microsoft.webp' },
     artwork: {
       kind: 'photo',
       front: '/badges/microsoft-front.webp',
@@ -70,8 +74,8 @@ export const badgeEntries: BadgeEntry[] = [
     orientation: 'portrait',
     experience: findExperience('CERN'),
     accent: '#0053A1',
-    lanyard: { color: '#0053A1', textColor: '#FFFFFF', text: 'CERN' },
-    artwork: { kind: 'photo', front: '/badges/cern-front.webp' },
+    lanyard: { color: '#163B85', textColor: '#FFFFFF', text: 'CERN', print: '/badges/lanyard-cern.webp' },
+    artwork: { kind: 'photo', front: '/badges/cern-front.webp', back: '/badges/cern-back.webp' },
   },
   {
     id: 'eth',
@@ -83,8 +87,8 @@ export const badgeEntries: BadgeEntry[] = [
     orientation: 'landscape',
     experience: findExperience('ETH Zurich'),
     accent: '#215CAF',
-    lanyard: { color: '#111111', textColor: '#FFFFFF', text: 'ETH ZÜRICH' },
-    artwork: { kind: 'photo', front: '/badges/eth-front.webp' },
+    lanyard: { color: '#215CAF', textColor: '#FFFFFF', text: 'ETH ZÜRICH', print: '/badges/lanyard-eth.webp' },
+    artwork: { kind: 'photo', front: '/badges/eth-front.webp', back: '/badges/eth-back.webp' },
   },
 ];
 

@@ -13,7 +13,9 @@ import {
 } from '@react-three/rapier';
 import { BadgeCard, type BadgeCardTextures } from './BadgeCard';
 import { SEGMENT_COUNT, SEGMENT_LENGTH, type BadgeDimensions } from './dimensions';
-import { StrapRibbon, createStrapHardwareGeometries } from './strap';
+import { createBuckleGeometries, createStrapEndGeometries } from './hardware';
+import { StrapRibbon } from './strap';
+import { createFoldTexture } from './textures';
 
 /** Per-badge values written every frame by the physics and read by the HTML overlay, without React renders. */
 export interface BadgeTelemetry {
@@ -23,7 +25,10 @@ export interface BadgeTelemetry {
 }
 
 export interface LanyardTextures extends BadgeCardTextures {
+  /** The strap's print; its repeat is set so one tile spans its proportions in strap widths. */
   band: THREE.Texture;
+  /** Relief of the fabric's ribs, one tile per strap width. */
+  weave: THREE.Texture;
 }
 
 /** Fixed physics step. Forces and kinematic targets are applied per step, so motion is frame-rate independent. */
@@ -72,6 +77,9 @@ const CARRY_VERTICAL = 0.95;
 /** How strongly a spun badge turns back to show its front. */
 const FACE_FRONT = 0.25;
 
+/** How strongly the fabric's ribs catch the light. */
+const STRAP_BUMP = 1.5;
+
 // Scratch objects; frame and step callbacks run one after another, so lanyards can share them.
 const scratch = new THREE.Vector3();
 const hit = new THREE.Vector3();
@@ -100,7 +108,8 @@ export const Lanyard: React.FC<LanyardProps> = ({
   const card = useRef<RapierRigidBody>(null);
   const cardVisual = useRef<THREE.Group>(null);
   const strapMesh = useRef<THREE.Mesh>(null);
-  const hardware = useRef<THREE.Group>(null);
+  const strapEnd = useRef<THREE.Group>(null);
+  const buckle = useRef<THREE.Group>(null);
 
   const [targetX, targetY, targetZ] = target;
   const [initial] = useState(() => new THREE.Vector3(targetX, reducedMotion ? targetY : parkY, targetZ));
@@ -124,21 +133,39 @@ export const Lanyard: React.FC<LanyardProps> = ({
     () =>
       new THREE.MeshStandardMaterial({
         map: textures.band,
+        bumpMap: textures.weave,
+        bumpScale: STRAP_BUMP,
         roughness: 0.85,
         side: THREE.DoubleSide,
         envMap: environment,
         envMapIntensity: 0.35,
       }),
-    [environment, textures.band],
+    [environment, textures.band, textures.weave],
   );
-  const hardwareParts = useMemo(
-    () => ({ ...createStrapHardwareGeometries(), metal: new THREE.MeshStandardMaterial({ color: '#E6E6E6', metalness: 1, roughness: 0.28 }) }),
-    [],
-  );
+  const hardwareParts = useMemo(() => {
+    const fold = createFoldTexture();
+    return {
+      geometries: { ...createStrapEndGeometries(), ...createBuckleGeometries() },
+      fold,
+      materials: {
+        chrome: new THREE.MeshStandardMaterial({ color: '#E6E6E6', metalness: 1, roughness: 0.28 }),
+        plastic: new THREE.MeshPhysicalMaterial({ color: '#141414', roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.4 }),
+        shade: new THREE.MeshBasicMaterial({ color: '#050505' }),
+        fold: new THREE.MeshStandardMaterial({ map: fold, transparent: true, depthWrite: false, roughness: 0.9 }),
+      },
+    };
+  }, []);
 
   useEffect(() => () => ribbon.dispose(), [ribbon]);
   useEffect(() => () => strapMaterial.dispose(), [strapMaterial]);
-  useEffect(() => () => Object.values(hardwareParts).forEach((part) => part.dispose()), [hardwareParts]);
+  useEffect(
+    () => () => {
+      Object.values(hardwareParts.geometries).forEach((geometry) => geometry.dispose());
+      Object.values(hardwareParts.materials).forEach((material) => material.dispose());
+      hardwareParts.fold.dispose();
+    },
+    [hardwareParts],
+  );
 
   useEffect(() => {
     if (hovered) {
@@ -248,7 +275,7 @@ export const Lanyard: React.FC<LanyardProps> = ({
     const anchorBody = anchor.current;
     const cardBody = card.current;
     const visual = cardVisual.current;
-    if (!anchorBody || !cardBody || !j1.current || !j2.current || !visual || !strapMesh.current || !hardware.current) {
+    if (!anchorBody || !cardBody || !j1.current || !j2.current || !visual || !strapMesh.current || !strapEnd.current || !buckle.current) {
       return;
     }
 
@@ -261,14 +288,15 @@ export const Lanyard: React.FC<LanyardProps> = ({
       points[i].lerp(scratch, Math.min(1, delta * (10 + distance * 40)));
     });
 
-    // The strap ends at the swivel exactly where the badge is drawn this frame (with physics interpolation),
-    // so the strap and the clip can never drift apart.
+    // The strap ends at the clasp's swivel exactly where the badge is drawn this frame (with physics
+    // interpolation), so the strap and the clasp can never drift apart.
     visual.updateWorldMatrix(true, false);
     pivot.current.set(0, dimensions.pivotY, 0).applyMatrix4(visual.matrixWorld);
     state.camera.getWorldPosition(eye);
-    ribbon.update(pivot.current, points[1], points[0], scratch.copy(anchorBody.translation()), eye, hardware.current);
+    ribbon.update(pivot.current, points[1], points[0], scratch.copy(anchorBody.translation()), eye, strapEnd.current, buckle.current);
     strapMesh.current.visible = true;
-    hardware.current.visible = true;
+    strapEnd.current.visible = true;
+    buckle.current.visible = true;
 
     const rotation = cardBody.rotation();
     quaternion.set(rotation.x, rotation.y, rotation.z, rotation.w);
@@ -387,9 +415,17 @@ export const Lanyard: React.FC<LanyardProps> = ({
       </RigidBody>
       {/* Hidden until the first update has posed them, so they never flash at the origin. */}
       <mesh ref={strapMesh} geometry={ribbon.geometry} material={strapMaterial} castShadow frustumCulled={false} visible={false} />
-      <group ref={hardware} visible={false}>
-        <mesh geometry={hardwareParts.crimp} material={hardwareParts.metal} castShadow />
-        <mesh geometry={hardwareParts.ring} material={hardwareParts.metal} castShadow />
+      <group ref={strapEnd} visible={false}>
+        <mesh geometry={hardwareParts.geometries.eye} material={hardwareParts.materials.chrome} castShadow />
+        <mesh geometry={hardwareParts.geometries.dRing} material={hardwareParts.materials.chrome} castShadow />
+        <mesh geometry={hardwareParts.geometries.curl} material={strapMaterial} castShadow />
+        <mesh geometry={hardwareParts.geometries.fold} material={hardwareParts.materials.fold} renderOrder={1} />
+      </group>
+      <group ref={buckle} visible={false}>
+        <mesh geometry={hardwareParts.geometries.housing} material={hardwareParts.materials.plastic} castShadow />
+        <mesh geometry={hardwareParts.geometries.inside} material={hardwareParts.materials.shade} />
+        <mesh geometry={hardwareParts.geometries.top} material={hardwareParts.materials.plastic} castShadow />
+        <mesh geometry={hardwareParts.geometries.tongue} material={hardwareParts.materials.plastic} castShadow />
       </group>
     </>
   );

@@ -73,8 +73,10 @@ The automated build system:
 An unlisted, `noindex` page where real ID badges hang on 3D lanyards (React Three Fiber + Rapier physics). Each scroll drops in the next badge; badges can be dragged, and clicked or tapped to spin. The 3D stack is lazy-loaded, so it does not affect the rest of the site.
 
 - Badge content lives in `src/content/badges.ts`; roles and dates come from `src/content/profile.ts`.
-- Badges without a photo use a generated "specimen" card. To add a photo, run it through `scripts/badges/process-badge-photo.sh` (straightens the card, covers sensitive numbers, strips all metadata including GPS), save it to `public/badges/`, and switch the entry's `artwork` to `photo`. `scripts/badges/build-badges.sh` rebuilds all current badges and shows the redactions used for each card.
-- Before publishing, add `badges` to `scripts/generate-route-entrypoints.mjs`.
+- Badges without a photo use a generated "specimen" card. To add a photo, run it through `scripts/badges/process-badge-photo.sh` (straightens the card, evens out the lighting, covers sensitive numbers, strips all metadata including GPS), save it to `public/badges/`, and switch the entry's `artwork` to `photo`.
+- `scripts/badges/build-badges.sh --microsoft … --cern-front … --cern-back … --eth-front … --eth-back …` rebuilds every card texture from the original photos and shows the redactions used for each. It ends by running `scripts/badges/build-lanyards.sh`, which builds the woven strap prints (`lanyard-*.webp`) from the card logos.
+- The lanyards are modeled on a real CERN one: a side-release buckle, the strap sewn around a D-ring, and a swivel lobster clasp on a split ring through the sleeve. Sizes are in `src/components/badges/dimensions.ts`; the print layout in `build-lanyards.sh` depends on them.
+- Before publishing, add `badges` to `scripts/generate-route-entrypoints.mjs`, and check the organizations' policies on showing their badges and logos (the straps reproduce the CERN, Microsoft and ETH logos too).
 
 ## 📝 License
 

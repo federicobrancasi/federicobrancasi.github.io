@@ -77,16 +77,22 @@ function anchorTarget(layout: WallLayout, index: number, activeCount: number): T
   return [row[index], active ? layout.restY : layout.parkY, index * layout.depthStep];
 }
 
+/** Relief of the lanyard fabric's ribs, one strap width square; lights every printed strap. */
+const WEAVE_URL = '/badges/lanyard-weave.webp';
+
 function useBadgeTextures(badges: BadgeEntry[]): LanyardTextures[] {
   const gl = useThree((state) => state.gl);
-  const photoUrls = useMemo(
-    () =>
-      badges.flatMap((badge) =>
-        badge.artwork.kind === 'photo' ? [badge.artwork.front, ...(badge.artwork.back ? [badge.artwork.back] : [])] : [],
-      ),
+  const imageUrls = useMemo(
+    () => [
+      WEAVE_URL,
+      ...badges.flatMap((badge) => [
+        ...(badge.artwork.kind === 'photo' ? [badge.artwork.front, ...(badge.artwork.back ? [badge.artwork.back] : [])] : []),
+        ...(badge.lanyard.print ? [badge.lanyard.print] : []),
+      ]),
+    ],
     [badges],
   );
-  const photos = useLoader(THREE.TextureLoader, photoUrls);
+  const images = useLoader(THREE.TextureLoader, imageUrls);
 
   const generated = useMemo(() => {
     const holders = new Map<BadgeOrientation, THREE.CanvasTexture>();
@@ -103,7 +109,7 @@ function useBadgeTextures(badges: BadgeEntry[]): LanyardTextures[] {
       const { artwork } = badge;
       const placeholder = artwork.kind === 'placeholder';
       return {
-        band: createLanyardTexture(badge),
+        band: badge.lanyard.print ? null : createLanyardTexture(badge),
         holder: holderFor(badge.orientation),
         front: placeholder ? createPlaceholderFront(badge, dimensions) : null,
         back: placeholder || !artwork.back ? createSpecBack(badge, dimensions, placeholder) : null,
@@ -122,22 +128,33 @@ function useBadgeTextures(badges: BadgeEntry[]): LanyardTextures[] {
 
   return useMemo(() => {
     const anisotropy = gl.capabilities.getMaxAnisotropy();
-    photos.forEach((texture) => {
-      texture.colorSpace = THREE.SRGBColorSpace;
+    const imageByUrl = new Map(imageUrls.map((url, i) => [url, images[i]]));
+    const weave = imageByUrl.get(WEAVE_URL);
+    if (!weave) {
+      throw new Error('Missing lanyard weave texture');
+    }
+    images.forEach((texture) => {
+      // The weave is relief, not color.
+      texture.colorSpace = texture === weave ? THREE.NoColorSpace : THREE.SRGBColorSpace;
       texture.anisotropy = anisotropy;
     });
-    const photoByUrl = new Map(photoUrls.map((url, i) => [url, photos[i]]));
+    weave.wrapS = THREE.RepeatWrapping;
     return badges.map((badge, i) => {
       const own = generated.perBadge[i];
-      const { artwork } = badge;
-      const front = artwork.kind === 'photo' ? photoByUrl.get(artwork.front) : own.front;
-      const back = artwork.kind === 'photo' && artwork.back ? photoByUrl.get(artwork.back) : own.back;
-      if (!front || !back) {
+      const { artwork, lanyard } = badge;
+      const front = artwork.kind === 'photo' ? imageByUrl.get(artwork.front) : own.front;
+      const back = artwork.kind === 'photo' && artwork.back ? imageByUrl.get(artwork.back) : own.back;
+      const band = lanyard.print ? imageByUrl.get(lanyard.print) : own.band;
+      if (!front || !back || !band) {
         throw new Error(`Missing textures for badge ${badge.id}`);
       }
-      return { front, back, holder: own.holder, band: own.band };
+      // The strap's u counts strap widths; a tile spans as many as its proportions say.
+      const { width, height } = band.image as { width: number; height: number };
+      band.wrapS = THREE.RepeatWrapping;
+      band.repeat.set(height / width, 1);
+      return { front, back, holder: own.holder, band, weave };
     });
-  }, [badges, generated, gl, photoUrls, photos]);
+  }, [badges, generated, gl, imageUrls, images]);
 }
 
 /**

@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import type { GroupProps } from '@react-three/fiber';
-import { RING_RADIUS, WIRE_RADIUS, type BadgeDimensions } from './dimensions';
+import { SPLIT_RING_WIRE, type BadgeDimensions } from './dimensions';
 import { normalizeUVs, roundedRect } from './geometry';
+import { createClaspGeometries, createSplitRingGeometry } from './hardware';
 
 export interface BadgeCardTextures {
   front: THREE.Texture;
@@ -16,12 +17,12 @@ interface BadgeCardProps extends GroupProps {
   environment: THREE.Texture | null;
 }
 
-const BARREL_RADIUS = 0.026;
-const BARREL_HEIGHT = 0.075;
+/** The split ring passes through the slot across the sleeve, turned a little towards the viewer. */
+const SPLIT_RING_TURN = Math.PI / 2 - 0.5;
 
 function createGeometries(dimensions: BadgeDimensions) {
-  const { cardWidth, cardHeight, cardRadius, cardDepth, holderWidth, holderHeight, holderRadius, holderGap } = dimensions;
-  const { slotY, slotWidth, slotHeight, holeX, holeRadius, pivotY } = dimensions;
+  const { cardWidth, cardHeight, cardRadius, cardDepth, holderWidth, holderHeight, holderRadius } = dimensions;
+  const { slotY, slotWidth, slotHeight, holeX, holeRadius } = dimensions;
 
   const cardShape = new THREE.Shape();
   roundedRect(cardShape, cardWidth, cardHeight, cardRadius);
@@ -45,34 +46,12 @@ function createGeometries(dimensions: BadgeDimensions) {
   const holder = new THREE.ShapeGeometry(holderShape, 12);
   normalizeUVs(holder, holderWidth, holderHeight);
 
-  // Swivel barrel hanging from the strap's ring, and a wire J-hook from it through the sleeve's slot:
-  // down in front of the sleeve, around through the slot, and back up behind it.
-  const barrelTop = pivotY - RING_RADIUS + WIRE_RADIUS * 0.7;
-  const barrel = new THREE.CylinderGeometry(BARREL_RADIUS, BARREL_RADIUS, BARREL_HEIGHT, 16);
-  barrel.translate(0, barrelTop - BARREL_HEIGHT / 2, 0);
-  const barrelBottom = barrelTop - BARREL_HEIGHT;
-  const clearance = cardDepth / 2 + holderGap + WIRE_RADIUS + 0.004;
-  const hookPath = new THREE.CatmullRomCurve3(
-    [
-      new THREE.Vector3(0, barrelBottom + 0.01, 0),
-      new THREE.Vector3(0, barrelBottom - 0.04, clearance * 0.4),
-      new THREE.Vector3(0, slotY + 0.06, clearance),
-      new THREE.Vector3(0, slotY + 0.004, clearance),
-      new THREE.Vector3(0, slotY - 0.026, 0),
-      new THREE.Vector3(0, slotY + 0.004, -clearance),
-      new THREE.Vector3(0, slotY + 0.07, -clearance),
-    ],
-    false,
-    'centripetal',
-  );
-  const hook = new THREE.TubeGeometry(hookPath, 64, WIRE_RADIUS, 8, false);
-
-  return { body, face, holder, barrel, hook };
+  return { body, face, holder, splitRing: createSplitRingGeometry(), ...createClaspGeometries() };
 }
 
 /**
- * Visual part of a badge: an ID-1 card with photographed or generated faces inside a clear sleeve,
- * hooked onto the lanyard's swivel. Physics lives in Lanyard; this only renders.
+ * Visual part of a badge: an ID-1 card with photographed or generated faces inside a clear sleeve, hanging
+ * from the lanyard's lobster clasp by a split ring. Physics lives in Lanyard; this only renders.
  */
 export const BadgeCard: React.FC<BadgeCardProps> = ({ dimensions, textures, environment, ...groupProps }) => {
   const geometries = useMemo(() => createGeometries(dimensions), [dimensions]);
@@ -121,8 +100,16 @@ export const BadgeCard: React.FC<BadgeCardProps> = ({ dimensions, textures, envi
       </group>
       <mesh geometry={geometries.holder} material={materials.holder} position={[0, 0, holderOffset]} renderOrder={1} />
       <mesh geometry={geometries.holder} material={materials.holder} position={[0, 0, -holderOffset]} rotation={[0, Math.PI, 0]} renderOrder={1} />
-      <mesh geometry={geometries.barrel} material={materials.metal} castShadow />
-      <mesh geometry={geometries.hook} material={materials.metal} castShadow />
+      <group position={[0, dimensions.splitRingY, 0]} rotation={[0, SPLIT_RING_TURN, 0]}>
+        {[-1, 1].map((turn) => (
+          <mesh key={turn} geometry={geometries.splitRing} material={materials.metal} position={[0, 0, turn * SPLIT_RING_WIRE * 0.9]} castShadow />
+        ))}
+      </group>
+      <group position={[0, dimensions.claspY, 0]}>
+        <mesh geometry={geometries.claw} material={materials.metal} castShadow />
+        <mesh geometry={geometries.trigger} material={materials.metal} castShadow />
+        <mesh geometry={geometries.barrel} material={materials.metal} castShadow />
+      </group>
     </group>
   );
 };
