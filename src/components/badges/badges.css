@@ -273,7 +273,7 @@ html[data-badges-theme='dark'] .badges-page {
   font-variant-numeric: tabular-nums;
 }
 
-/* The color mode switch, two toggle buttons; their padding makes 24px-tall targets. */
+/* The color mode and room switches, rows of toggle buttons; their padding makes 24px-tall targets. */
 .badges-mode {
   display: flex;
   justify-content: flex-end;
@@ -449,10 +449,16 @@ html[data-badges-theme='dark'] .badges-gizmo {
     height: 64px;
   }
 
-  /* On phones the badges hang in the upper half, so the name moves below them. */
+  /* The spec block wraps before the figure number, whose corner is about 77px wide here, 8px away. */
+  .badges-corner--tl {
+    max-width: calc(100% - 2 * var(--badges-inset) - 105px);
+  }
+
+  /* On phones the badges hang in the upper half, so the name moves below them, and on short ones stays above the
+     progress (74px up, about 108px tall with the scroll cue). */
   .badges-name {
     top: auto;
-    bottom: 25vh;
+    bottom: max(25vh, calc(var(--badges-inset) + 194px));
     font-size: 13vw;
   }
 
@@ -460,8 +466,22 @@ html[data-badges-theme='dark'] .badges-gizmo {
     font-size: 10px;
   }
 
+  /* One row under the progress hint (see BadgeOverlay.tsx), above the bottom corner and the gizmo. */
   .badges-progress {
-    bottom: calc(var(--badges-inset) + 92px);
+    bottom: calc(var(--badges-inset) + 74px);
+  }
+
+  .badges-progress .badges-switches {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    column-gap: 6px;
+    margin-top: 4px;
+    color: var(--badges-muted);
+  }
+
+  .badges-progress .badges-mode {
+    margin: 0;
   }
 }
 

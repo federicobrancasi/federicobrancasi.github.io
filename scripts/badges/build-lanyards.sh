@@ -4,9 +4,7 @@
 # Usage:
 #   scripts/badges/build-lanyards.sh
 #
-# build-badges.sh runs this last, because two logos come from the processed card textures:
-#   public/badges/cern-front.webp   the white CERN logo, from the blue square
-#   public/badges/eth-front.webp    the "ETH zürich" logo
+# The logos are the organizations' official SVG files, downloaded from their websites (download_logo in logos.sh).
 #
 # Writes to public/badges/:
 #   lanyard-{cern,microsoft,eth}.webp
@@ -18,13 +16,12 @@
 #       Grayscale relief of the ribs woven across the strap, one strap width square, for lighting.
 #       Its ribs line up with those in the prints, which are a whole number of ribs long.
 #
-# Fonts (SIL OFL) are downloaded from Google Fonts unless FONT_SERIF and FONT_SEMIBOLD point to local
-# TTF files: Cinzel Medium for the CERN wordmark (classical Roman capitals, like the real strap) and
-# Open Sans SemiBold for the Microsoft wordmark (a Segoe UI lookalike, as on the card back).
+# The CERN wordmark is set in Cinzel Medium (SIL OFL; classical Roman capitals, like the real strap), downloaded
+# from Google Fonts unless FONT_SERIF points to a local TTF file.
 set -euo pipefail
 
 if [[ $# -ne 0 ]]; then
-	sed -n '2,24p' "$0" >&2
+	sed -n '2,20p' "$0" >&2
 	exit 1
 fi
 
@@ -35,7 +32,7 @@ out="$root/public/badges"
 # length of a tile: 7 strap widths, more than a whole strap.
 readonly strap=192 rib=12 length=1344
 # On a hanging badge, the strap shows on screen from the buckle's top, 2.45 strap widths up from the D-ring,
-# to the top edge, 4.26 (src/components/badges/dimensions.ts and BadgeWall.tsx). The first print is centered
+# to the top edge, 4.26 (src/components/badges/dimensions.ts and layout.ts). The first print is centered
 # just below the middle of that, where the strap bends least, and at most `fit` long; the next one follows
 # `pitch` further up.
 readonly first=640 fit=300 pitch=460
@@ -52,26 +49,26 @@ if [[ -z $font_serif ]]; then
 	font_serif="$tmp/serif.ttf"
 	download_font 'Cinzel:wght@500' "$font_serif"
 fi
-font_semibold=${FONT_SEMIBOLD:-}
-if [[ -z $font_semibold ]]; then
-	font_semibold="$tmp/semibold.ttf"
-	download_font 'Open+Sans:wght@600' "$font_semibold"
-fi
-
-# Width of an image once scaled to a height.
-scaled_width() {
-	magick "$1" -resize "x$2" -format '%w' info:
-}
 
 # The largest height up to $2 at which an image of aspect ratio $1 (width/height, as "w/h") is at most `fit` long.
 fit_height() {
 	awk -v aspect="$1" -v preferred="$2" -v fit=$fit 'BEGIN { split(aspect, a, "/"); h = fit * a[2] / a[1]; printf "%d", (h < preferred ? h : preferred) }'
 }
 
-# A logo mask from logos.sh, in the ink color.
+# An SVG rendered 1200 pixels tall for clean edges, trimmed to its ink, by ImageMagick's own renderer (MSVG), which
+# draws an SVG unit as density / 96 pixels: render_svg <input.svg> <output.png>.
+render_svg() {
+	local height
+	height=$(tr -s '\r\n\t' '   ' < "$1" | sed -E 's/^.*<svg[^>]* viewBox="[^"]* ([0-9.]+)".*$/\1/')
+	magick -background none -density "$(awk -v h="$height" 'BEGIN { printf "%.3f", 96 * 1200 / h }')" "MSVG:$1" \
+		-trim +repage "PNG32:$2"
+}
+
+# An official logo (download_logo in logos.sh) in the ink color: logo_ink <name> <output.png>.
 logo_ink() {
-	"$1" "$out" "$tmp/mask.png"
-	magick "$tmp/mask.png" -background "$ink" -alpha shape "$2"
+	download_logo "$1" "$tmp/logo.svg"
+	render_svg "$tmp/logo.svg" "$tmp/logo.png"
+	magick "$tmp/logo.png" -alpha extract -background "$ink" -alpha shape "$2"
 }
 
 # Text in the ink color, trimmed to its ink and rendered large for clean edges.
@@ -123,37 +120,23 @@ weave() {
 }
 
 # CERN: deep blue, the wordmark alternating with the logo, as on the real strap.
-logo_ink cern_logo_mask "$tmp/cern-logo.png"
+logo_ink cern "$tmp/cern-logo.png"
 text_ink "$font_serif" CERN "$tmp/cern-text.png"
 text_height=$(fit_height "$(magick identify -format '%w/%h' "$tmp/cern-text.png")" 80)
 draw_print $length "$tmp/cern-text.png:$first:$text_height" "$tmp/cern-logo.png:$((first + pitch)):134"
 weave $length '#163B85' "$out/lanyard-cern.webp"
 
-# Microsoft: black, with the four-color logo and the wordmark spaced as in the official lockup.
-unit=16
-magick -size $((21 * unit))x$((21 * unit)) xc:none \
-	-fill '#F25022' -draw "rectangle 0,0 $((10 * unit - 1)),$((10 * unit - 1))" \
-	-fill '#7FBA00' -draw "rectangle $((11 * unit)),0 $((21 * unit - 1)),$((10 * unit - 1))" \
-	-fill '#00A4EF' -draw "rectangle 0,$((11 * unit)) $((10 * unit - 1)),$((21 * unit - 1))" \
-	-fill '#FFB900' -draw "rectangle $((11 * unit)),$((11 * unit)) $((21 * unit - 1)),$((21 * unit - 1))" \
-	"$tmp/microsoft-logo.png"
-text_ink "$font_semibold" Microsoft "$tmp/microsoft-text.png"
-read -r text_aspect_width text_aspect_height <<< "$(magick identify -format '%w %h' "$tmp/microsoft-text.png")"
-# Lockup length per unit of text height: logo 1.4, gap 0.45, then the wordmark.
-text_height=$(fit_height "$(awk -v w="$text_aspect_width" -v h="$text_aspect_height" 'BEGIN { printf "%.4f/1", 1.85 + w / h }')" 58)
-logo_height=$((text_height * 14 / 10)) gap=$((text_height * 45 / 100))
-text_width=$(scaled_width "$tmp/microsoft-text.png" "$text_height")
-lockup=$((logo_height + gap + text_width))
-microsoft_lockup() {
-	local start=$(($1 - lockup / 2))
-	echo "$tmp/microsoft-logo.png:$((start + logo_height / 2)):$logo_height" \
-		"$tmp/microsoft-text.png:$((start + logo_height + gap + text_width / 2)):$text_height"
-}
-draw_print $length $(microsoft_lockup $first) $(microsoft_lockup $((first + pitch)))
+# Microsoft: black, with the four-color logo and its wordmark, which turns from gray to the ink color, as on dark
+# backgrounds.
+download_logo microsoft "$tmp/microsoft.svg"
+sed "s/#737373/$ink/g" "$tmp/microsoft.svg" > "$tmp/microsoft-ink.svg"
+render_svg "$tmp/microsoft-ink.svg" "$tmp/microsoft-logo.png"
+logo_height=$(fit_height "$(magick identify -format '%w/%h' "$tmp/microsoft-logo.png")" 80)
+draw_print $length "$tmp/microsoft-logo.png:$first:$logo_height" "$tmp/microsoft-logo.png:$((first + pitch)):$logo_height"
 weave $length '#161616' "$out/lanyard-microsoft.webp"
 
 # ETH: ETH blue with the white "ETH zürich" logo.
-logo_ink eth_logo_mask "$tmp/eth-logo.png"
+logo_ink eth "$tmp/eth-logo.png"
 logo_height=$(fit_height "$(magick identify -format '%w/%h' "$tmp/eth-logo.png")" 76)
 draw_print $length "$tmp/eth-logo.png:$first:$logo_height" "$tmp/eth-logo.png:$((first + pitch)):$logo_height"
 weave $length '#215CAF' "$out/lanyard-eth.webp"

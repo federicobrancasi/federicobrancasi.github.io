@@ -4,13 +4,13 @@ import { computeLayout } from './layout';
 
 interface BackdropProps {
   badges: BadgeEntry[];
-  /** The newest hanging badge, whose logo shows. */
+  /** The badge whose room shows: the newest hanging one, or one picked by clicking it or in the overlay. */
   roomIndex: number;
   theme: BadgeTheme;
 }
 
 /**
- * The room behind the badges: the newest hanging badge's logo, big, on a wall in its color (see backdrop in
+ * The room behind the badges: a badge's logo, big, on a wall in its color (see backdrop in
  * src/content/badges.ts). The wall's color is the page's --badges-room (set in Badges.tsx), which the labels'
  * backings and the page edges share. The logo is placed and sized in scene units from the 3D wall's layout, so it
  * stays centered behind the sleeves, at the same size next to them, on every screen.

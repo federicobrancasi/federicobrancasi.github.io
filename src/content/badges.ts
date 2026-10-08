@@ -16,7 +16,7 @@ export type BadgeArtwork =
 /** The page's two color modes; it starts in dark mode. */
 export type BadgeTheme = 'dark' | 'light';
 
-/** The room behind the badges in one color mode, while this badge is the newest one hanging. */
+/** The room behind the badges in one color mode, while it's this badge's: the newest one hanging, or picked. */
 export interface BadgeRoom {
   /** The wall's color. */
   wall: string;
@@ -29,9 +29,9 @@ export interface BadgeRoom {
 }
 
 /**
- * The big logo behind the badges, from scripts/badges/build-backdrop.sh, and its room in each color mode.
- * The logo is fitted in `size`, in scene units (a card is 1.6 wide), so it keeps its size next to the badges
- * on every screen.
+ * The organization's official logo, big behind the badges (downloaded by scripts/badges/build-backdrop.sh), and its
+ * room in each color mode. The logo is fitted in `size`, in scene units (a card is 1.6 wide), so it keeps its size
+ * next to the badges on every screen.
  */
 export interface BadgeBackdrop {
   logo: string;
@@ -60,7 +60,7 @@ export interface BadgeEntry {
    * generated from the color and text.
    */
   lanyard: { color: string; textColor: string; text: string; print?: string };
-  /** The big logo and room behind the badges while this is the newest badge hanging. */
+  /** The big logo and room behind the badges while it's this badge's room (see roomIndex in src/pages/Badges.tsx). */
   backdrop: BadgeBackdrop;
   artwork: BadgeArtwork;
 }
@@ -87,7 +87,7 @@ export const badgeEntries: BadgeEntry[] = [
     accent: '#2B88D8',
     lanyard: { color: '#161616', textColor: '#F2F2F2', text: 'MICROSOFT', print: '/badges/lanyard-microsoft.webp' },
     backdrop: {
-      logo: '/badges/backdrop-microsoft.svg',
+      logo: '/badges/logo-microsoft.svg',
       size: { width: 3.7, height: 3.7 },
       rooms: {
         dark: { wall: '#1E1E1E', opacity: 0.9, glow: true },
@@ -112,11 +112,11 @@ export const badgeEntries: BadgeEntry[] = [
     accent: '#0053A1',
     lanyard: { color: '#163B85', textColor: '#FFFFFF', text: 'CERN', print: '/badges/lanyard-cern.webp' },
     backdrop: {
-      logo: '/badges/backdrop-cern.svg',
+      logo: '/badges/logo-cern.svg',
       size: { width: 5.5, height: 5.5 },
       rooms: {
         dark: { wall: '#0053A1', logo: 'rgb(255 255 255 / 0.16)' },
-        light: { wall: '#D9E5F3', logo: '#0053A1' },
+        light: { wall: '#D9E5F3' },
       },
     },
     artwork: { kind: 'photo', front: '/badges/cern-front.webp', back: '/badges/cern-back.webp' },
@@ -133,7 +133,7 @@ export const badgeEntries: BadgeEntry[] = [
     accent: '#215CAF',
     lanyard: { color: '#215CAF', textColor: '#FFFFFF', text: 'ETH ZÜRICH', print: '/badges/lanyard-eth.webp' },
     backdrop: {
-      logo: '/badges/backdrop-eth.svg',
+      logo: '/badges/logo-eth.svg',
       size: { width: 9.7, height: 5.5 },
       rooms: {
         dark: { wall: '#173C73', logo: '#215CAF' },

@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, type MutableRefObject } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import React, { useEffect, useRef, useSyncExternalStore, type MutableRefObject } from 'react';
+import { motion } from 'motion/react';
 import { formatBadgePeriod, type BadgeEntry, type BadgeTheme } from '@/content/badges';
 import type { BadgeTelemetry } from './Lanyard';
 
@@ -11,9 +11,26 @@ interface BadgeOverlayProps {
   coarsePointer: boolean;
   theme: BadgeTheme;
   onThemeChange: (theme: BadgeTheme) => void;
+  /** The badge whose room is behind the wall. */
+  room: number;
+  onRoomChange: (index: number) => void;
 }
 
 const THEMES: BadgeTheme[] = ['dark', 'light'];
+
+/**
+ * The phone layout (see badges.css). There the corners are too narrow for the switches next to the spec block, and
+ * the lanyards hang just below them, so the switches sit in one row under the progress instead.
+ */
+const PHONE_LAYOUT = '(max-width: 640px)';
+
+function subscribeToPhoneLayout(onChange: () => void) {
+  const query = window.matchMedia(PHONE_LAYOUT);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+const isPhoneLayout = () => window.matchMedia(PHONE_LAYOUT).matches;
 
 const GIZMO_ORIGIN = { x: 46, y: 52 };
 const GIZMO_LENGTH = 34;
@@ -31,7 +48,7 @@ const twoDigits = (value: number) => String(value).padStart(2, '0');
 /**
  * Technical-drawing annotations around the badge wall, after Josh Probst's "assembly study":
  * corner crosshairs, a spec block for the focused badge, its figure number, a live rotation readout,
- * and the switch between the dark and light color modes.
+ * and switches for the color mode and the room (whose badge's logo and colors are behind the wall).
  */
 export const BadgeOverlay: React.FC<BadgeOverlayProps> = ({
   badges,
@@ -41,8 +58,11 @@ export const BadgeOverlay: React.FC<BadgeOverlayProps> = ({
   coarsePointer,
   theme,
   onThemeChange,
+  room,
+  onRoomChange,
 }) => {
   const badge = badges[focusIndex];
+  const phone = useSyncExternalStore(subscribeToPhoneLayout, isPhoneLayout);
   const theta = useRef<HTMLSpanElement>(null);
   const axisX = useRef<SVGLineElement>(null);
   const axisY = useRef<SVGLineElement>(null);
@@ -84,13 +104,51 @@ export const BadgeOverlay: React.FC<BadgeOverlayProps> = ({
     return () => cancelAnimationFrame(frame);
   }, [telemetry]);
 
+  // A badge's labels fade in when it takes the focus. Each is keyed by badge, so the previous one is replaced at once:
+  // animating it out first (AnimatePresence's wait mode) could leave a previous badge's labels stuck on screen after
+  // quick changes, such as sweeping the pointer across the badges and clicking one.
   const fade = {
     initial: { opacity: 0, y: 4 },
     animate: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: -4 },
     transition: { duration: 0.14, ease: 'easeOut' as const },
   };
   const hasMore = activeCount < badges.length;
+
+  const switches = (
+    <div className="badges-switches">
+      <div className="badges-mode" role="group" aria-label="Color mode">
+        {THEMES.map((mode, index) => (
+          <React.Fragment key={mode}>
+            {index > 0 && <span aria-hidden="true">·</span>}
+            <button
+              type="button"
+              className="badges-mode-option"
+              aria-pressed={theme === mode}
+              onClick={() => onThemeChange(mode)}
+            >
+              {mode.toUpperCase()}
+            </button>
+          </React.Fragment>
+        ))}
+      </div>
+      {phone && <span aria-hidden="true">/</span>}
+      <div className="badges-mode" role="group" aria-label="Background">
+        {badges.map((entry, index) => (
+          <React.Fragment key={entry.id}>
+            {index > 0 && <span aria-hidden="true">·</span>}
+            <button
+              type="button"
+              className="badges-mode-option"
+              aria-pressed={room === index}
+              onClick={() => onRoomChange(index)}
+            >
+              {entry.id.toUpperCase()}
+            </button>
+          </React.Fragment>
+        ))}
+      </div>
+    </div>
+  );
 
   return (
     <div className="badges-overlay">
@@ -99,54 +157,34 @@ export const BadgeOverlay: React.FC<BadgeOverlayProps> = ({
       <span className="badges-cross badges-cross--bl" />
       <span className="badges-cross badges-cross--br" />
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={`tl-${badge.id}`} className="badges-corner badges-corner--tl" {...fade}>
-          <p className="badges-strong">
-            {badge.code} / {badge.title}
-          </p>
-          <dl className="badges-spec">
-            <dt>ROLE</dt>
-            <dd>{badge.experience.role.toUpperCase()}</dd>
-            <dt>ISSUED</dt>
-            <dd>{formatBadgePeriod(badge.experience.period)}</dd>
-          </dl>
-        </motion.div>
-      </AnimatePresence>
+      <motion.div key={`tl-${badge.id}`} className="badges-corner badges-corner--tl" {...fade}>
+        <p className="badges-strong">
+          {badge.code} / {badge.title}
+        </p>
+        <dl className="badges-spec">
+          <dt>ROLE</dt>
+          <dd>{badge.experience.role.toUpperCase()}</dd>
+          <dt>ISSUED</dt>
+          <dd>{formatBadgePeriod(badge.experience.period)}</dd>
+        </dl>
+      </motion.div>
 
       <div className="badges-corner badges-corner--tr">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.p key={`fig-${badge.id}`} className="badges-strong" {...fade}>
-            FIG. {twoDigits(focusIndex + 1)}
-          </motion.p>
-        </AnimatePresence>
+        <motion.p key={`fig-${badge.id}`} className="badges-strong" {...fade}>
+          FIG. {twoDigits(focusIndex + 1)}
+        </motion.p>
         <p className="badges-theta">
           <span ref={theta}>θ 000.0°</span>
         </p>
-        <div className="badges-mode" role="group" aria-label="Color mode">
-          {THEMES.map((mode, index) => (
-            <React.Fragment key={mode}>
-              {index > 0 && <span aria-hidden="true">·</span>}
-              <button
-                type="button"
-                className="badges-mode-option"
-                aria-pressed={theme === mode}
-                onClick={() => onThemeChange(mode)}
-              >
-                {mode.toUpperCase()}
-              </button>
-            </React.Fragment>
-          ))}
-        </div>
+        {!phone && switches}
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={`bl-${badge.id}`} className="badges-corner badges-corner--bl" {...fade}>
-          <p className="badges-strong">
-            {badge.org.toUpperCase()} / {badge.city.toUpperCase()}
-          </p>
-          <p className="badges-muted">{badge.material}</p>
-        </motion.div>
-      </AnimatePresence>
+      <motion.div key={`bl-${badge.id}`} className="badges-corner badges-corner--bl" {...fade}>
+        <p className="badges-strong">
+          {badge.org.toUpperCase()} / {badge.city.toUpperCase()}
+        </p>
+        <p className="badges-muted">{badge.material}</p>
+      </motion.div>
 
       <svg
         className="badges-gizmo"
@@ -171,6 +209,7 @@ export const BadgeOverlay: React.FC<BadgeOverlayProps> = ({
           {coarsePointer ? 'TAP TO SPIN' : 'DRAG · CLICK TO SPIN'}
           {hasMore ? ' · SCROLL FOR NEXT' : ''}
         </p>
+        {phone && switches}
         {hasMore && <span className="badges-scroll-cue" aria-hidden="true" />}
       </div>
     </div>
