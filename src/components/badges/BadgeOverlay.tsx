@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, type MutableRefObject } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { formatBadgePeriod, type BadgeEntry } from '@/content/badges';
+import { formatBadgePeriod, type BadgeEntry, type BadgeTheme } from '@/content/badges';
 import type { BadgeTelemetry } from './Lanyard';
 
 interface BadgeOverlayProps {
@@ -9,7 +9,11 @@ interface BadgeOverlayProps {
   activeCount: number;
   telemetry: MutableRefObject<BadgeTelemetry>;
   coarsePointer: boolean;
+  theme: BadgeTheme;
+  onThemeChange: (theme: BadgeTheme) => void;
 }
+
+const THEMES: BadgeTheme[] = ['dark', 'light'];
 
 const GIZMO_ORIGIN = { x: 46, y: 52 };
 const GIZMO_LENGTH = 34;
@@ -26,9 +30,18 @@ const twoDigits = (value: number) => String(value).padStart(2, '0');
 
 /**
  * Technical-drawing annotations around the badge wall, after Josh Probst's "assembly study":
- * corner crosshairs, a spec block for the focused badge, its figure number and a live rotation readout.
+ * corner crosshairs, a spec block for the focused badge, its figure number, a live rotation readout,
+ * and the switch between the dark and light color modes.
  */
-export const BadgeOverlay: React.FC<BadgeOverlayProps> = ({ badges, focusIndex, activeCount, telemetry, coarsePointer }) => {
+export const BadgeOverlay: React.FC<BadgeOverlayProps> = ({
+  badges,
+  focusIndex,
+  activeCount,
+  telemetry,
+  coarsePointer,
+  theme,
+  onThemeChange,
+}) => {
   const badge = badges[focusIndex];
   const theta = useRef<HTMLSpanElement>(null);
   const axisX = useRef<SVGLineElement>(null);
@@ -109,6 +122,21 @@ export const BadgeOverlay: React.FC<BadgeOverlayProps> = ({ badges, focusIndex, 
         <p className="badges-theta">
           <span ref={theta}>θ 000.0°</span>
         </p>
+        <div className="badges-mode" role="group" aria-label="Color mode">
+          {THEMES.map((mode, index) => (
+            <React.Fragment key={mode}>
+              {index > 0 && <span aria-hidden="true">·</span>}
+              <button
+                type="button"
+                className="badges-mode-option"
+                aria-pressed={theme === mode}
+                onClick={() => onThemeChange(mode)}
+              >
+                {mode.toUpperCase()}
+              </button>
+            </React.Fragment>
+          ))}
+        </div>
       </div>
 
       <AnimatePresence mode="wait" initial={false}>
@@ -120,7 +148,12 @@ export const BadgeOverlay: React.FC<BadgeOverlayProps> = ({ badges, focusIndex, 
         </motion.div>
       </AnimatePresence>
 
-      <svg className="badges-gizmo" viewBox="0 0 92 92" style={{ color: badge.accent }} aria-hidden="true">
+      <svg
+        className="badges-gizmo"
+        viewBox="0 0 92 92"
+        style={{ '--badges-accent': badge.accent } as React.CSSProperties}
+        aria-hidden="true"
+      >
         <line x1={GIZMO_ORIGIN.x} y1={GIZMO_ORIGIN.y} x2={GIZMO_ORIGIN.x} y2={GIZMO_ORIGIN.y - GIZMO_LENGTH} />
         <line ref={axisX} x1={GIZMO_ORIGIN.x} y1={GIZMO_ORIGIN.y} x2={GIZMO_ORIGIN.x + GIZMO_LENGTH} y2={GIZMO_ORIGIN.y} />
         <line ref={axisY} x1={GIZMO_ORIGIN.x} y1={GIZMO_ORIGIN.y} x2={GIZMO_ORIGIN.x - 19} y2={GIZMO_ORIGIN.y + 12} />

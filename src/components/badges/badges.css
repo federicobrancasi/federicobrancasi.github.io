@@ -1,12 +1,27 @@
-/* Experimental /badges page. Everything is scoped to .badges-page or the html.badges-snap class it toggles. */
+/*
+ * Experimental /badges page. Everything is scoped to .badges-page or the html.badges-snap class it toggles. The page
+ * also sets data-badges-theme (dark or light) and --badges-room (the room's wall color) on html.
+ */
+
+/*
+ * Registered, so the room's color itself animates: the wall, the labels' backings and the page edges all read it,
+ * so they change together, even labels that only just appeared. Without @property it simply changes at once.
+ */
+@property --badges-room {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #1e1e1e;
+}
 
 html.badges-snap {
+  --badges-fade: 0.6s ease;
   scroll-snap-type: y mandatory;
-  background: #bfbeb8;
+  background: var(--badges-room, #1e1e1e);
+  transition: --badges-room var(--badges-fade);
 }
 
 html.badges-snap body {
-  background: #bfbeb8;
+  background: var(--badges-room, #1e1e1e);
 }
 
 /* The portfolio's animated dark backdrop would show through during overscroll. */
@@ -15,17 +30,22 @@ html.badges-snap body::before {
 }
 
 .badges-page {
-  --badges-paper: #bfbeb8;
   --badges-ink: #23221f;
-  --badges-muted: #6a6964;
-  --badges-faint: #acaba4;
+  --badges-muted: #5e5d58;
+  --badges-faint: rgb(35 34 31 / 0.3);
   --badges-inset: clamp(16px, 2.6vw, 36px);
   position: relative;
-  background: var(--badges-paper);
+  background: var(--badges-room, #1e1e1e);
   color: var(--badges-ink);
   font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
   letter-spacing: 0.04em;
+}
+
+html[data-badges-theme='dark'] .badges-page {
+  --badges-ink: #f3f3f1;
+  --badges-muted: rgb(243 243 241 / 0.78);
+  --badges-faint: rgb(255 255 255 / 0.22);
 }
 
 .badges-track {
@@ -57,46 +77,44 @@ html.badges-snap body::before {
 }
 
 /*
- * The logo wall (LogoWall.tsx): each organization's logos are a repeating mask over the wall's ink. The tile
- * size matches the SVG tiles from scripts/badges/build-wall.sh (3 cells by 2 rows).
+ * The room (Backdrop.tsx): the wall in the newest badge's color, with its logo big on it. Logos are sized in scene
+ * units (--badges-unit is one unit in pixels) and centered behind the sleeves; they crossfade when the room changes.
  */
-@property --badges-wall-reveal {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 0%;
-}
-
-.badges-wall {
-  --badges-wall-ink: rgb(35 34 31 / 0.075);
-  --badges-wall-tile-size: 750px 280px;
+.badges-backdrop {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  overflow: hidden;
+  background: var(--badges-room, #1e1e1e);
 }
 
-/* Sweeps the logos onto the wall from the top as the badge drops in, and off again upwards. */
-.badges-wall-sweep {
-  /* Also set here so the mask stays valid in browsers without @property (which just skip the sweep). */
-  --badges-wall-reveal: 0%;
+.badges-backdrop-logo {
   position: absolute;
-  inset: 0;
-  mask-image: linear-gradient(to bottom, #000 calc(var(--badges-wall-reveal) - 30%), transparent var(--badges-wall-reveal));
-  transition: --badges-wall-reveal 0.7s cubic-bezier(0.3, 0, 0.3, 1);
+  left: 50%;
+  top: var(--badges-sleeves-middle);
+  width: min(calc(var(--badges-logo-width) * var(--badges-unit)), 94%);
+  height: min(calc(var(--badges-logo-height) * var(--badges-unit)), 80%);
+  transform: translate(-50%, -50%);
+  background: var(--badges-logo) center / contain no-repeat;
+  opacity: 0;
+  transition:
+    opacity var(--badges-fade),
+    background-color var(--badges-fade),
+    filter var(--badges-fade);
 }
 
-.badges-wall-sweep[data-shown='true'] {
-  --badges-wall-reveal: 130%;
-  transition-duration: 1.1s;
+/* Logos drawn in the room's color instead of their own. */
+.badges-backdrop-logo[data-tinted] {
+  background: var(--badges-logo-color);
+  mask: var(--badges-logo) center / contain no-repeat;
 }
 
-.badges-wall-logos {
-  position: absolute;
-  inset: 0;
-  background: var(--badges-wall-ink);
-  mask-image: var(--badges-wall-tile);
-  mask-repeat: repeat;
-  mask-position: 50% 0;
-  mask-size: var(--badges-wall-tile-size);
+.badges-backdrop-logo[data-shown='true'] {
+  opacity: var(--badges-logo-opacity);
+}
+
+.badges-backdrop-logo[data-glow] {
+  filter: drop-shadow(0 0 50px rgb(255 255 255 / 0.12));
 }
 
 /* The name sits at the top like a title; the lanyard straps hang across it, in front of the "wall". */
@@ -115,6 +133,7 @@ html.badges-snap body::before {
   color: var(--badges-faint);
   pointer-events: none;
   user-select: none;
+  transition: color var(--badges-fade);
 }
 
 .badges-stage {
@@ -137,6 +156,12 @@ html.badges-snap body::before {
   pointer-events: none;
 }
 
+/* Overlay text and marks follow the room's colors when it or the color mode changes. */
+.badges-overlay :is(p, dl, span, svg, button),
+.badges-loading {
+  transition: color var(--badges-fade);
+}
+
 .badges-cross {
   position: absolute;
   width: 14px;
@@ -148,6 +173,7 @@ html.badges-snap body::before {
   content: '';
   position: absolute;
   background: var(--badges-muted);
+  transition: background-color var(--badges-fade);
 }
 
 .badges-cross::before {
@@ -184,11 +210,11 @@ html.badges-snap body::before {
   right: calc(var(--badges-inset) - 7px);
 }
 
-/* The backing matches the wall, so it only shows where a strap or badge would otherwise run through the text. */
+/* The backing matches the room, so it only shows where a strap or badge would otherwise run through the text. */
 .badges-corner {
   position: absolute;
   padding: 6px 10px;
-  background: rgb(191 190 184 / 0.94);
+  background: var(--badges-room, #1e1e1e);
 }
 
 .badges-corner--tl {
@@ -247,6 +273,46 @@ html.badges-snap body::before {
   font-variant-numeric: tabular-nums;
 }
 
+/* The color mode switch, two toggle buttons; their padding makes 24px-tall targets. */
+.badges-mode {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin: 4px -4px -4px 0;
+  font-size: 11.5px;
+  color: var(--badges-muted);
+  pointer-events: auto;
+}
+
+.badges-mode-option {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 5px 4px;
+  border: 0;
+  background: none;
+  color: var(--badges-muted);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.badges-mode-option:hover,
+.badges-mode-option[aria-pressed='true'] {
+  color: var(--badges-ink);
+}
+
+.badges-mode-option[aria-pressed='true'] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.badges-mode-option:focus-visible {
+  outline: 1px solid var(--badges-ink);
+  outline-offset: 1px;
+}
+
+/* The axis gizmo takes the focused badge's accent; on dark rooms, which can be that same blue, the ink color. */
 .badges-gizmo {
   position: absolute;
   right: calc(var(--badges-inset) + 8px);
@@ -254,6 +320,11 @@ html.badges-snap body::before {
   width: 92px;
   height: 92px;
   overflow: visible;
+  color: var(--badges-accent);
+}
+
+html[data-badges-theme='dark'] .badges-gizmo {
+  color: var(--badges-ink);
 }
 
 .badges-gizmo line {
@@ -385,9 +456,8 @@ html.badges-snap body::before {
     font-size: 13vw;
   }
 
-  /* A smaller pattern, so the wall still reads as a backdrop rather than a few big logos. */
-  .badges-wall {
-    --badges-wall-tile-size: 525px 196px;
+  .badges-mode {
+    font-size: 10px;
   }
 
   .badges-progress {
@@ -400,7 +470,7 @@ html.badges-snap body::before {
     animation: none;
   }
 
-  .badges-wall-sweep {
-    transition: none;
+  html.badges-snap {
+    --badges-fade: 0s;
   }
 }

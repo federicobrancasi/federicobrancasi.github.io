@@ -1,0 +1,75 @@
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { BadgeEntry, BadgeTheme } from '@/content/badges';
+import { computeLayout } from './layout';
+
+interface BackdropProps {
+  badges: BadgeEntry[];
+  /** The newest hanging badge, whose logo shows. */
+  roomIndex: number;
+  theme: BadgeTheme;
+}
+
+/**
+ * The room behind the badges: the newest hanging badge's logo, big, on a wall in its color (see backdrop in
+ * src/content/badges.ts). The wall's color is the page's --badges-room (set in Badges.tsx), which the labels'
+ * backings and the page edges share. The logo is placed and sized in scene units from the 3D wall's layout, so it
+ * stays centered behind the sleeves, at the same size next to them, on every screen.
+ */
+export const Backdrop: React.FC<BackdropProps> = ({ badges, roomIndex, theme }) => {
+  const element = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
+
+  useLayoutEffect(() => {
+    const node = element.current;
+    if (!node) {
+      return;
+    }
+    // The backdrop covers the same box as the 3D canvas, so its size gives the same layout.
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setSize((current) => (current.width === width && current.height === height ? current : { width, height }));
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const layout = useMemo(() => computeLayout(size.width, size.height, badges), [size, badges]);
+  const unit = size.height / layout.visibleHeight;
+
+  return (
+    <div
+      ref={element}
+      className="badges-backdrop"
+      aria-hidden="true"
+      style={
+        {
+          '--badges-unit': `${unit.toFixed(2)}px`,
+          '--badges-sleeves-middle': `${(layout.sleevesMiddle * unit).toFixed(1)}px`,
+        } as React.CSSProperties
+      }
+    >
+      {badges.map((badge, index) => {
+        const { logo, size: box, rooms } = badge.backdrop;
+        const room = rooms[theme];
+        return (
+          <div
+            key={badge.id}
+            className="badges-backdrop-logo"
+            data-shown={index === roomIndex}
+            data-tinted={room.logo ? true : undefined}
+            data-glow={room.glow ? true : undefined}
+            style={
+              {
+                '--badges-logo': `url(${logo})`,
+                '--badges-logo-color': room.logo,
+                '--badges-logo-opacity': room.opacity ?? 1,
+                '--badges-logo-width': box.width,
+                '--badges-logo-height': box.height,
+              } as React.CSSProperties
+            }
+          />
+        );
+      })}
+    </div>
+  );
+};

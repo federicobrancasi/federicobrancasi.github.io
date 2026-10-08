@@ -19,8 +19,8 @@
 # The Microsoft back is recreated because the photo of it is blurry; its card serial and HID markings are
 # intentionally left out. It uses Open Sans (SIL OFL), a close match for Segoe UI by the same designer,
 # downloaded from Google Fonts unless FONT_REGULAR and FONT_SEMIBOLD point to local TTF files.
-# Finally the lanyard prints and the logo wall are built with scripts/badges/build-lanyards.sh and
-# build-wall.sh (which needs potrace).
+# Finally the lanyard prints and the big logos behind the badges are built with scripts/badges/build-lanyards.sh
+# and build-backdrop.sh (which needs potrace).
 set -euo pipefail
 
 usage() {
@@ -132,6 +132,6 @@ magick -size 1024x1624 xc:'#EFF1EE' -seed 7 -attenuate 0.12 +noise Gaussian -blu
 
 echo "Wrote $out/microsoft-back.webp"
 
-# Lanyard prints and the logo wall, which take the CERN and ETH logos from the textures above.
+# Lanyard prints and the big backdrop logos, which take the CERN and ETH logos from the textures above.
 FONT_SEMIBOLD="$font_semibold" "$root/scripts/badges/build-lanyards.sh"
-FONT_SEMIBOLD="$font_semibold" "$root/scripts/badges/build-wall.sh"
+"$root/scripts/badges/build-backdrop.sh"

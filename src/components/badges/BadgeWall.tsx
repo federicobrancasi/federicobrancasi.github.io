@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { Canvas, useLoader, useThree } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
 import type { BadgeEntry, BadgeOrientation } from '@/content/badges';
-import { BADGE_DIMENSIONS, SEGMENT_COUNT, SEGMENT_LENGTH } from './dimensions';
+import { BADGE_DIMENSIONS } from './dimensions';
+import { FOV, anchorTarget, computeLayout } from './layout';
 import { Lanyard, PHYSICS_STEP, type BadgeTelemetry, type LanyardTextures } from './Lanyard';
 import { createHolderTexture, createLanyardTexture, createPlaceholderFront, createSpecBack } from './textures';
 
@@ -14,67 +15,6 @@ export interface BadgeWallProps {
   reducedMotion: boolean;
   telemetry: MutableRefObject<BadgeTelemetry>;
   onFocus: (index: number) => void;
-}
-
-const FOV = 25;
-const TAN_HALF_FOV = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-/** Distance from a lanyard's anchor down to the bottom edge of the tallest hanging badge. */
-const HANGING_LENGTH =
-  SEGMENT_COUNT * SEGMENT_LENGTH + Math.max(...Object.values(BADGE_DIMENSIONS).map((d) => d.pivotY + d.holderHeight / 2));
-/** Anchors sit just above the top edge so the strap enters the frame from outside. */
-const ANCHOR_CLEARANCE = 0.5;
-const BOTTOM_MARGIN = 1.7;
-const MIN_VISIBLE_HEIGHT = HANGING_LENGTH - ANCHOR_CLEARANCE + BOTTOM_MARGIN;
-
-interface WallLayout {
-  cameraZ: number;
-  /** Anchor x positions: rows[k] holds the slots of badges 0..k when k + 1 badges hang. */
-  rows: number[][];
-  depthStep: number;
-  restY: number;
-  parkY: number;
-}
-
-/** Centers a row of badges with the given sleeve widths and gap between neighbours (negative overlaps). */
-function rowPositions(widths: number[], gap: number): number[] {
-  const xs = [0];
-  for (let i = 1; i < widths.length; i++) {
-    xs.push(xs[i - 1] + (widths[i - 1] + widths[i]) / 2 + gap);
-  }
-  const center = (xs[0] - widths[0] / 2 + xs[xs.length - 1] + widths[widths.length - 1] / 2) / 2;
-  return xs.map((x) => x - center);
-}
-
-/**
- * Fits the camera so the full row of badges is visible. On narrow screens the badges overlap and hang
- * at different depths, newest in front, instead of shrinking until they are unreadable.
- */
-function computeLayout(width: number, height: number, badges: BadgeEntry[]): WallLayout {
-  const aspect = width / Math.max(height, 1);
-  const narrow = aspect < 0.9;
-  const gap = narrow ? -0.8 : 0.6;
-  const margin = narrow ? 0.45 : 1.6;
-  const widths = badges.map((badge) => BADGE_DIMENSIONS[badge.orientation].holderWidth);
-  const rows = widths.map((_, i) => rowPositions(widths.slice(0, i + 1), gap));
-  const full = rows[rows.length - 1];
-  const wallWidth = full[full.length - 1] + widths[widths.length - 1] / 2 - (full[0] - widths[0] / 2) + margin;
-  const visibleHeight = Math.max(MIN_VISIBLE_HEIGHT, wallWidth / aspect);
-  const top = visibleHeight / 2;
-  return {
-    cameraZ: top / TAN_HALF_FOV,
-    rows,
-    depthStep: narrow ? 0.3 : 0.08,
-    restY: top + ANCHOR_CLEARANCE,
-    // Just high enough that parked badges and their shadows on the wall stay out of view.
-    parkY: top + HANGING_LENGTH + 2,
-  };
-}
-
-/** Active badges are centered as a row; parked ones wait directly above the slot they will drop into. */
-function anchorTarget(layout: WallLayout, index: number, activeCount: number): THREE.Vector3Tuple {
-  const active = index < activeCount;
-  const row = layout.rows[active ? activeCount - 1 : index];
-  return [row[index], active ? layout.restY : layout.parkY, index * layout.depthStep];
 }
 
 /** Relief of the lanyard fabric's ribs, one strap width square; lights every printed strap. */

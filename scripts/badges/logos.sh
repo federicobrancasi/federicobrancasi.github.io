@@ -1,4 +1,4 @@
-# Helpers shared by build-lanyards.sh and build-wall.sh, which source this file.
+# Helpers shared by build-lanyards.sh and build-backdrop.sh, which source this file.
 
 # Downloads a font as TTF: download_font <Google Fonts family spec> <output.ttf>. The Google Fonts CSS API
 # serves static TrueType files to non-browser user agents.

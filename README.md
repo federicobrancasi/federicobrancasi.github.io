@@ -74,10 +74,10 @@ An unlisted, `noindex` page where real ID badges hang on 3D lanyards (React Thre
 
 - Badge content lives in `src/content/badges.ts`; roles and dates come from `src/content/profile.ts`.
 - Badges without a photo use a generated "specimen" card. To add a photo, run it through `scripts/badges/process-badge-photo.sh` (straightens the card, evens out the lighting, covers sensitive numbers, strips all metadata including GPS), save it to `public/badges/`, and switch the entry's `artwork` to `photo`.
-- `scripts/badges/build-badges.sh --microsoft … --cern-front … --cern-back … --eth-front … --eth-back …` rebuilds every card texture from the original photos and shows the redactions used for each. It ends by running `scripts/badges/build-lanyards.sh`, which builds the woven strap prints (`lanyard-*.webp`), and `scripts/badges/build-wall.sh`, which traces the logos into the wall pattern (`wall-*.svg`, needs `potrace`). Both take the CERN and ETH logos from the card photos.
-- The wall behind the badges is a step-and-repeat of the Microsoft, CERN and ETH logos, like an event backdrop; each organization's logos sweep onto it when its badge drops in.
+- `scripts/badges/build-badges.sh --microsoft … --cern-front … --cern-back … --eth-front … --eth-back …` rebuilds every card texture from the original photos and shows the redactions used for each. It ends by running `scripts/badges/build-lanyards.sh`, which builds the woven strap prints (`lanyard-*.webp`), and `scripts/badges/build-backdrop.sh`, which traces the big logos behind the badges (`backdrop-*.svg`, needs `potrace`). Both take the CERN and ETH logos from the card photos.
+- Behind the badges is a room in the newest badge's brand color, with its logo big on the wall. The page starts in dark mode, and a `DARK · LIGHT` switch in the top-right corner changes it for the visit. Each badge's room colors are under `backdrop` in `src/content/badges.ts`.
 - The lanyards are modeled on a real CERN one: a side-release buckle, the strap sewn around a D-ring, and a swivel lobster clasp on a split ring through the sleeve. Sizes are in `src/components/badges/dimensions.ts`; the print layout in `build-lanyards.sh` depends on them.
-- Before publishing, add `badges` to `scripts/generate-route-entrypoints.mjs`, and check the organizations' policies on showing their badges and logos (the straps and the wall reproduce the CERN, Microsoft and ETH logos too).
+- Before publishing, add `badges` to `scripts/generate-route-entrypoints.mjs`, and check the organizations' policies on showing their badges and logos (the straps and the backdrop reproduce the CERN, Microsoft and ETH logos too).
 
 ## 📝 License
 

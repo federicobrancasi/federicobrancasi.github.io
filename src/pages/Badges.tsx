@@ -1,12 +1,12 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MotionConfig, useReducedMotion } from 'motion/react';
-import { badgeEntries } from '@/content/badges';
+import { badgeEntries, type BadgeTheme } from '@/content/badges';
 import BadgeWall from '@/components/badges/BadgeWall';
+import { Backdrop } from '@/components/badges/Backdrop';
 import { BadgeFallback } from '@/components/badges/BadgeFallback';
 import { BadgeOverlay } from '@/components/badges/BadgeOverlay';
 import { loadBadgeFonts } from '@/components/badges/fonts';
 import type { BadgeTelemetry } from '@/components/badges/Lanyard';
-import { LogoWall } from '@/components/badges/LogoWall';
 import { createWheelIntent } from '@/components/badges/wheelIntent';
 import '@/components/badges/badges.css';
 
@@ -59,6 +59,27 @@ function usePageChrome() {
   }, []);
 }
 
+/**
+ * The color mode and the room's wall color go on the html element: the labels' backings and the page around the
+ * wall (seen when overscrolling) use them too. Set before paint, so the page never shows another color first.
+ */
+function useRoomChrome(theme: BadgeTheme, wall: string) {
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.dataset.badgesTheme = theme;
+    root.style.setProperty('--badges-room', wall);
+  }, [theme, wall]);
+
+  useLayoutEffect(
+    () => () => {
+      const root = document.documentElement;
+      delete root.dataset.badgesTheme;
+      root.style.removeProperty('--badges-room');
+    },
+    [],
+  );
+}
+
 /** Height of one scroll stage, fractional so it matches the CSS snap positions exactly. */
 function stageHeight(firstStep: React.RefObject<HTMLElement>): number {
   return Math.max(firstStep.current?.getBoundingClientRect().height || window.innerHeight, 1);
@@ -105,10 +126,15 @@ const Badges: React.FC = () => {
   const [stage, setStage] = useState(0);
   const [activeCount, setActiveCount] = useState(1);
   const [focusIndex, setFocusIndex] = useState(0);
+  // Always starts in dark mode; the switch in the overlay changes it for this visit.
+  const [theme, setTheme] = useState<BadgeTheme>('dark');
   const telemetry = useRef<BadgeTelemetry>({ yaw: badgeEntries.map(() => 0), dragging: null });
   const firstStep = useRef<HTMLDivElement>(null);
   const lastStep = useRef({ at: -Infinity, direction: 0 });
   useWheelStepper(badgeEntries.length, firstStep);
+  // The room is the newest hanging badge's, so it changes as each badge drops in.
+  const roomIndex = activeCount - 1;
+  useRoomChrome(theme, badgeEntries[roomIndex].backdrop.rooms[theme].wall);
 
   useEffect(() => {
     let cancelled = false;
@@ -171,7 +197,7 @@ const Badges: React.FC = () => {
       <main className="badges-page">
         <div className="badges-track" style={{ '--steps': badgeEntries.length } as React.CSSProperties}>
           <div className="badges-viewport">
-            <LogoWall badges={badgeEntries} activeCount={activeCount} />
+            <Backdrop badges={badgeEntries} roomIndex={roomIndex} theme={theme} />
             <h1 className="badges-name">Federico Brancasi</h1>
             <div className="badges-stage">
               {!webgl ? (
@@ -196,6 +222,8 @@ const Badges: React.FC = () => {
               activeCount={activeCount}
               telemetry={telemetry}
               coarsePointer={coarsePointer}
+              theme={theme}
+              onThemeChange={setTheme}
             />
           </div>
           {badgeEntries.map((badge, index) => (
