@@ -1,0 +1,843 @@
+/* The films page (13B Nocturne). Everything is scoped to .nocturne, except the page's own background and the
+   theme cross-fade, set on html.nocturne-page while the page is up. */
+
+@property --nocturne-film {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #8a8a8a;
+}
+
+/* The page shows through the body: the grain, the light over the gate and the film page's backdrop sit under the
+   content (z-index -1), so the body paints nothing of its own. */
+html.nocturne-page {
+  background: #0a0a0a;
+  color-scheme: dark;
+}
+/* Keep in step with DAY_PAGE in engine/nocturne.ts. */
+html.nocturne-page[data-nocturne-theme='light'] {
+  background: #f5f4f0;
+  color-scheme: light;
+}
+html.nocturne-page body {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: transparent;
+}
+html.nocturne-page body::before {
+  display: none;
+}
+/* The page cross-fades from one light to the other. */
+html.nocturne-page::view-transition-old(root),
+html.nocturne-page::view-transition-new(root) {
+  animation-duration: 0.45s;
+}
+
+/* The site's own tokens: its black, white type at full, 60% and 40%, hairlines at 10%, glass panels, Inter. */
+.nocturne {
+  --bg: #0a0a0a;
+  --ink: #fff;
+  --soft: rgb(255 255 255 / 0.6);
+  --dim: rgb(255 255 255 / 0.4);
+  --faint: rgb(255 255 255 / 0.1);
+  --accent: #fff;
+  --on-accent: #0a0a0a;
+  --pill: #fff;
+  --on-pill: #0a0a0a;
+  --glass: rgb(255 255 255 / 0.02);
+  --glass-line: rgb(255 255 255 / 0.1);
+  --nocturne-spill: 0;
+  --m: clamp(20px, 2.8vw, 44px);
+  color: var(--ink);
+  color-scheme: dark;
+  font-family: Inter, system-ui, sans-serif;
+  font-feature-settings: normal;
+  transition: --nocturne-film 1.2s ease;
+}
+/* By day: the off-white of the badges' light mode, near-black type at full, 70% and 58%, hairlines at 10%, glass
+   panels of white. */
+.nocturne[data-theme='light'] {
+  --bg: #f5f4f0;
+  --ink: #0a0a0a;
+  --soft: rgb(10 10 10 / 0.7);
+  --dim: rgb(10 10 10 / 0.58);
+  --faint: rgb(10 10 10 / 0.1);
+  --accent: #0a0a0a;
+  --on-accent: #fff;
+  --pill: #0a0a0a;
+  --on-pill: #fff;
+  --glass: rgb(255 255 255 / 0.5);
+  --glass-line: rgb(10 10 10 / 0.1);
+  color-scheme: light;
+}
+
+/* ---------------------------------------------------------------- layers */
+
+/* The tray is drawn on a canvas over the stage (z-index 2, placed by the engine); the stage takes the pointer. */
+.nocturne .stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  touch-action: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.nocturne .stage[data-hover] {
+  cursor: pointer;
+}
+.nocturne .stage[data-drag] {
+  cursor: grabbing;
+}
+
+/* Film grain over the background, under the content. By day it darkens the page a touch (see DAY_GRAIN). */
+.nocturne .grain {
+  position: fixed;
+  inset: -100%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: screen;
+  animation: nocturne-grain 0.9s steps(6) infinite;
+}
+.nocturne[data-theme='light'] .grain {
+  opacity: 0.04;
+  mix-blend-mode: multiply;
+}
+@keyframes nocturne-grain {
+  0% { transform: translate(0, 0); }
+  17% { transform: translate(-6%, 4%); }
+  33% { transform: translate(5%, -7%); }
+  50% { transform: translate(-3%, 8%); }
+  67% { transform: translate(7%, 2%); }
+  83% { transform: translate(-8%, -4%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* The light over the gate catches the air round the film that's up. By day there's no dark for it to light. */
+.nocturne .spot {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transition: opacity 0.6s;
+  background: radial-gradient(34vmax 28vmax at var(--at, 60% 40%), rgb(255 255 255 / 0.075), transparent 70%);
+}
+.nocturne[data-open] .spot {
+  opacity: 0;
+}
+.nocturne[data-theme='light'] .spot {
+  display: none;
+}
+
+/* The tray's panels, faded out (and inert) while a film is open. */
+.nocturne .ui {
+  position: fixed;
+  z-index: 3;
+  transition: opacity 0.45s ease;
+}
+.nocturne[data-open] .ui {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- the header */
+
+.nocturne .top {
+  left: var(--m);
+  right: var(--m);
+  top: calc(var(--m) * 0.6);
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  pointer-events: none;
+}
+.nocturne .brand {
+  font: 600 15px/1 Inter, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+  pointer-events: auto;
+}
+.nocturne .brand small {
+  margin-left: 8px;
+  font: 400 15px Inter, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  color: var(--dim);
+  transition: color 0.2s;
+}
+.nocturne .brand:hover small {
+  color: var(--soft);
+}
+/* Dark · Light, as on the badges. Once the header has faded, it's out of reach. */
+.nocturne .mode {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--dim);
+  font: 500 13px/1 Inter, system-ui, sans-serif;
+  pointer-events: auto;
+  transition: visibility 0s;
+}
+.nocturne .mode button {
+  margin: -6px 0;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.nocturne .mode button:hover,
+.nocturne .mode button[aria-pressed='true'] {
+  color: var(--ink);
+}
+.nocturne[data-open] .brand {
+  pointer-events: none;
+}
+.nocturne[data-open] .mode {
+  visibility: hidden;
+  pointer-events: none;
+  transition-delay: 0.45s;
+}
+
+/* Focus rings for the keyboard only. The open film's title takes focus without one. */
+.nocturne .brand:focus-visible,
+.nocturne .mode button:focus-visible,
+.nocturne .pill:focus-visible,
+.nocturne .link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.nocturne .pill:focus-visible {
+  border-radius: 999px;
+}
+.nocturne .d-title:focus {
+  outline: none;
+}
+
+/* ---------------------------------------------------------------- the film that's up */
+
+.nocturne .info {
+  left: var(--m);
+  top: clamp(120px, 16vh, 160px);
+  width: min(34vw, 480px);
+  pointer-events: none;
+}
+.nocturne .kicker,
+.nocturne .d-kicker {
+  margin: 0;
+  font: 500 12px Inter, system-ui, sans-serif;
+  letter-spacing: 0;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.nocturne .kicker b,
+.nocturne .d-kicker b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.nocturne .kicker i,
+.nocturne .credits i,
+.nocturne .d-credits i,
+.nocturne .d-kicker i {
+  font-style: normal;
+  padding: 0 8px;
+  color: var(--dim);
+}
+.nocturne .title,
+.nocturne .d-title {
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.nocturne .title {
+  margin: 14px 0 12px;
+  font-size: clamp(44px, 5.2vw, 90px);
+}
+.nocturne .credits,
+.nocturne .d-credits {
+  margin: 0;
+  font: 400 15px/1.45 Inter, system-ui, sans-serif;
+  letter-spacing: 0;
+  color: var(--soft);
+}
+.nocturne .desc {
+  display: -webkit-box;
+  margin: 14px 0 0;
+  max-width: 38ch;
+  overflow: hidden;
+  font: 400 15px/1.6 Inter, system-ui, sans-serif;
+  color: var(--soft);
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  transition: opacity 0.3s;
+}
+.nocturne[data-shuffling] .desc,
+.nocturne[data-shuffling] .credits {
+  opacity: 0.2;
+}
+.nocturne[data-shuffling] .title {
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.nocturne .actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 28px;
+  pointer-events: auto;
+}
+
+.nocturne .pill {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  font: 500 14px Inter, system-ui, sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+  transition: transform 0.15s, background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.nocturne .pill:active {
+  transform: scale(0.97);
+}
+.nocturne .pill.dark {
+  background: var(--pill);
+  color: var(--on-pill);
+}
+.nocturne .pill.dark:hover {
+  background: rgb(255 255 255 / 0.85);
+  color: var(--on-pill);
+}
+.nocturne .pill.line {
+  border: 1px solid rgb(255 255 255 / 0.3);
+  background: rgb(255 255 255 / 0.1);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.nocturne .pill.line:hover,
+.nocturne[data-shuffling] .pill.spin {
+  border-color: rgb(255 255 255 / 0.5);
+  background: rgb(255 255 255 / 0.2);
+  color: var(--ink);
+}
+.nocturne[data-theme='light'] .pill.dark:hover {
+  background: rgb(10 10 10 / 0.82);
+}
+.nocturne[data-theme='light'] .pill.line {
+  border-color: rgb(10 10 10 / 0.2);
+  background: rgb(255 255 255 / 0.5);
+}
+.nocturne[data-theme='light'] .pill.line:hover,
+.nocturne[data-theme='light'][data-shuffling] .pill.spin {
+  border-color: rgb(10 10 10 / 0.4);
+  background: rgb(10 10 10 / 0.06);
+}
+
+.nocturne .foot {
+  left: var(--m);
+  bottom: var(--m);
+  width: min(34vw, 480px);
+  pointer-events: none;
+}
+.nocturne .hint {
+  margin: 0;
+  max-width: 40ch;
+  font: 400 13px/1.6 Inter, system-ui, sans-serif;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+.nocturne .count {
+  margin: 10px 0 0;
+  font: 500 12px Inter, system-ui, sans-serif;
+  letter-spacing: 0;
+  color: var(--soft);
+}
+
+/* Every film, for screen readers and search engines. A link shows only while it has focus. */
+.nocturne .films {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.nocturne .films ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nocturne .films a:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.nocturne .films a:focus {
+  position: fixed;
+  left: var(--m);
+  bottom: var(--m);
+  z-index: 5;
+  padding: 7px 12px 8px;
+  border: 1px solid var(--glass-line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 600 14px Inter, system-ui, sans-serif;
+  text-decoration: none;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  pointer-events: auto;
+}
+
+/* The film's name by the pointer, over the tray. */
+.nocturne .tag {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  padding: 7px 12px 8px;
+  border: 1px solid var(--glass-line);
+  border-radius: 8px;
+  background: rgb(20 20 20 / 0.78);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--ink);
+  font: 600 14px Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.nocturne .tag[data-on] {
+  opacity: 1;
+}
+.nocturne .tag b {
+  margin-right: 8px;
+  font: 500 12px Inter, system-ui, sans-serif;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+.nocturne[data-theme='light'] .tag {
+  background: rgb(250 250 248 / 0.82);
+}
+
+/* ---------------------------------------------------------------- a film's page */
+
+/* The open case on the left, and on the right the screen, dark until the projector comes up. */
+.nocturne .detail {
+  --page: var(--bg);
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(var(--m) * 2.2);
+  padding: calc(var(--m) * 0.6) var(--m) var(--m);
+  color: var(--ink);
+  pointer-events: none;
+}
+.nocturne[data-open] .detail {
+  pointer-events: auto;
+}
+.nocturne .detail::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background: var(--page);
+  transition: opacity 0.7s ease 0.25s;
+}
+.nocturne[data-open] .detail::before {
+  opacity: 1;
+  transition-delay: 0s;
+}
+.nocturne .chrome {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.nocturne[data-open] .chrome {
+  opacity: 1;
+  transition: opacity 0.6s 0.9s;
+}
+.nocturne .d-left,
+.nocturne .d-right {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.nocturne .d-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: calc(var(--m) * 0.6);
+}
+.nocturne .link {
+  all: unset;
+  padding: 3px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.25);
+  cursor: pointer;
+  font: 500 13px Inter, system-ui, sans-serif;
+  letter-spacing: 0;
+  color: var(--soft);
+  white-space: nowrap;
+  transition: color 0.2s, border-color 0.2s;
+}
+.nocturne[data-theme='light'] .link {
+  border-bottom-color: rgb(10 10 10 / 0.25);
+}
+.nocturne .link:hover,
+.nocturne[data-theme='light'] .link:hover {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+}
+.nocturne .running {
+  font: 500 13px Inter, system-ui, sans-serif;
+  color: var(--dim);
+}
+.nocturne .steps {
+  display: flex;
+  gap: 16px;
+}
+.nocturne .d-slot {
+  flex: none;
+  width: 86%;
+  margin: 0 auto;
+  aspect-ratio: 2.84 / 1.9;
+}
+.nocturne .d-text {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.nocturne[data-open] .d-text {
+  opacity: 1;
+  transition: none;
+}
+.nocturne .d-title {
+  margin: calc(var(--m) * 0.5) 0 10px;
+  font-size: clamp(40px, 4.2vw, 76px);
+}
+.nocturne .d-desc {
+  margin: 10px 0 0;
+  max-width: 44ch;
+  font: 400 15px/1.6 Inter, system-ui, sans-serif;
+  color: var(--soft);
+}
+.nocturne .screen-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+/* The film's light, falling on the page round the screen as the projector comes up. */
+.nocturne .screen-box::after {
+  content: '';
+  position: absolute;
+  inset: -18% -12%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--nocturne-film), transparent);
+  filter: blur(60px);
+  opacity: calc(var(--nocturne-spill) * 0.3);
+}
+.nocturne .timeline {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 12px;
+  padding-top: 14px;
+  font: 500 12px Inter, system-ui, sans-serif;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.nocturne .timeline .label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nocturne .timeline .bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--faint);
+}
+.nocturne .timeline .bar span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+}
+.nocturne .d-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 22px 0 0;
+  padding: 4px 18px;
+  border: 1px solid var(--glass-line);
+  border-radius: 8px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.nocturne .d-facts div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 0 9px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.06);
+}
+.nocturne[data-theme='light'] .d-facts div {
+  border-bottom-color: rgb(10 10 10 / 0.08);
+}
+.nocturne .d-facts div:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+.nocturne .d-facts dt {
+  font: 400 13px Inter, system-ui, sans-serif;
+  letter-spacing: 0;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.nocturne .d-facts dd {
+  margin: 0;
+  overflow: hidden;
+  font: 500 13px Inter, system-ui, sans-serif;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nocturne .d-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+/* ---------------------------------------------------------------- the trailer's screen */
+
+/* Placed over its box in the page by the engine, and brought up once the case has opened. */
+.nocturne .screen {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #000;
+  visibility: hidden;
+}
+.nocturne .tp-video,
+.nocturne .tp-still {
+  position: absolute;
+  inset: 0;
+}
+.nocturne .tp-video iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.nocturne .tp-still {
+  overflow: hidden;
+  background: #000;
+  transition: opacity 0.9s ease;
+}
+.nocturne .tp-still .bg {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  max-width: none;
+  height: 116%;
+  object-fit: cover;
+  filter: blur(34px) brightness(0.5) saturate(1.3);
+  animation: nocturne-drift 26s ease-in-out infinite alternate;
+}
+.nocturne .tp-still .poster {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: auto;
+  max-width: none;
+  height: 84%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.55);
+}
+.nocturne .tp[data-playing] .tp-still {
+  opacity: 0;
+  pointer-events: none;
+}
+.nocturne .tp[data-flicker] .tp-still {
+  transition-duration: 0.2s;
+}
+/* A trailer file's picture, its black bars cut away, as large as fits the box: --ar is the picture's aspect ratio,
+   and --x --y --w --h place the whole video frame relative to the picture. */
+.nocturne .tp-video.tp-file {
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.nocturne .tp-frame {
+  position: relative;
+  overflow: hidden;
+  width: min(100cqw, 100cqh * var(--ar));
+  aspect-ratio: var(--ar);
+}
+.nocturne .tp-frame video {
+  position: absolute;
+  left: calc(-100% * var(--x));
+  top: calc(-100% * var(--y));
+  width: calc(100% * var(--w));
+  max-width: none;
+  height: calc(100% * var(--h));
+  object-fit: fill;
+}
+@keyframes nocturne-drift {
+  from { transform: scale(1) translateX(-1.5%); }
+  to { transform: scale(1.08) translateX(1.5%); }
+}
+
+/* ---------------------------------------------------------------- sizes and motion */
+
+@media (max-width: 760px) {
+  .nocturne .brand small,
+  .nocturne .hint,
+  .nocturne .count {
+    display: none;
+  }
+  .nocturne .info {
+    top: 52px;
+    right: var(--m);
+    width: auto;
+  }
+  .nocturne .title {
+    margin: 8px 0;
+    font-size: 40px;
+  }
+  .nocturne .credits {
+    font-size: 14px;
+  }
+  .nocturne .desc {
+    display: none;
+  }
+  .nocturne .actions {
+    margin-top: 16px;
+  }
+  .nocturne .pill {
+    height: 36px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+  .nocturne .foot {
+    width: auto;
+  }
+  /* A film's page becomes one column that scrolls: the screen first, then the case, the text and the facts. */
+  .nocturne .detail {
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 48px;
+  }
+  .nocturne .d-left,
+  .nocturne .d-right {
+    display: contents;
+  }
+  .nocturne .d-left .d-kicker {
+    display: none;
+  }
+  .nocturne .d-head {
+    order: 0;
+    position: sticky;
+    top: calc(var(--m) * -0.6);
+    z-index: 1;
+    margin: 0 calc(var(--m) * -1);
+    padding: 12px var(--m);
+    background: var(--page);
+  }
+  .nocturne .d-right .d-head {
+    order: 7;
+    position: static;
+    justify-content: flex-start;
+    margin: 22px 0 0;
+    padding: 0;
+    background: none;
+  }
+  .nocturne .screen-box {
+    order: 1;
+    margin-top: 8px;
+  }
+  .nocturne .screen-box::after {
+    inset: -10% -6%;
+    filter: blur(36px);
+  }
+  .nocturne .timeline {
+    order: 2;
+  }
+  .nocturne .d-slot {
+    order: 3;
+    width: 80%;
+    margin-top: 26px;
+  }
+  .nocturne .d-text {
+    order: 4;
+  }
+  .nocturne .d-facts {
+    order: 5;
+    grid-template-columns: 1fr;
+    padding: 2px 14px;
+  }
+  .nocturne .d-facts div:nth-last-child(2) {
+    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  }
+  .nocturne[data-theme='light'] .d-facts div:nth-last-child(2) {
+    border-bottom-color: rgb(10 10 10 / 0.08);
+  }
+  .nocturne .d-controls {
+    order: 6;
+  }
+  .nocturne .d-title {
+    font-size: 40px;
+  }
+}
+@media (max-height: 820px) and (min-width: 761px) {
+  .nocturne .desc {
+    -webkit-line-clamp: 2;
+  }
+}
+@media (max-height: 800px) and (min-width: 761px) {
+  .nocturne .d-desc {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nocturne .grain,
+  .nocturne .tp-still .bg {
+    animation: none;
+  }
+}

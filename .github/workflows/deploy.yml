@@ -31,6 +31,9 @@ jobs:
         
       - name: Build
         run: npm run build
+        env:
+          # Where the films page streams its trailer files from (a repository variable). Unset, it plays YouTube's.
+          VITE_TRAILER_BASE: ${{ vars.VITE_TRAILER_BASE }}
         
       - name: Setup Pages
         uses: actions/configure-pages@v4

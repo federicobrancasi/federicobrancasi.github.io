@@ -15,6 +15,14 @@ import SimpleTest from "./pages/SimpleTest";
 
 // Lazy so the 3D stack (three.js + Rapier physics) only loads on the experimental badges page.
 const Badges = lazy(() => import('./pages/Badges'));
+// Lazy for the same reason: three.js and the films' engine only load on the unlisted 3D films page.
+const MoviesPreview = lazy(() => import('./pages/MoviesPreview'));
+
+/** The 3D films page's own dark or light, while its code loads. */
+const MoviesPreviewLoading: React.FC = () => {
+  const light = new URLSearchParams(window.location.search).get('theme') === 'light';
+  return <div className={light ? 'min-h-screen bg-[#f5f4f0]' : 'min-h-screen bg-[#0a0a0a]'} />;
+};
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -42,6 +50,14 @@ const App: React.FC = () => (
             element={
               <Suspense fallback={<div className="min-h-screen bg-[#BFBEB8]" />}>
                 <Badges />
+              </Suspense>
+            }
+          />
+          <Route
+            path={ROUTES.MOVIES_PREVIEW}
+            element={
+              <Suspense fallback={<MoviesPreviewLoading />}>
+                <MoviesPreview />
               </Suspense>
             }
           />

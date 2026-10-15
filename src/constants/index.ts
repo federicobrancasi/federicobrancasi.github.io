@@ -58,5 +58,6 @@ export const ROUTES = {
   PROJECTS: '/projects',
   MOVIES: '/movies',
   BADGES: '/badges',
+  MOVIES_PREVIEW: '/movies-preview',
   NOT_FOUND: '*'
 } as const;

@@ -122,3 +122,7 @@ Thumbs.db
 *.HEIC
 *.heif
 *.HEIF
+
+# Downloaded movie trailer binaries (keep manifest.json tracked)
+public/trailers/*.mp4
+trailers/*.mp4

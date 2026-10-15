@@ -7,6 +7,7 @@ const staticRoutes = [
   'resume',
   'projects',
   'movies',
+  'movies-preview',
 ];
 
 if (!existsSync(distIndex)) {
