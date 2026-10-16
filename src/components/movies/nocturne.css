@@ -849,9 +849,8 @@ html.nocturne-page::view-transition-new(root) {
 }
 
 /* The trailer's controls: play/pause on the left, sound and full screen on the right, along the bottom of the picture
-   on a soft shade. They show while the trailer is pointed at, tapped, paused or has a control in focus (the engine sets
-   data-controls), and only for a trailer that plays (data-trailer). While the sound is off its button stays, so it's
-   always clear how to turn it on. */
+   on a soft shade. They show, all together, while the trailer is pointed at, tapped, paused or has a control in focus
+   (the engine sets data-controls), and only for a trailer that plays (data-trailer). */
 .nocturne .tp-controls {
   position: absolute;
   left: 0;
@@ -897,18 +896,12 @@ html.nocturne-page::view-transition-new(root) {
   transition: opacity 0.3s ease, background-color 0.2s ease;
 }
 .nocturne .screen[data-controls] .tp-controls::before,
-.nocturne .screen[data-controls] .tp-button,
-.nocturne .screen[data-muted] .tp-sound {
+.nocturne .screen[data-controls] .tp-button {
   opacity: 1;
   pointer-events: auto;
 }
-/* The sound button on its own, over whatever the picture shows: on a dark disc. */
-.nocturne .screen[data-muted]:not([data-controls]) .tp-sound {
-  background: rgb(0 0 0 / 0.45);
-}
 @media (hover: hover) {
-  .nocturne .tp-button:hover,
-  .nocturne .screen[data-muted]:not([data-controls]) .tp-sound:hover {
+  .nocturne .tp-button:hover {
     background: rgb(255 255 255 / 0.16);
   }
 }
