@@ -7,8 +7,10 @@
 // - label: what kind of trailer it is, from its IMDb title;
 // - seekable: whether the trailer's slider can move it, which needs every seek point to be a true keyframe.
 // Run it after downloading or replacing trailers: node scripts/movies/trailer-data.mjs [trailers folder, default public/trailers]
-// Re-encoding a file gives it true keyframes, so it can start past its card and be moved through:
-// ffmpeg -i in.mp4 -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a copy -movflags +faststart out.mp4
+// Re-encoding a file gives it true keyframes, 2 s apart, so it can start past its card and be moved through, with its
+// frames' times and its sound as they were:
+// ffmpeg -i in.mp4 -c:v libx264 -preset slow -tune film -crf 18 -pix_fmt yuv420p -g 48 -fps_mode passthrough
+//   -enc_time_base:v demux -c:a copy -movflags +faststart out.mp4
 import { execFile } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
@@ -107,26 +109,30 @@ async function crop(path, width, height, limit) {
 
 const FPS = 4;
 const STRIP = { seconds: 15, width: 16, height: 9 };
+const FRAME = STRIP.width * STRIP.height * 3;
 
-/** How the trailer opens, a letter a frame at 4 fps: G (a green rating card), K (black) or . (picture). */
+/** What the strip-sized RGB frame at `start` in `frames` shows: G (a green rating card), K (black) or . (picture). */
+function letter(frames, start) {
+  const [r, g, b] = [0, 1, 2].map((channel) => {
+    let sum = 0;
+    for (let i = start + channel; i < start + FRAME; i += 3) {
+      sum += frames[i];
+    }
+    return sum / (STRIP.width * STRIP.height);
+  });
+  return Math.max(r, g, b) < 14 ? 'K' : g > 45 && g > 1.6 * r && g > 1.25 * b ? 'G' : '.';
+}
+
+/** How the trailer opens, a letter a frame at 4 fps. */
 async function leadIn(path) {
   const { stdout } = await run(
     'ffmpeg',
     ['-v', 'error', '-t', String(STRIP.seconds), '-i', path, '-vf', `fps=${FPS},scale=${STRIP.width}:${STRIP.height}:flags=area`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
     { encoding: 'buffer', maxBuffer: 16 * 1024 * 1024 },
   );
-  const size = STRIP.width * STRIP.height * 3;
   let strip = '';
-  for (let start = 0; start + size <= stdout.length; start += size) {
-    const mean = [0, 1, 2].map((channel) => {
-      let sum = 0;
-      for (let i = start + channel; i < start + size; i += 3) {
-        sum += stdout[i];
-      }
-      return sum / (STRIP.width * STRIP.height);
-    });
-    const [r, g, b] = mean;
-    strip += Math.max(r, g, b) < 14 ? 'K' : g > 45 && g > 1.6 * r && g > 1.25 * b ? 'G' : '.';
+  for (let start = 0; start + FRAME <= stdout.length; start += FRAME) {
+    strip += letter(stdout, start);
   }
   return strip;
 }
@@ -144,6 +150,28 @@ function cardEnd(strip) {
     }
   }
   return (last + 1) / FPS;
+}
+
+/**
+ * The card's end to the frame, from the strip's quarter second. Chrome shows the frame a time falls in, so a start
+ * in the card's last frames shows a flash of it, as the trailer starts and when its slider goes back to the start:
+ * such a start moves on to the first frame after the card, past its first millisecond, which Chrome's rounding to
+ * microseconds could otherwise put back in the card.
+ */
+async function pastCard(path, time) {
+  if (!time) {
+    return 0;
+  }
+  const { stdout, stderr } = await run(
+    'ffmpeg',
+    ['-v', 'info', '-t', String(time + 1 / FPS), '-i', path, '-vf', `trim=start=${Math.max(0, time - 1 / FPS)},scale=${STRIP.width}:${STRIP.height}:flags=area,showinfo`, '-fps_mode', 'passthrough', '-an', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
+    { encoding: 'buffer', maxBuffer: 16 * 1024 * 1024 },
+  );
+  const times = [...stderr.toString().matchAll(/\bn: *\d+ +pts: *-?\d+ +pts_time:(?<at>[\d.]+)/g)].map((match) => Number(match.groups.at));
+  const last = times.findLastIndex((_, k) => letter(stdout, k * FRAME) === 'G');
+  const after = last < 0 ? undefined : times[last + 1];
+  const start = after === undefined ? 0 : Math.ceil(after * 1000 + 0.5) / 1000;
+  return start > time ? start : time;
 }
 
 /**
@@ -182,7 +210,7 @@ async function describe(entry) {
   const path = join(folder, file);
   const { width, height, length } = await probe(path);
   const [picture, strip, canSeek] = await Promise.all([crop(path, width, height, LIFTED.has(entry.id) ? LIFTED_LIMIT : BAR_LIMIT), leadIn(path), seekable(path)]);
-  const card = cardEnd(strip);
+  const card = await pastCard(path, cardEnd(strip));
   const start = await pictureFrom(path, card);
   return {
     id: entry.id,
