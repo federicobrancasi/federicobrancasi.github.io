@@ -61,9 +61,27 @@ export function esc(text: string | number): string {
   return String(text).replace(/[&<>"]/g, (c) => ENTITIES[c]);
 }
 
-/** Whether the page is laid out for a phone. */
-export function phone(): boolean {
-  return innerWidth <= 760;
+/**
+ * How the page is laid out, by the window's shape: `sideways` for a phone on its side (or any short, wide window),
+ * `phone` for one held upright, `upright` for a tablet held upright (any tall window wider than a phone), and `desk`
+ * for everything else.
+ */
+export type Layout = 'phone' | 'sideways' | 'upright' | 'desk';
+
+/** The media queries for the layouts, tried in this order. Keep in step with the ones in nocturne.css. */
+const LAYOUTS: readonly [Exclude<Layout, 'desk'>, string][] = [
+  ['sideways', '(orientation: landscape) and (height <= 500px)'],
+  ['phone', '(width <= 760px)'],
+  ['upright', '(orientation: portrait)'],
+];
+
+export function layout(): Layout {
+  return LAYOUTS.find(([, query]) => matchMedia(query).matches)?.[0] ?? 'desk';
+}
+
+/** Whether the layout is a phone's, held either way: its textures are made smaller. */
+export function handheld(which: Layout): boolean {
+  return which === 'phone' || which === 'sideways';
 }
 
 export function prefersReducedMotion(): boolean {

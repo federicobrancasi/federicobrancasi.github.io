@@ -30,7 +30,8 @@ export interface Layer {
 }
 
 export interface LayerOptions {
-  fov: number;
+  /** The camera's field of view, in degrees: asked again whenever the window resizes, as it can change with it. */
+  fov: number | (() => number);
   zIndex?: number;
   /** How strongly the room's reflections light the scene. */
   environment?: number;
@@ -62,7 +63,8 @@ export function createLayer(scope: Scope, { fov, zIndex = 2, environment = 0.55 
   pmrem.dispose();
   scene.environment = reflections.texture;
   scene.environmentIntensity = environment;
-  const camera = new THREE.PerspectiveCamera(fov, 1, 1, 10);
+  const fovNow = typeof fov === 'function' ? fov : () => fov;
+  const camera = new THREE.PerspectiveCamera(fovNow(), 1, 1, 10);
 
   const frames: ((dt: number) => void)[] = [];
   const resizes: (() => void)[] = [];
@@ -71,7 +73,8 @@ export function createLayer(scope: Scope, { fov, zIndex = 2, environment = 0.55 
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight;
-    const distance = innerHeight / 2 / Math.tan(THREE.MathUtils.degToRad(fov) / 2);
+    camera.fov = fovNow();
+    const distance = innerHeight / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
     camera.position.set(0, 0, distance);
     camera.near = distance / 12;
     camera.far = distance * 3;

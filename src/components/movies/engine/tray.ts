@@ -3,7 +3,7 @@ import { FILMS, N, letterOf, type Film } from './films';
 import type { Layer } from './layer';
 import { CASE } from './printing';
 import type { Scope } from './scope';
-import { DEG, TAU, easeInOut, lerp, mod, phone, span } from './util';
+import { DEG, TAU, easeInOut, handheld, layout, lerp, mod, span, type Layout } from './util';
 
 // The whole collection stands in one round tray, tilted towards you, its centre near a corner of the window: each case
 // in a slot, its spine up. Turn the tray and the film at the gate rises out of its slot to face you.
@@ -17,7 +17,7 @@ export function awayOf(progress: number): number {
 }
 
 /**
- * The tray's numbers, for a desktop or a phone. Sizes are in window heights and angles in degrees: the tray is tilted
+ * The tray's numbers, for one of the page's layouts. Sizes are in window heights and angles in degrees: the tray is tilted
  * back by `tilt`, its centre is at (hx, hy) in the window at the depth cz, its slots at the radius rc, and its cases h
  * tall. The case at the gate (af round the tray) stands at (gx, gy), fh of the window tall. Opening a film sends the
  * tray away by (ax, ay) windows.
@@ -51,6 +51,9 @@ export interface TrayKnobs {
 export interface TrayGeometry {
   W: number;
   H: number;
+  /** The page's layout the tray is laid out for. */
+  layout: Layout;
+  /** On a phone, either way up: its textures are made smaller. */
   small: boolean;
   /** The camera's distance from the z = 0 plane. */
   D: number;
@@ -76,16 +79,10 @@ export interface TrayGeometry {
   away: THREE.Vector3;
 }
 
-/** The field of view a tray's layer is made with: the one for the window it's first shown in. */
-export function trayFov(desk: TrayKnobs, hand: TrayKnobs): number {
-  return phone() ? hand.fov : desk.fov;
-}
-
-export function trayGeometry(desk: TrayKnobs, hand: TrayKnobs, fov: number, roll: number): TrayGeometry {
+export function trayGeometry(d: TrayKnobs, which: Layout, fov: number, roll: number): TrayGeometry {
   const W = innerWidth;
   const H = innerHeight;
-  const small = phone();
-  const d = small ? hand : desk;
+  const small = handheld(which);
   const D = H / 2 / Math.tan((fov * DEG) / 2);
   const depth = (z: number) => D / (D - z);
   const phi = d.tilt * DEG;
@@ -99,6 +96,7 @@ export function trayGeometry(desk: TrayKnobs, hand: TrayKnobs, fov: number, roll
   return {
     W,
     H,
+    layout: which,
     small,
     D,
     phi,
@@ -135,9 +133,12 @@ export function gateClient(g: TrayGeometry): { x: number; y: number } {
   return { x: g.W / 2 + g.gate.x * k, y: g.H / 2 - g.gate.y * k };
 }
 
-/** On a phone, moves the gate down until the case standing there clears the bottom of `info`. */
+/**
+ * Where the film's text sits above the gate (held upright, phone or tablet), moves the gate down until the case
+ * standing there clears the bottom of `info`.
+ */
 export function keepGateClear(g: TrayGeometry, info: Element): void {
-  if (!g.small) {
+  if (g.layout !== 'phone' && g.layout !== 'upright') {
     return;
   }
   const k = g.D / (g.D - g.gate.z);
@@ -433,8 +434,8 @@ export interface TrayKit {
 }
 
 export interface TrayOptions {
-  desk: TrayKnobs;
-  hand: TrayKnobs;
+  /** The tray's numbers for a layout of the page. */
+  knobs(which: Layout): TrayKnobs;
   /** How far the tray turns as it rolls away. */
   roll?: number;
   /** How far the camera sees, in its distances from the page: the far side of a big tray is further than the layer expects. */
@@ -451,7 +452,7 @@ export interface Tray {
   update(g: TrayGeometry, position: number, away: number): void;
 }
 
-export function createTray(scope: Scope, layer: Layer, { desk, hand, roll = 0.5, far = 8, build }: TrayOptions): Tray {
+export function createTray(scope: Scope, layer: Layer, { knobs, roll = 0.5, far = 8, build }: TrayOptions): Tray {
   const { renderer, scene, camera } = layer;
   const group = new THREE.Group();
   const spinner = new THREE.Group();
@@ -540,9 +541,13 @@ export function createTray(scope: Scope, layer: Layer, { desk, hand, roll = 0.5,
   return {
     group,
     spinner,
-    measure: () => trayGeometry(desk, hand, camera.fov, roll),
+    // Measured as the layer fits its camera to the window (see createLayer's fov), for the same layout.
+    measure: () => {
+      const which = layout();
+      return trayGeometry(knobs(which), which, camera.fov, roll);
+    },
     update(g, position, away) {
-      const key = `${g.W}|${g.H}|${g.small}`;
+      const key = `${g.W}|${g.H}|${g.layout}`;
       if (key !== built) {
         built = key;
         clear();

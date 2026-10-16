@@ -15,7 +15,6 @@ import {
   placeTray,
   ringGeometry,
   ringText,
-  trayFov,
   trayTexture,
   type Pose,
   type TrayContext,
@@ -23,7 +22,7 @@ import {
   type TrayKit,
   type TrayKnobs,
 } from './tray';
-import { TAU, easeInOut, f2, lerp, prefersReducedMotion, span } from './util';
+import { TAU, easeInOut, f2, layout, lerp, prefersReducedMotion, span, type Layout } from './util';
 
 // Nocturne: the films stand round a black tray in the site's own black. One white light hangs over the gate and the
 // tray falls away into the dark around it. In the dark the eye sees no colour, so the films out there stand grey and
@@ -232,6 +231,8 @@ else outgoingLight *= pow( gateLight, 2.2 );
 
 // The hub is down in the bottom right corner, and the films come down from the top right, past the gate, to the bottom.
 const DESK: TrayKnobs = { fov: 24, tilt: 45, hx: 1.04, hy: 1.06, cz: -1.46, rc: 1.55, h: 0.45, af: 145, gx: 0.54, gy: 0.43, fh: 0.4, lean: 0.32, arc: 0.36, turn: 0.3 };
+// On a phone on its side, as on a desk, with the gate further right: the film's text takes the left of the window.
+const SIDEWAYS: TrayKnobs = { ...DESK, gx: 0.6 };
 const HAND: TrayKnobs = {
   fov: 30,
   tilt: 41,
@@ -251,6 +252,9 @@ const HAND: TrayKnobs = {
   arc: 0.35,
   turn: 0.22,
 };
+// A tablet held upright: as on a phone, the film's text above and the tray below, the gate under the text.
+const UPRIGHT: TrayKnobs = { ...HAND, gy: 0.52 };
+const KNOBS: Record<Layout, TrayKnobs> = { desk: DESK, sideways: SIDEWAYS, phone: HAND, upright: UPRIGHT };
 
 /** One of the tray's marks, in its colour by night or by day, `alpha` strong. */
 const mark = (look: TrayLook, alpha: number) => `rgba(${look.marks},${alpha})`;
@@ -289,7 +293,7 @@ function build(scope: Scope, initialTheme: Theme) {
   const { root, signal, $ } = scope;
   let theme = initialTheme;
 
-  const layer = createLayer(scope, { fov: trayFov(DESK, HAND), zIndex: 2, environment: 0.35 });
+  const layer = createLayer(scope, { fov: () => KNOBS[layout()].fov, zIndex: 2, environment: 0.35 });
   const ambient = new THREE.AmbientLight(0xffffff, 0.5);
   const key = new THREE.DirectionalLight(0xffffff, 1.25);
   key.position.set(-500, 700, 900);
@@ -514,7 +518,7 @@ function build(scope: Scope, initialTheme: Theme) {
     const pointer = tab(look.tab, { length: 0.1 * h, half: 0.04 * h });
     parts = { textures: [plate, deck, hub], colours: { edge, wall: outer, rib, tab: pointer } };
   };
-  const tray = createTray(scope, layer, { desk: DESK, hand: HAND, build: buildTray });
+  const tray = createTray(scope, layer, { knobs: (which) => KNOBS[which], build: buildTray });
 
   // ------------------------------------------------ the page
 

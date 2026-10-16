@@ -5,6 +5,7 @@ import { createPlayer, type PlayerStatus, type Progress } from './player';
 import { CASE, type DvdCase, type Printing } from './printing';
 import type { Scope } from './scope';
 import { createDeck, createShuffler } from './shuffle';
+import { createFullScreen } from './fullscreen';
 import { awayOf, trayAngle, type Pose, type TrayContext, type TrayGeometry } from './tray';
 import { TAU, clamp, clock, damp, easeInOut, esc, lerp, mod, span, spokenTime } from './util';
 
@@ -423,6 +424,14 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
   const slotElement = $('.d-slot');
   const screenBox = $('.screen-box');
   const screen = $('.screen');
+  /** The page's bar, and whether it stays at the top as the page scrolls (held upright: see nocturne.css). */
+  const bar = $('.d-left .d-head');
+  let barSticky = false;
+  const measureBar = () => {
+    barSticky = getComputedStyle(bar).position === 'sticky';
+  };
+  measureBar();
+  layer.onResize(measureBar);
   const d = { kicker: $('.d-kicker'), title: $('.d-title'), credits: $('.d-credits'), desc: $('.d-desc'), facts: $('.d-facts') };
   const timeline = { label: $('.timeline .label'), time: $('.timeline .time') };
   const soundButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-do="sound"]')];
@@ -434,7 +443,7 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
     for (const panel of panels) {
       panel.inert = shown;
     }
-    detail.inert = !shown;
+    detail.inert = !shown || fullscreen.filling;
   };
   const hero = printing.createCase();
   hero.object.rotation.order = 'ZYX';
@@ -473,6 +482,124 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
     onMuted: renderSound,
   });
   scope.defer(() => player.dispose());
+
+  // ------------------------------------------------ the trailer's controls
+
+  // Play/pause, sound and full screen, on the trailer (see TrailerControls in MoviesPreview). They show while the
+  // pointer moves over the trailer or rests on them, after a tap or a key, and while it's paused or one of them has the
+  // focus; then they fade.
+  const controls = $('.tp-controls');
+  const playButton = $<HTMLButtonElement>('[data-do="play"]');
+  const fullButton = $<HTMLButtonElement>('[data-do="fullscreen"]');
+  /** Until when the controls show (as performance.now()). */
+  let controlsUntil = 0;
+  const wake = (ms = 2500) => {
+    controlsUntil = performance.now() + ms;
+  };
+  const fullscreen = createFullScreen({
+    root,
+    screen,
+    video: () => player.video,
+    onChange: () => {
+      // Filling the window, the screen covers the page, which is out of reach meanwhile.
+      detail.inert = !page.open || fullscreen.filling;
+      wake();
+    },
+    signal,
+  });
+  let controlsState = '';
+  // Only a mouse rests on a control: a tap leaves its button "hovered" until the next one, on a touch screen.
+  const hovering = matchMedia('(hover: hover)');
+  function renderControls() {
+    const film = page.open ? page.film : null;
+    const has = Boolean(film?.trailer) && player.film === film && (player.status === 'playing' || player.paused);
+    const paused = has && player.paused;
+    const full = fullscreen.on;
+    const rested = hovering.matches && controls.matches(':hover');
+    const shown = has && (paused || performance.now() < controlsUntil || controls.contains(document.activeElement) || rested);
+    const state = `${has}|${paused}|${full}|${shown}`;
+    if (state === controlsState) {
+      return;
+    }
+    controlsState = state;
+    screen.toggleAttribute('data-trailer', has);
+    screen.toggleAttribute('data-paused', paused);
+    screen.toggleAttribute('data-full', full);
+    screen.toggleAttribute('data-controls', shown);
+    playButton.setAttribute('aria-label', paused ? 'Play the trailer' : 'Pause the trailer');
+    fullButton.setAttribute('aria-label', full ? 'Exit full screen' : 'Full screen');
+  }
+  function togglePlay() {
+    if (player.paused) {
+      player.play();
+    } else {
+      player.pause();
+    }
+    wake();
+  }
+  function toggleFullscreen() {
+    if (fullscreen.on || page.film?.trailer) {
+      fullscreen.toggle();
+      wake();
+    }
+  }
+  /** Moves the trailer `seconds` on (or back), as the slider's keys do. */
+  function seekBy(seconds: number) {
+    const progress = player.progress();
+    if (progress?.seekable) {
+      player.seek(progress.time + seconds);
+      wake();
+    }
+  }
+  // On the trailer, a mouse shows the controls as it moves; a click plays or pauses, a double-click goes full screen. A
+  // tap shows the controls, or hides them. The page's box under the screen takes these (swipes there scroll the page),
+  // and the screen itself once it's full screen.
+  let pressedWith = 'mouse';
+  for (const area of [screenBox, screen]) {
+    area.addEventListener(
+      'pointerdown',
+      (event) => {
+        pressedWith = event.pointerType;
+      },
+      { signal },
+    );
+    area.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType === 'mouse' && page.open) {
+          wake();
+        }
+      },
+      { signal },
+    );
+    area.addEventListener(
+      'click',
+      (event) => {
+        if (!page.open || (event.target as Element).closest('.tp-button')) {
+          return;
+        }
+        if (pressedWith === 'mouse') {
+          if (player.film === page.film && (player.status === 'playing' || player.paused)) {
+            togglePlay();
+          }
+        } else if (performance.now() < controlsUntil) {
+          controlsUntil = 0;
+        } else {
+          wake(3500);
+        }
+      },
+      { signal },
+    );
+    area.addEventListener(
+      'dblclick',
+      (event) => {
+        if (page.open && pressedWith === 'mouse' && !(event.target as Element).closest('.tp-button')) {
+          toggleFullscreen();
+        }
+      },
+      { signal },
+    );
+  }
 
   function renderStatus() {
     const film = page.film;
@@ -771,7 +898,8 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
     scope.clearTimeout(page.showTimer);
     delete root.dataset.open;
     dropScrub();
-    player.pause();
+    fullscreen.exit();
+    player.stop();
     if (!player.muted) {
       toggleSound();
     }
@@ -829,14 +957,17 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
   );
 
   function renderSound() {
+    const muted = player.muted;
+    screen.toggleAttribute('data-muted', muted);
     for (const button of soundButtons) {
-      button.textContent = player.muted ? 'Sound on' : 'Sound off';
+      button.setAttribute('aria-label', muted ? 'Turn the sound on' : 'Turn the sound off');
     }
   }
   function toggleSound() {
     player.setMuted(!player.muted);
     renderSound();
   }
+  renderSound();
 
   root.addEventListener(
     'click',
@@ -863,6 +994,11 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
         }
       } else if (action === 'sound') {
         toggleSound();
+        wake();
+      } else if (action === 'play') {
+        togglePlay();
+      } else if (action === 'fullscreen') {
+        toggleFullscreen();
       } else if (action === 'shuffle') {
         shuffle();
       }
@@ -876,15 +1012,33 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
         return;
       }
       const key = event.key;
+      // A control in reach takes the keys that press it (out of reach: behind the trailer, while it's full screen).
+      const onControl = event.target instanceof Element && event.target.closest('button, a, input, select, textarea') !== null && fullscreen.holds(event.target);
       if (page.open) {
+        const full = fullscreen.on;
         if (key === 'Escape') {
-          closeFilm();
+          // Esc takes the trailer out of the window it fills; leaving full screen, the browser takes it itself.
+          if (full) {
+            fullscreen.exit();
+          } else if (performance.now() - fullscreen.leftAt > 300) {
+            closeFilm();
+          }
+        } else if (key === 'f') {
+          toggleFullscreen();
+        } else if (key === 'k' || (key === ' ' && !onControl)) {
+          togglePlay();
+        } else if (full && (key === 'ArrowRight' || key === 'ArrowLeft')) {
+          // Full screen, the arrows move the trailer rather than change film.
+          seekBy(key === 'ArrowRight' ? 5 : -5);
+        } else if (full && (key === 'ArrowUp' || key === 'ArrowDown')) {
+          return;
         } else if (key === 'ArrowRight' || key === 'ArrowDown') {
           step(1);
         } else if (key === 'ArrowLeft' || key === 'ArrowUp') {
           step(-1);
         } else if (key === 'm') {
           toggleSound();
+          wake();
         } else if (key === 's') {
           shuffle();
         } else {
@@ -894,7 +1048,6 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
         return;
       }
       const films = ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, PageDown: 8, PageUp: -8 } as Record<string, number>)[key];
-      const onControl = event.target instanceof Element && event.target.closest('button, a, input, select, textarea') !== null;
       if (films) {
         by(films);
       } else if (key === 'Home') {
@@ -925,6 +1078,8 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
   const yAxis = new THREE.Vector3(0, 1, 0);
   const ctx: TrayContext = { g, away: 0, hover: 0 };
   let screenRect = '';
+  let screenCut = '';
+  let canvasCut = '';
   let shownP = -1;
   let pickTick = 0;
   let tagFilm: Film | null = null;
@@ -1052,7 +1207,8 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
       hero.sleeve.spine.color.setScalar(lerp(from.light, 1, fly));
     }
 
-    // The trailer's screen sits on its box in the page, brought up once the case has opened.
+    // The trailer's screen sits on its box in the page, brought up once the case has opened. Where the page has a bar
+    // that stays at its top (held upright), the screen and the open case, over the page, go under the bar as it scrolls.
     if (p > 0 || shownP !== 0) {
       shownP = p;
       const rect = screenBox.getBoundingClientRect();
@@ -1061,12 +1217,25 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
         screenRect = rectKey;
         Object.assign(screen.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
       }
+      const under = barSticky && page.open ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+      const screenClip = under > rect.top ? `inset(${Math.min(rect.height, under - rect.top).toFixed(1)}px 0 0 0)` : '';
+      if (screenClip !== screenCut) {
+        screenCut = screenClip;
+        screen.style.clipPath = screenClip;
+      }
+      const caseClip = under > 0 ? `inset(${under.toFixed(1)}px 0 0 0)` : '';
+      if (caseClip !== canvasCut) {
+        canvasCut = caseClip;
+        layer.canvas.style.clipPath = caseClip;
+      }
       const reveal = easeInOut(span(p, motionOfPage.revealFrom, 1));
       screen.style.visibility = reveal > 0 ? 'visible' : 'hidden';
       options.reveal(screen, reveal);
     }
 
     renderSlider(page.open ? player.progress() : null);
+    renderControls();
+    fullscreen.check();
 
     // Screen readers hear the film the tray has stopped on (not the first, nor every one it passes).
     if (motion.mode === 'still' && !shuffler.running && current !== announced) {

@@ -60,6 +60,51 @@ function useSceneChrome(theme: Theme, active: boolean) {
 
 const Arrow: React.FC<{ children: string }> = ({ children }) => <span aria-hidden="true">{children}</span>;
 
+/** One of the trailer's icons: thin white lines (or shapes) on a 20-pixel grid. */
+const Icon: React.FC<{ name: string; children: React.ReactNode }> = ({ name, children }) => (
+  <svg className={`tp-icon i-${name}`} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+    {children}
+  </svg>
+);
+
+/**
+ * Play/pause, sound and full screen, along the bottom of the trailer. The engine shows them and names them for what
+ * they'd do (see engine/orbit.ts); each icon shows for its button's state (see nocturne.css).
+ */
+function TrailerControls() {
+  return (
+    <div className="tp-controls">
+      <button className="tp-button tp-play" type="button" data-do="play" aria-label="Pause the trailer" aria-keyshortcuts="K">
+        <Icon name="pause">
+          <path d="M6.25 4.75h2.5v10.5h-2.5zM11.25 4.75h2.5v10.5h-2.5z" />
+        </Icon>
+        <Icon name="play">
+          <path d="M6.5 4.4v11.2c0 .5.55.8.97.53l8.6-5.6a.63.63 0 0 0 0-1.06l-8.6-5.6a.63.63 0 0 0-.97.53z" />
+        </Icon>
+      </button>
+      <span className="tp-gap" />
+      <button className="tp-button tp-sound" type="button" data-do="sound" aria-label="Turn the sound on" aria-keyshortcuts="M">
+        <Icon name="muted">
+          <path d="M3.25 7.6h2.9l4.1-3.35v11.5l-4.1-3.35h-2.9z" />
+          <path className="line" d="M13.25 7.75l4.5 4.5M17.75 7.75l-4.5 4.5" />
+        </Icon>
+        <Icon name="sound">
+          <path d="M3.25 7.6h2.9l4.1-3.35v11.5l-4.1-3.35h-2.9z" />
+          <path className="line" d="M13 7.4a3.6 3.6 0 0 1 0 5.2M15.3 5.2a6.8 6.8 0 0 1 0 9.6" />
+        </Icon>
+      </button>
+      <button className="tp-button tp-full" type="button" data-do="fullscreen" aria-label="Full screen" aria-keyshortcuts="F">
+        <Icon name="expand">
+          <path className="line" d="M3.75 7.75v-4h4M12.25 3.75h4v4M16.25 12.25v4h-4M7.75 16.25h-4v-4" />
+        </Icon>
+        <Icon name="shrink">
+          <path className="line" d="M7.75 3.75v4h-4M16.25 7.75h-4v-4M12.25 16.25v-4h4M3.75 12.25h4v4" />
+        </Icon>
+      </button>
+    </div>
+  );
+}
+
 /**
  * The page's markup, which the engine fills in and drives (see engine/orbit.ts). It's rendered once: React must not
  * redo what the engine changes, such as the pressed mode or the film's text.
@@ -124,11 +169,13 @@ const NocturneMarkup = memo(function NocturneMarkup({ theme }: { theme: Theme })
             </button>
             <p className="d-kicker" />
           </div>
-          <div className="d-slot" />
-          <div className="d-text">
-            <h2 className="d-title" data-rise="" tabIndex={-1} />
-            <p className="d-credits" data-rise="" />
-            <p className="d-desc" data-rise="" />
+          <div className="d-body">
+            <div className="d-slot" />
+            <div className="d-text">
+              <h2 className="d-title" data-rise="" tabIndex={-1} />
+              <p className="d-credits" data-rise="" />
+              <p className="d-desc" data-rise="" />
+            </div>
           </div>
         </div>
         <div className="d-right">
@@ -160,16 +207,15 @@ const NocturneMarkup = memo(function NocturneMarkup({ theme }: { theme: Theme })
           </div>
           <dl className="d-facts d-text" data-rise="" />
           <div className="d-controls chrome">
-            <button className="pill dark" type="button" data-do="sound">
-              Sound on
-            </button>
             <button className="pill line" type="button" data-do="shuffle">
               Random film
             </button>
           </div>
         </div>
       </section>
-      <div className="screen" role="region" aria-label="Trailer" />
+      <div className="screen" role="region" aria-label="Trailer">
+        <TrailerControls />
+      </div>
       <div className="announce sr-only" role="status" />
     </>
   );

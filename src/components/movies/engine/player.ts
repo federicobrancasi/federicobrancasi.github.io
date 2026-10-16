@@ -24,20 +24,29 @@ interface PlayerEvents {
 export interface Player {
   readonly status: PlayerStatus;
   readonly muted: boolean;
+  /** Whether the trailer is paused: by a press, or because the browser wouldn't start it (then a press starts it). */
+  readonly paused: boolean;
   /** The film whose trailer it has, while it has one. */
   readonly film: Film | null;
+  /** The trailer file's video, while one plays: it goes full screen in the browser's own player. */
+  readonly video: HTMLVideoElement | null;
   /** Shows a film: its poster at once, its trailer once the choice has settled for a moment. */
   show(film: Film): void;
   /** During a shuffle: shows a film's small poster at once and loads nothing, so films can flick past. */
   flicker(film: Film): void;
-  /** Stops the trailer as its screen goes away; showing the film again starts it over. */
+  /** Plays the trailer on from where it was paused. */
+  play(): void;
+  /** Pauses the trailer where it is: it stays, and moving it keeps it paused. */
   pause(): void;
+  /** Stops the trailer as its screen goes away; showing the film again starts it over. */
+  stop(): void;
   setMuted(muted: boolean): void;
   /** The time and length of the trailer while it plays. */
   progress(): Progress | null;
   /**
    * Moves the playing trailer, if it can be moved, to `time` seconds. While `held` (in a drag) it waits there, paused;
-   * otherwise it plays on from there. Its progress shows the time asked for until the trailer has caught up.
+   * otherwise it plays on from there, unless it was paused. Its progress shows the time asked for until the trailer has
+   * caught up.
    */
   seek(time: number, held?: boolean): void;
   dispose(): void;
@@ -51,19 +60,33 @@ interface Shared {
   setStatus(status: PlayerStatus): void;
 }
 
+/**
+ * How a source moves its trailer: `drag` waits wherever a drag has got to, `hold` jumps there and stays paused, and
+ * `play` jumps there and plays on.
+ */
+type SeekMode = 'drag' | 'hold' | 'play';
+
 /** A way of playing trailers, in a container of its own in the box. */
 interface Source {
   readonly container: HTMLElement;
   readonly ready: boolean;
+  /** Whether its trailer is paused (or has ended). */
+  readonly paused: boolean;
+  /** Whether the browser refused to start its trailer, even without sound. */
+  readonly blocked: boolean;
+  /** Its video element, if it plays files. */
+  readonly video: HTMLVideoElement | null;
   /** Plays the current film's trailer. */
   load(): void;
+  /** Plays its trailer on from where it is. */
+  play(): void;
   pause(): void;
   /** Lets go of whatever it was playing. */
   stop(): void;
   setMuted(muted: boolean): void;
   progress(): Progress | null;
-  /** Moves to `time` seconds into the trailer, and waits there paused while held. */
-  seek(time: number, held: boolean): void;
+  /** Moves to `time` seconds into the trailer (see SeekMode). */
+  seek(time: number, mode: SeekMode): void;
   dispose(): void;
 }
 
@@ -86,8 +109,12 @@ export function createPlayer(box: HTMLElement, events: PlayerEvents = {}): Playe
   let backdropAt = 0;
   let active: Source | null = null;
   const sources: Partial<Record<Trailer['kind'], Source>> = {};
-  /** Where the trailer was last moved to, and when. */
-  let target: { time: number; at: number; held: boolean } | null = null;
+  /** Where the trailer was last moved to, and when, and whether a drag is under way (it waits wherever that has got to). */
+  let target: { time: number; at: number; drag: boolean } | null = null;
+  /** Whether the trailer plays on after the move under way: it does unless it was paused when the move began. */
+  let resume = true;
+  /** Paused once it has played (a press, a drag, its end), or not started because the browser wouldn't. */
+  const isPaused = () => (active !== null && shared.film !== null ? (status === 'playing' ? active.paused : active.blocked) : false);
 
   const setStatus = (next: PlayerStatus) => {
     status = next;
@@ -130,8 +157,14 @@ export function createPlayer(box: HTMLElement, events: PlayerEvents = {}): Playe
     get muted() {
       return shared.muted;
     },
+    get paused() {
+      return isPaused();
+    },
     get film() {
       return shared.film;
+    },
+    get video() {
+      return shared.film && active ? active.video : null;
     },
     show(film) {
       if (film === shared.film) {
@@ -164,7 +197,18 @@ export function createPlayer(box: HTMLElement, events: PlayerEvents = {}): Playe
         backdrop.src = film.thumb;
       }
     },
+    play() {
+      if (active && shared.film) {
+        target = null;
+        active.play();
+      }
+    },
     pause() {
+      if (active && shared.film && status === 'playing') {
+        active.pause();
+      }
+    },
+    stop() {
       window.clearTimeout(timer);
       active?.pause();
       shared.film = null;
@@ -182,7 +226,7 @@ export function createPlayer(box: HTMLElement, events: PlayerEvents = {}): Playe
         return progress;
       }
       // A seek takes a moment (YouTube's clock lags it): the time asked for shows until the trailer is there.
-      if (target.held || (Math.abs(progress.time - target.time) > 0.75 && performance.now() - target.at < 1500)) {
+      if (target.drag || (Math.abs(progress.time - target.time) > 0.75 && performance.now() - target.at < 1500)) {
         return { ...progress, time: target.time };
       }
       target = null;
@@ -195,8 +239,13 @@ export function createPlayer(box: HTMLElement, events: PlayerEvents = {}): Playe
       }
       // Not quite to the end, so that a trailer moved there still ends, and the next film's comes on.
       const to = clamp(time, 0, Math.max(0, progress.duration - 0.25));
-      target = { time: to, at: performance.now(), held };
-      active.seek(to, held);
+      // A new move (not the next step of a drag under way) plays on where it lands unless the trailer was paused.
+      if (!target?.drag) {
+        resume = !isPaused();
+      }
+      const mode: SeekMode = held ? 'drag' : resume ? 'play' : 'hold';
+      target = { time: to, at: performance.now(), drag: held };
+      active.seek(to, mode);
     },
     dispose() {
       window.clearTimeout(timer);
@@ -239,6 +288,8 @@ function fileSource(shared: Shared): Source {
   const isCurrent = (candidate: FileTrailer | null) => candidate !== null && candidate === trailer && candidate === shared.film?.trailer;
   // Where a drag has got to while the video was still seeking: it goes there next, rather than queueing every step.
   let pending: number | null = null;
+  // Whether the browser refused to start the trailer even without sound (iOS in Low Power Mode): a press starts it.
+  let blocked = false;
 
   video.addEventListener('seeked', () => {
     const next = pending;
@@ -247,8 +298,16 @@ function fileSource(shared: Shared): Source {
       video.currentTime = next;
     }
   }, { signal });
+  // The browser's own controls (in full screen) reach back to 0, into the rating card the trailer starts past: a move
+  // there goes to the trailer's start instead.
+  video.addEventListener('seeking', () => {
+    if (isCurrent(trailer) && trailer.start && video.currentTime < trailer.start - 0.05) {
+      video.currentTime = trailer.start;
+    }
+  }, { signal });
   video.addEventListener('playing', () => {
     const playing = trailer;
+    blocked = false;
     // The poster gives way once the trailer's first frame is on screen, not before.
     if (typeof video.requestVideoFrameCallback === 'function') {
       video.requestVideoFrameCallback(() => {
@@ -272,19 +331,34 @@ function fileSource(shared: Shared): Source {
   }, { signal });
 
   const play = () => {
+    const playing = trailer;
+    const refused = () => {
+      if (isCurrent(playing)) {
+        blocked = true;
+      }
+    };
     video.play().catch((error: DOMException) => {
-      // A browser may refuse sound before the page has been clicked: the trailer then plays muted.
-      if (error.name !== 'NotAllowedError' || video.muted) {
+      if (error.name !== 'NotAllowedError') {
         return;
       }
+      if (video.muted) {
+        refused();
+        return;
+      }
+      // A browser may refuse sound before the page has been clicked: the trailer then plays muted.
       shared.muted = video.muted = true;
       shared.events.onMuted?.();
-      video.play().catch(() => undefined);
+      video.play().catch((again: DOMException) => {
+        if (again.name === 'NotAllowedError') {
+          refused();
+        }
+      });
     });
   };
   const stop = () => {
     trailer = null;
     pending = null;
+    blocked = false;
     if (video.hasAttribute('src')) {
       video.pause();
       video.removeAttribute('src');
@@ -295,6 +369,15 @@ function fileSource(shared: Shared): Source {
   return {
     container,
     ready: true,
+    get paused() {
+      return video.paused;
+    },
+    get blocked() {
+      return blocked;
+    },
+    get video() {
+      return trailer ? video : null;
+    },
     load() {
       const next = shared.film?.trailer;
       if (next?.kind !== 'file') {
@@ -303,6 +386,7 @@ function fileSource(shared: Shared): Source {
       }
       trailer = next;
       pending = null;
+      blocked = false;
       const [width, height] = next.size;
       const [x, y, w, h] = next.crop;
       const fit = { '--ar': w / h, '--x': x / w, '--y': y / h, '--w': width / w, '--h': height / h };
@@ -315,6 +399,12 @@ function fileSource(shared: Shared): Source {
       video.volume = VOLUME;
       play();
     },
+    play() {
+      if (isCurrent(trailer)) {
+        blocked = false;
+        play();
+      }
+    },
     pause() {
       video.pause();
     },
@@ -325,8 +415,10 @@ function fileSource(shared: Shared): Source {
         return;
       }
       video.volume = VOLUME;
-      // Sound on is a click, so it can start a trailer the browser wouldn't autoplay (iOS in Low Power Mode).
-      if (video.paused && isCurrent(trailer)) {
+      // Sound on is a press, so it can start a trailer the browser wouldn't (iOS in Low Power Mode). One paused on
+      // purpose stays paused.
+      if (blocked && isCurrent(trailer)) {
+        blocked = false;
         play();
       }
     },
@@ -335,22 +427,26 @@ function fileSource(shared: Shared): Source {
       const duration = video.duration - start;
       return Number.isFinite(duration) && duration > 0 ? { time: Math.max(0, video.currentTime - start), duration, seekable: trailer?.seekable ?? false } : null;
     },
-    seek(time, held) {
+    seek(time, mode) {
       if (!isCurrent(trailer)) {
         return;
       }
       const at = trailer.start + time;
-      if (!held) {
-        pending = null;
-        video.currentTime = at;
-        play();
+      if (mode === 'drag') {
+        video.pause();
+        if (video.seeking) {
+          pending = at;
+        } else {
+          video.currentTime = at;
+        }
         return;
       }
-      video.pause();
-      if (video.seeking) {
-        pending = at;
+      pending = null;
+      video.currentTime = at;
+      if (mode === 'play') {
+        play();
       } else {
-        video.currentTime = at;
+        video.pause();
       }
     },
     dispose() {
@@ -389,7 +485,7 @@ interface YouTubeApi {
       onError(): void;
     };
   }) => YouTubePlayer;
-  PlayerState: { PLAYING: number; ENDED: number };
+  PlayerState: { PLAYING: number; PAUSED: number; ENDED: number };
 }
 
 declare global {
@@ -435,6 +531,8 @@ function youtubeSource(shared: Shared): Source {
   let player: YouTubePlayer | null = null;
   let ready = false;
   let disposed = false;
+  /** Whether its trailer is paused, or has ended: from YouTube's last change of state. */
+  let stopped = false;
   const current = (): YouTubeTrailer | null => {
     const trailer = shared.film?.trailer;
     return trailer?.kind === 'youtube' ? trailer : null;
@@ -484,6 +582,7 @@ function youtubeSource(shared: Shared): Source {
           if (disposed || !trailer) {
             return;
           }
+          stopped = event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED;
           if (event.data === YT.PlayerState.PLAYING && player.getVideoData?.().video_id === trailer.id) {
             // YouTube turns captions on for muted videos; the screen shows the picture only.
             player.unloadModule?.('captions');
@@ -512,13 +611,27 @@ function youtubeSource(shared: Shared): Source {
     get ready() {
       return ready;
     },
-    load,
+    get paused() {
+      return stopped;
+    },
+    blocked: false,
+    video: null,
+    load() {
+      stopped = false;
+      load();
+    },
+    play() {
+      if (ready && current()) {
+        player.playVideo();
+      }
+    },
     pause() {
       if (ready) {
         player.pauseVideo();
       }
     },
     stop() {
+      stopped = false;
       if (ready) {
         player.stopVideo();
       }
@@ -532,17 +645,21 @@ function youtubeSource(shared: Shared): Source {
       const duration = ready ? player.getDuration() : 0;
       return duration > 0 ? { time: player.getCurrentTime(), duration, seekable: true } : null;
     },
-    seek(time, held) {
+    seek(time, mode) {
       if (!ready || !current()) {
         return;
       }
-      // While held, YouTube moves within what it has loaded; let go, it loads from there and plays on.
-      if (held) {
+      // In a drag YouTube moves within what it has loaded; otherwise it loads from there, and plays on unless paused.
+      if (mode === 'drag') {
         player.pauseVideo();
         player.seekTo(time, false);
-      } else {
-        player.seekTo(time, true);
+        return;
+      }
+      player.seekTo(time, true);
+      if (mode === 'play') {
         player.playVideo();
+      } else {
+        player.pauseVideo();
       }
     },
     dispose() {
