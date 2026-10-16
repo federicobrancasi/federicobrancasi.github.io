@@ -571,19 +571,108 @@ html.nocturne-page::view-transition-new(root) {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.nocturne .timeline .bar {
+/* The trailer's line, a slider: a click or a drag along it moves the trailer, as do the keys once it has focus. It
+   reaches up to the screen and down nearly to the text, so it's easy to catch. A hidden range input under it is what
+   the keyboard and screen readers use. */
+.nocturne .scrub {
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
-  height: 1px;
-  background: var(--faint);
+  top: -12px;
+  height: 25px;
+  container-type: inline-size;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
 }
-.nocturne .timeline .bar span {
-  display: block;
-  width: 0;
+.nocturne .scrub[data-seekable] {
+  cursor: pointer;
+}
+.nocturne .seek {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.nocturne .track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12px;
+  height: 1px;
+}
+/* The hairline, what has played, and (for a mouse) how far the trailer would move to. */
+.nocturne .bars {
+  position: absolute;
+  inset: 0;
+  background: var(--faint);
+  transition: transform 0.2s ease;
+}
+.nocturne .bars span {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
   background: var(--accent);
+}
+.nocturne .ghost {
+  opacity: 0;
+  transform: scaleX(var(--hover, 0));
+  transition: opacity 0.2s ease;
+}
+.nocturne .fill {
+  transform: scaleX(var(--at, 0));
+}
+/* The playhead, shown while the line is in use. */
+.nocturne .head {
+  position: absolute;
+  left: var(--at-pct, 0%);
+  top: 0;
+}
+.nocturne .head::after {
+  content: '';
+  position: absolute;
+  left: -5.5px;
+  top: -5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform 0.2s ease;
+}
+.nocturne .scrub:not([data-seekable]) .head::after {
+  background: var(--dim);
+}
+/* Without a mouse to point at it, a trailer that can be moved shows its playhead. */
+@media (hover: none) {
+  .nocturne .scrub[data-seekable] .head::after {
+    transform: scale(0.8);
+  }
+}
+@media (hover: hover) {
+  .nocturne .scrub[data-seekable]:hover .bars {
+    transform: scaleY(3);
+  }
+  .nocturne .scrub[data-seekable]:hover .ghost {
+    opacity: 0.3;
+  }
+  .nocturne .scrub[data-seekable]:hover .head::after {
+    transform: none;
+  }
+}
+/* In a drag, or with the focus from the keyboard (not from a press on the line), the line is in use. */
+.nocturne .scrub[data-scrubbing] .bars,
+.nocturne .scrub:not([data-pointer-focus]) .seek:focus-visible + .track .bars {
+  transform: scaleY(3);
+}
+.nocturne .scrub[data-scrubbing] .head::after,
+.nocturne .scrub:not([data-pointer-focus]) .seek:focus-visible + .track .head::after {
+  transform: none;
+}
+.nocturne .scrub:not([data-pointer-focus]) .seek:focus-visible + .track .head::after {
+  box-shadow: 0 0 0 2px var(--page), 0 0 0 4px var(--accent);
 }
 .nocturne .d-facts {
   display: grid;
@@ -839,5 +928,10 @@ html.nocturne-page::view-transition-new(root) {
   .nocturne .grain,
   .nocturne .tp-still .bg {
     animation: none;
+  }
+  .nocturne .bars,
+  .nocturne .ghost,
+  .nocturne .head::after {
+    transition: none;
   }
 }

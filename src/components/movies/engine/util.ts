@@ -43,6 +43,17 @@ export function clock(seconds: number): string {
   return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 }
 
+/** Seconds as a screen reader says them: "1 minute 5 seconds". */
+export function spokenTime(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  const rest = Math.floor(seconds % 60);
+  const parts = minutes ? [`${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`] : [];
+  if (rest || !minutes) {
+    parts.push(`${rest} ${rest === 1 ? 'second' : 'seconds'}`);
+  }
+  return parts.join(' ');
+}
+
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 
 /** Text made safe to put in HTML. */

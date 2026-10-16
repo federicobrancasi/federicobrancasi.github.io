@@ -1,10 +1,14 @@
-// Writes src/content/movie-trailers.json, the films page's trailer files: { id: { file, label, start, duration, size, crop } }.
+// Writes src/content/movie-trailers.json, the films page's trailer files:
+// { id: { file, label, start, duration, size, crop, seekable } }.
 // It reads the trailer downloader's manifest.json and the files next to it, with ffmpeg and ffprobe:
 // - crop: the picture inside the video's size, without baked-in black bars;
 // - start: past a green "approved for all audiences" card at the start, if there is one and the picture can start there;
 // - duration: the file's length after that, in whole seconds as the player's clock shows it (IMDb's "m:ss" is rounded);
-// - label: what kind of trailer it is, from its IMDb title.
+// - label: what kind of trailer it is, from its IMDb title;
+// - seekable: whether the trailer's slider can move it, which needs every seek point to be a true keyframe.
 // Run it after downloading or replacing trailers: node scripts/movies/trailer-data.mjs [trailers folder, default public/trailers]
+// Re-encoding a file gives it true keyframes, so it can start past its card and be moved through:
+// ffmpeg -i in.mp4 -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a copy -movflags +faststart out.mp4
 import { execFile } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
@@ -52,6 +56,12 @@ async function probe(path) {
   const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height:format=duration', '-select_streams', 'v:0', '-of', 'json', path]);
   const { streams, format } = JSON.parse(stdout);
   return { width: streams[0].width, height: streams[0].height, length: Number(format.duration) };
+}
+
+/** ffprobe's lines about the video stream, each split into its fields. */
+async function videoLines(path, args) {
+  const { stdout } = await run('ffprobe', ['-v', 'error', '-select_streams', 'v:0', ...args, '-of', 'csv=p=0', path], { maxBuffer: 64 * 1024 * 1024 });
+  return stdout.trim().split('\n').map((line) => line.split(','));
 }
 
 /** The most common value; ties go to the looser edge, as a sliver of bar is better than cutting picture. */
@@ -146,30 +156,39 @@ async function pictureFrom(path, time) {
   if (!time) {
     return 0;
   }
-  const read = async (entries) => {
-    const { stdout } = await run('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-read_intervals', `%+${time + 1}`, '-show_entries', entries, '-of', 'csv=p=0', path], {
-      maxBuffer: 16 * 1024 * 1024,
-    });
-    return stdout.trim().split('\n').map((line) => line.split(','));
-  };
+  const read = (entries) => videoLines(path, ['-read_intervals', `%+${time + 1}`, '-show_entries', entries]);
   const [packets, frames] = await Promise.all([read('packet=pts_time,flags'), read('frame=key_frame,pts_time')]);
   const seekPoint = packets.filter(([at, flags]) => flags?.startsWith('K') && Number(at) <= time).map(([at]) => Number(at)).pop() ?? 0;
   const keyframes = frames.filter(([key, at]) => key === '1' && Number(at) <= time).map(([, at]) => Number(at));
   return keyframes.some((at) => Math.abs(at - seekPoint) < 1e-3) ? time : (keyframes.pop() ?? 0);
 }
 
+/**
+ * Whether the trailer can be moved through: whether every seek point is a true keyframe. Chrome decodes a jump from
+ * the last seek point before it, and from a plain I-frame its picture freezes or goes black while the sound plays on
+ * (Safari copes). Only the keyframes are decoded, so the whole file takes a moment.
+ */
+async function seekable(path) {
+  const [packets, frames] = await Promise.all([
+    videoLines(path, ['-show_entries', 'packet=pts_time,flags']),
+    videoLines(path, ['-skip_frame', 'nokey', '-show_entries', 'frame=key_frame,pts_time']),
+  ]);
+  const keyframes = new Set(frames.filter(([key]) => key === '1').map(([, at]) => Number(at).toFixed(3)));
+  return packets.every(([at, flags]) => !flags?.startsWith('K') || keyframes.has(Number(at).toFixed(3)));
+}
+
 async function describe(entry) {
   const file = basename(entry.trailerFile);
   const path = join(folder, file);
   const { width, height, length } = await probe(path);
-  const [picture, strip] = await Promise.all([crop(path, width, height, LIFTED.has(entry.id) ? LIFTED_LIMIT : BAR_LIMIT), leadIn(path)]);
+  const [picture, strip, canSeek] = await Promise.all([crop(path, width, height, LIFTED.has(entry.id) ? LIFTED_LIMIT : BAR_LIMIT), leadIn(path), seekable(path)]);
   const card = cardEnd(strip);
   const start = await pictureFrom(path, card);
   return {
     id: entry.id,
     agree: picture.agree,
     shown: start < card,
-    trailer: { file, label: label(entry.videoTitle), start, duration: Math.floor(length - start), size: [width, height], crop: picture.box },
+    trailer: { file, label: label(entry.videoTitle), start, duration: Math.floor(length - start), size: [width, height], crop: picture.box, seekable: canSeek },
   };
 }
 
@@ -199,6 +218,10 @@ console.log(`Wrote ${results.length} trailers to ${OUTPUT}; ${skips.length} skip
 const shown = results.filter(({ shown }) => shown).map(({ trailer }) => trailer.file);
 if (shown.length) {
   console.log(`Start on their card, with no keyframe after it to start the picture from (re-encoding them would fix it): ${shown.join(', ')}.`);
+}
+const fixed = results.filter(({ trailer }) => !trailer.seekable).map(({ trailer }) => trailer.file);
+if (fixed.length) {
+  console.log(`Can't be moved through, their seek points not being keyframes (re-encoding them would fix it): ${fixed.join(', ')}.`);
 }
 if (missing.length) {
   console.log(`No file for: ${missing.map((entry) => entry.title).join(', ')}.`);

@@ -13,6 +13,8 @@ interface TrailerFileEntry {
   /** The video's size, and the picture inside its black bars: [x, y, width, height]. */
   size: number[];
   crop: number[];
+  /** Whether it can be moved through: a file whose seek points aren't keyframes freezes or goes black after a jump. */
+  seekable: boolean;
 }
 
 /** One of the site's own trailer files. */
@@ -24,6 +26,7 @@ export interface FileTrailer {
   duration: number;
   size: number[];
   crop: number[];
+  seekable: boolean;
 }
 
 /** An official trailer on YouTube, for a film without a file. */
@@ -77,6 +80,7 @@ function trailerOf(movie: Movie & MovieDetails, base: string): Trailer | null {
       duration: file.duration,
       size: file.size,
       crop: file.crop,
+      seekable: file.seekable,
     };
   }
   if (movie.youtube) {

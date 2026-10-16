@@ -145,8 +145,15 @@ const NocturneMarkup = memo(function NocturneMarkup({ theme }: { theme: Theme })
           </div>
           <div className="screen-box" />
           <div className="timeline chrome">
-            <div className="bar">
-              <span />
+            <div className="scrub">
+              <input className="seek" type="range" min={0} max={0} step={1} defaultValue={0} aria-label="Trailer position" aria-disabled="true" />
+              <div className="track" aria-hidden="true">
+                <div className="bars">
+                  <span className="ghost" />
+                  <span className="fill" />
+                </div>
+                <span className="head" />
+              </div>
             </div>
             <span className="label" />
             <span className="time" />

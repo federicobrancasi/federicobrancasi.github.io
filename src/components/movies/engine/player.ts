@@ -1,10 +1,13 @@
 import type { Film, FileTrailer, Trailer, YouTubeTrailer } from './films';
+import { clamp } from './util';
 
 export type PlayerStatus = 'none' | 'loading' | 'playing' | 'flicker';
 
 export interface Progress {
   time: number;
   duration: number;
+  /** Whether the trailer can be moved through (see seek). */
+  seekable: boolean;
 }
 
 interface PlayerEvents {
@@ -32,6 +35,11 @@ export interface Player {
   setMuted(muted: boolean): void;
   /** The time and length of the trailer while it plays. */
   progress(): Progress | null;
+  /**
+   * Moves the playing trailer, if it can be moved, to `time` seconds. While `held` (in a drag) it waits there, paused;
+   * otherwise it plays on from there. Its progress shows the time asked for until the trailer has caught up.
+   */
+  seek(time: number, held?: boolean): void;
   dispose(): void;
 }
 
@@ -54,6 +62,8 @@ interface Source {
   stop(): void;
   setMuted(muted: boolean): void;
   progress(): Progress | null;
+  /** Moves to `time` seconds into the trailer, and waits there paused while held. */
+  seek(time: number, held: boolean): void;
   dispose(): void;
 }
 
@@ -76,6 +86,8 @@ export function createPlayer(box: HTMLElement, events: PlayerEvents = {}): Playe
   let backdropAt = 0;
   let active: Source | null = null;
   const sources: Partial<Record<Trailer['kind'], Source>> = {};
+  /** Where the trailer was last moved to, and when. */
+  let target: { time: number; at: number; held: boolean } | null = null;
 
   const setStatus = (next: PlayerStatus) => {
     status = next;
@@ -126,6 +138,7 @@ export function createPlayer(box: HTMLElement, events: PlayerEvents = {}): Playe
         return;
       }
       shared.film = film;
+      target = null;
       delete box.dataset.flicker;
       setStatus(film.trailer ? 'loading' : 'none');
       backdrop.src = poster.src = film.poster;
@@ -139,6 +152,7 @@ export function createPlayer(box: HTMLElement, events: PlayerEvents = {}): Playe
         active?.pause();
       }
       shared.film = null;
+      target = null;
       status = 'flicker';
       box.dataset.flicker = '';
       delete box.dataset.playing;
@@ -154,6 +168,7 @@ export function createPlayer(box: HTMLElement, events: PlayerEvents = {}): Playe
       window.clearTimeout(timer);
       active?.pause();
       shared.film = null;
+      target = null;
     },
     setMuted(muted) {
       shared.muted = muted;
@@ -162,11 +177,31 @@ export function createPlayer(box: HTMLElement, events: PlayerEvents = {}): Playe
       }
     },
     progress() {
-      return status === 'playing' && active?.ready ? active.progress() : null;
+      const progress = status === 'playing' && active?.ready ? active.progress() : null;
+      if (!progress || !target) {
+        return progress;
+      }
+      // A seek takes a moment (YouTube's clock lags it): the time asked for shows until the trailer is there.
+      if (target.held || (Math.abs(progress.time - target.time) > 0.75 && performance.now() - target.at < 1500)) {
+        return { ...progress, time: target.time };
+      }
+      target = null;
+      return progress;
+    },
+    seek(time, held = false) {
+      const progress = status === 'playing' && active?.ready ? active.progress() : null;
+      if (!progress?.seekable) {
+        return;
+      }
+      // Not quite to the end, so that a trailer moved there still ends, and the next film's comes on.
+      const to = clamp(time, 0, Math.max(0, progress.duration - 0.25));
+      target = { time: to, at: performance.now(), held };
+      active.seek(to, held);
     },
     dispose() {
       window.clearTimeout(timer);
       shared.film = null;
+      target = null;
       for (const source of Object.values(sources)) {
         source.dispose();
       }
@@ -202,7 +237,16 @@ function fileSource(shared: Shared): Source {
   // The trailer the video has; events from one the player has since moved on from are ignored.
   let trailer: FileTrailer | null = null;
   const isCurrent = (candidate: FileTrailer | null) => candidate !== null && candidate === trailer && candidate === shared.film?.trailer;
+  // Where a drag has got to while the video was still seeking: it goes there next, rather than queueing every step.
+  let pending: number | null = null;
 
+  video.addEventListener('seeked', () => {
+    const next = pending;
+    pending = null;
+    if (next !== null && isCurrent(trailer)) {
+      video.currentTime = next;
+    }
+  }, { signal });
   video.addEventListener('playing', () => {
     const playing = trailer;
     // The poster gives way once the trailer's first frame is on screen, not before.
@@ -240,6 +284,7 @@ function fileSource(shared: Shared): Source {
   };
   const stop = () => {
     trailer = null;
+    pending = null;
     if (video.hasAttribute('src')) {
       video.pause();
       video.removeAttribute('src');
@@ -257,6 +302,7 @@ function fileSource(shared: Shared): Source {
         return;
       }
       trailer = next;
+      pending = null;
       const [width, height] = next.size;
       const [x, y, w, h] = next.crop;
       const fit = { '--ar': w / h, '--x': x / w, '--y': y / h, '--w': width / w, '--h': height / h };
@@ -287,7 +333,25 @@ function fileSource(shared: Shared): Source {
     progress() {
       const start = trailer?.start ?? 0;
       const duration = video.duration - start;
-      return Number.isFinite(duration) && duration > 0 ? { time: Math.max(0, video.currentTime - start), duration } : null;
+      return Number.isFinite(duration) && duration > 0 ? { time: Math.max(0, video.currentTime - start), duration, seekable: trailer?.seekable ?? false } : null;
+    },
+    seek(time, held) {
+      if (!isCurrent(trailer)) {
+        return;
+      }
+      const at = trailer.start + time;
+      if (!held) {
+        pending = null;
+        video.currentTime = at;
+        play();
+        return;
+      }
+      video.pause();
+      if (video.seeking) {
+        pending = at;
+      } else {
+        video.currentTime = at;
+      }
     },
     dispose() {
       listeners.abort();
@@ -300,7 +364,9 @@ function fileSource(shared: Shared): Source {
 interface YouTubePlayer {
   loadVideoById(options: { videoId: string; startSeconds?: number }): void;
   stopVideo(): void;
+  playVideo(): void;
   pauseVideo(): void;
+  seekTo(seconds: number, allowSeekAhead: boolean): void;
   mute(): void;
   unMute(): void;
   setVolume(volume: number): void;
@@ -464,7 +530,20 @@ function youtubeSource(shared: Shared): Source {
     },
     progress() {
       const duration = ready ? player.getDuration() : 0;
-      return duration > 0 ? { time: player.getCurrentTime(), duration } : null;
+      return duration > 0 ? { time: player.getCurrentTime(), duration, seekable: true } : null;
+    },
+    seek(time, held) {
+      if (!ready || !current()) {
+        return;
+      }
+      // While held, YouTube moves within what it has loaded; let go, it loads from there and plays on.
+      if (held) {
+        player.pauseVideo();
+        player.seekTo(time, false);
+      } else {
+        player.seekTo(time, true);
+        player.playVideo();
+      }
     },
     dispose() {
       disposed = true;

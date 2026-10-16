@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { FILMS, N, creditsOf, runtimeText, slug, trailerFact, type Film } from './films';
 import type { Layer } from './layer';
-import { createPlayer, type PlayerStatus } from './player';
+import { createPlayer, type PlayerStatus, type Progress } from './player';
 import { CASE, type DvdCase, type Printing } from './printing';
 import type { Scope } from './scope';
 import { createDeck, createShuffler } from './shuffle';
 import { awayOf, trayAngle, type Pose, type TrayContext, type TrayGeometry } from './tray';
-import { TAU, clamp, clock, damp, easeInOut, esc, lerp, mod, span } from './util';
+import { TAU, clamp, clock, damp, easeInOut, esc, lerp, mod, span, spokenTime } from './util';
 
 // The films' cases stand round the tray; the mouse wheel, a drag or the arrow keys turn it. Clicking a case opens the
 // film's page: the case flies out of the tray and opens, the disc lifts out, and the trailer plays beside it.
@@ -424,7 +424,7 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
   const screenBox = $('.screen-box');
   const screen = $('.screen');
   const d = { kicker: $('.d-kicker'), title: $('.d-title'), credits: $('.d-credits'), desc: $('.d-desc'), facts: $('.d-facts') };
-  const timeline = { label: $('.timeline .label'), time: $('.timeline .time'), bar: $('.timeline .bar span') };
+  const timeline = { label: $('.timeline .label'), time: $('.timeline .time') };
   const soundButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-do="sound"]')];
   // The tray's panels and the film's page are never in use together: the one hidden is inert, out of reach of the
   // keyboard and of screen readers.
@@ -516,6 +516,211 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
     );
   }
 
+  // ------------------------------------------------ the trailer's slider
+
+  // The line under the screen: a click or a drag along it moves the trailer, and so do the keys once it has focus. A
+  // file that can't be moved through (see scripts/movies/trailer-data.mjs) has a line that only shows where it is.
+  const scrub = $('.scrub');
+  const slider = $<HTMLInputElement>('.seek');
+  /** Seconds a key moves the trailer. */
+  const KEY_SECONDS: Record<string, number> = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -10, PageUp: 10 };
+  /** A press on the line: a mouse's moves the trailer at once, a finger's once it slides along (so the page still scrolls). */
+  let drag: { id: number; x: number; y: number; dragging: boolean; at: number } | null = null;
+  /** The slider's value as last written, which a screen reader's step moves from. */
+  let written = 0;
+  /** How far along the line (0 to 1) clientX is. */
+  const along = (clientX: number) => {
+    const rect = scrub.getBoundingClientRect();
+    return clamp((clientX - rect.left) / Math.max(rect.width, 1), 0, 1);
+  };
+  /** The open film's trailer's progress, if it plays and can be moved. */
+  const movable = (): Progress | null => {
+    const progress = page.open ? player.progress() : null;
+    return progress?.seekable ? progress : null;
+  };
+  function scrubTo(clientX: number, held: boolean) {
+    const progress = movable();
+    if (!drag || !progress) {
+      dropScrub();
+      return;
+    }
+    drag.at = along(clientX) * progress.duration;
+    player.seek(drag.at, held);
+    renderSlider(player.progress(), true);
+  }
+  function startScrub(event: PointerEvent) {
+    drag.dragging = true;
+    scrub.setPointerCapture(event.pointerId);
+    scrub.dataset.scrubbing = '';
+    scrubTo(event.clientX, true);
+  }
+  /** Lets go of the line, leaving the trailer be: its film has changed, its page has closed, or it can't be moved. */
+  function dropScrub() {
+    if (!drag) {
+      return;
+    }
+    const { id } = drag;
+    drag = null;
+    delete scrub.dataset.scrubbing;
+    if (scrub.hasPointerCapture(id)) {
+      scrub.releasePointerCapture(id);
+    }
+  }
+  scrub.addEventListener(
+    'pointerdown',
+    (event) => {
+      const progress = movable();
+      if (event.button !== 0 || drag || !progress) {
+        return;
+      }
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false, at: along(event.clientX) * progress.duration };
+      if (event.pointerType !== 'touch') {
+        // No text gets selected on the way, and the keys move the trailer next: with a focus ring only once they do.
+        event.preventDefault();
+        scrub.dataset.pointerFocus = '';
+        slider.focus({ preventScroll: true });
+        startScrub(event);
+      }
+    },
+    { signal },
+  );
+  scrub.addEventListener(
+    'pointermove',
+    (event) => {
+      if (event.pointerType === 'mouse') {
+        scrub.style.setProperty('--hover', along(event.clientX).toFixed(4));
+      }
+    },
+    { signal },
+  );
+  // This stays on the page rather than relying on pointer capture: Chrome may give a touch capture up while it keeps
+  // delivering the pointer stream, and a drag should not resume the trailer just because of that bookkeeping event.
+  addEventListener(
+    'pointermove',
+    (event) => {
+      if (drag?.id !== event.pointerId) {
+        return;
+      }
+      if (drag.dragging) {
+        scrubTo(event.clientX, true);
+        return;
+      }
+      const dx = Math.abs(event.clientX - drag.x);
+      if (dx >= CLICK && dx > Math.abs(event.clientY - drag.y)) {
+        startScrub(event);
+      }
+    },
+    { signal },
+  );
+  // Letting go plays on from there, and a tap moves the trailer to where it was.
+  addEventListener(
+    'pointerup',
+    (event) => {
+      if (drag?.id === event.pointerId) {
+        scrubTo(event.clientX, false);
+        dropScrub();
+      }
+    },
+    { signal },
+  );
+  // A drag cut short (the page scrolls instead, or the browser takes the pointer) plays on from where it had got to.
+  const cancelScrub = (event: PointerEvent) => {
+    if (drag?.id !== event.pointerId) {
+      return;
+    }
+    const { dragging, at } = drag;
+    dropScrub();
+    if (dragging) {
+      player.seek(at);
+    }
+  };
+  addEventListener('pointercancel', cancelScrub, { signal });
+  slider.addEventListener(
+    'keydown',
+    (event) => {
+      const key = event.key;
+      const jump = KEY_SECONDS[key];
+      if (event.metaKey || event.ctrlKey || event.altKey || (jump === undefined && key !== 'Home' && key !== 'End')) {
+        return;
+      }
+      // These keys are the slider's, not the page's (the arrows change film), even while the trailer can't be moved.
+      event.preventDefault();
+      delete scrub.dataset.pointerFocus;
+      const progress = movable();
+      if (progress) {
+        player.seek(key === 'Home' ? 0 : key === 'End' ? progress.duration : progress.time + jump);
+        renderSlider(player.progress(), true);
+      }
+    },
+    { signal },
+  );
+  // A screen reader moves the slider a step (a second) at a time: a step moves the trailer as far as a key does.
+  slider.addEventListener(
+    'input',
+    () => {
+      const progress = movable();
+      const delta = slider.valueAsNumber - written;
+      if (progress && delta) {
+        player.seek(progress.time + Math.sign(delta) * Math.max(5, Math.abs(delta)));
+      }
+      renderSlider(player.progress(), true);
+    },
+    { signal },
+  );
+  slider.addEventListener(
+    'blur',
+    () => {
+      delete scrub.dataset.pointerFocus;
+    },
+    { signal },
+  );
+
+  let sliderAt = '';
+  let sliderTime = '';
+  let sliderText = '';
+  let sliderMax = 0;
+  let sliderMovable = false;
+  /**
+   * Draws the line and the time as the trailer plays. While it has the focus, the slider's value follows only `now`
+   * (after a key has moved it) or when its trailer changes, so that a screen reader isn't read the time every second.
+   */
+  function renderSlider(progress: Progress | null, now = false) {
+    const fraction = progress ? clamp(progress.time / progress.duration, 0, 1) : 0;
+    const at = fraction.toFixed(4);
+    if (at !== sliderAt) {
+      sliderAt = at;
+      scrub.style.setProperty('--at', at);
+      scrub.style.setProperty('--at-pct', `${(fraction * 100).toFixed(2)}%`);
+    }
+    const time = progress ? `${clock(progress.time)} / ${clock(progress.duration)}` : '';
+    if (time !== sliderTime) {
+      sliderTime = time;
+      timeline.time.textContent = time;
+    }
+    const canMove = progress?.seekable ?? false;
+    if (canMove !== sliderMovable) {
+      sliderMovable = canMove;
+      scrub.toggleAttribute('data-seekable', canMove);
+      slider.setAttribute('aria-disabled', String(!canMove));
+      if (!canMove) {
+        dropScrub();
+      }
+    }
+    const max = progress ? Math.floor(progress.duration) : 0;
+    if (!now && max === sliderMax && document.activeElement === slider) {
+      return;
+    }
+    const text = progress ? `${spokenTime(progress.time)} of ${spokenTime(progress.duration)}` : 'Not playing';
+    if (now || text !== sliderText || max !== sliderMax) {
+      sliderText = text;
+      sliderMax = max;
+      written = progress ? Math.min(max, Math.floor(progress.time)) : 0;
+      slider.max = String(max);
+      slider.value = String(written);
+      slider.setAttribute('aria-valuetext', text);
+    }
+  }
+
   function openFilm(index: number, { n, push = true }: { n?: number; push?: boolean } = {}) {
     if (page.open) {
       if (index !== page.film.index) {
@@ -565,6 +770,7 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
     page.swap = null;
     scope.clearTimeout(page.showTimer);
     delete root.dataset.open;
+    dropScrub();
     player.pause();
     if (!player.muted) {
       toggleSound();
@@ -584,6 +790,7 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
     page.returnFocus = null;
   }
   function swapTo(film: Film) {
+    dropScrub();
     page.film = film;
     page.n = nearest(film.index);
     motion.position = motion.target = page.n;
@@ -722,8 +929,6 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
   let pickTick = 0;
   let tagFilm: Film | null = null;
   let tagAt = '';
-  let barWidth = '';
-  let timeText = '';
   layer.onFrame((dt) => {
     physics(dt);
     pointer.x = damp(pointer.x, reduced ? 0 : pointer.tx, 4, dt);
@@ -861,17 +1066,7 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
       options.reveal(screen, reveal);
     }
 
-    const progress = page.open ? player.progress() : null;
-    const width = progress ? `${Math.min(100, (progress.time / progress.duration) * 100).toFixed(2)}%` : '0%';
-    if (width !== barWidth) {
-      barWidth = width;
-      timeline.bar.style.width = width;
-    }
-    const time = progress ? `${clock(progress.time)} / ${clock(progress.duration)}` : '';
-    if (time !== timeText) {
-      timeText = time;
-      timeline.time.textContent = time;
-    }
+    renderSlider(page.open ? player.progress() : null);
 
     // Screen readers hear the film the tray has stopped on (not the first, nor every one it passes).
     if (motion.mode === 'still' && !shuffler.running && current !== announced) {
