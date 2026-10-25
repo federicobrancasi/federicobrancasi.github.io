@@ -83,13 +83,17 @@ An unlisted, `noindex` page where real ID badges hang on 3D lanyards (React Thre
 
 ## 🧪 Redesign explorations (`/lab`)
 
-Unlisted, `noindex` design explorations for the redesign: three small sites with the same content, each with a home page, Work, Films and a CV, at `/lab/a`, `/lab/b` and `/lab/c`, with an index at `/lab`. They only need to work in development and preview (no route entrypoints).
+Unlisted, `noindex` design explorations for the redesign: small sites with the same content, each with a home page, Work, Films and a CV, at `/lab/a`, `/lab/b`, `/lab/d` … `/lab/h`, with an index at `/lab`. They only need to work in development and preview (no route entrypoints).
 
 - **A, Nocturne** (`src/lab/a`): the films page's monochrome editorial look everywhere; the home page is one sentence whose words are the links.
 - **B, Technical drawing** (`src/lab/b`): the badge overlay's mono, grid and figure numbers everywhere; the home page is a drawing sheet with three figures, and the CV is a spec sheet.
-- **C, Cinematic** (`src/lab/c`): the home page is the badge wall in letterbox bars; touching a badge opens its role and projects.
+- **D, Editor** (`src/lab/d`): the site as a code editor, with a README home, the badge wall in the editor and a terminal, `cv.md` as preview or source, and a ⌘K command palette.
+- **E, Museum** (`src/lab/e`): a gallery with a floor-plan entrance, badges as exhibits with wall labels, and the CV as a catalogue.
+- **F, Swiss** (`src/lab/f`): a visible 12-column grid, heavy grotesk, giant numerals and one red.
+- **G, Desk** (`src/lab/g`): the home page is a desk with draggable objects that open the pages.
+- **H, Bento** (`src/lab/h`): rounded tiles, a floating pill navigation, and the badge wall as a tile.
 
-They share the badge wall (`src/components/badges/BadgeScene.tsx`: one badge per scroll or all at once, with or without the technical overlay), the films page (`src/components/movies/FilmsScene.tsx`, with a slot for a design's own header), the site-wide theme (`src/lib/theme.ts`) and the hello intro (`src/components/intro`). `/badges` and `/movies-preview` are built from the same two scenes. Add `?intro` to a home page to replay its hello.
+They share the badge wall (`src/components/badges/BadgeScene.tsx`: one badge per scroll or all at once, with or without the technical overlay, optionally inside a box (`contained`) or on a wall of the design's own (`wall`, `logos`)), the films page (`src/components/movies/FilmsScene.tsx`, with a slot for a design's own header), the site-wide theme (`src/lib/theme.ts`) and the hello intro (`src/components/intro`). `/badges` and `/movies-preview` are built from the same two scenes. Add `?intro` to a home page to replay its hello.
 
 ## 📝 License
 

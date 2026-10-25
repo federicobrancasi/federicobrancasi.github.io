@@ -45,3 +45,16 @@ html.lab[data-site-theme='light'] {
     animation: none;
   }
 }
+
+/* The films page keeps its own page colors (its 3D tray is lit for them). */
+html.lab.nocturne-page {
+  background: #0a0a0a;
+}
+
+html.lab.nocturne-page[data-nocturne-theme='light'] {
+  background: #f5f4f0;
+}
+
+html.lab.nocturne-page body {
+  background: transparent;
+}

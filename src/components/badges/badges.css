@@ -71,6 +71,17 @@ html[data-badges-theme='dark'] .badges-page {
   overflow: hidden;
 }
 
+/* Inside a design's own frame: the wall fills its parent box. */
+.badges-page--contained,
+.badges-page--contained .badges-track,
+.badges-page--contained .badges-viewport {
+  height: 100%;
+}
+
+.badges-page--contained .badges-viewport {
+  position: relative;
+}
+
 /* One invisible snap target per badge; scroll-snap-stop makes every gesture advance exactly one badge. */
 .badges-step {
   position: absolute;

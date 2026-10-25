@@ -1,0 +1,852 @@
+/* Exploration G, "Desk": the site is the desk, seen from above. Oak by day; walnut under a warm lamp at night.
+   Real objects, paper, tape and soft shadows; everything can be nudged around. */
+
+html.lab-g {
+  --lab-bg: #20170f;
+  --lab-ink: #f1e4cc;
+  --lg-ink: #f1e4cc;
+  --lg-dim: rgb(241 228 204 / 0.6);
+  --lg-paper: #f6efe1;
+  --lg-paper-ink: #2a2219;
+  --lg-shadow: 0 2px 3px rgb(0 0 0 / 0.35), 0 14px 28px rgb(0 0 0 / 0.45);
+  --lg-shadow-lift: 0 4px 6px rgb(0 0 0 / 0.3), 0 30px 50px rgb(0 0 0 / 0.5);
+  --hello-bg: #20170f;
+  --hello-ink: #f1e4cc;
+}
+
+html.lab-g[data-site-theme='light'] {
+  --lab-bg: #dcc6a2;
+  --lab-ink: #2d2117;
+  --lg-ink: #2d2117;
+  --lg-dim: rgb(45 33 23 / 0.62);
+  --lg-paper: #fffdf7;
+  --lg-paper-ink: #24201a;
+  --lg-shadow: 0 1px 2px rgb(70 45 20 / 0.25), 0 12px 24px rgb(70 45 20 / 0.22);
+  --lg-shadow-lift: 0 3px 5px rgb(70 45 20 / 0.2), 0 28px 44px rgb(70 45 20 / 0.28);
+  --hello-bg: #dcc6a2;
+  --hello-ink: #2d2117;
+}
+
+.lg {
+  color: var(--lg-ink);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.lg a {
+  color: inherit;
+}
+
+.lg p {
+  margin: 0;
+}
+
+.lg :is(a, button, [role='link']):focus-visible {
+  outline: 2px dashed currentColor;
+  outline-offset: 4px;
+}
+
+/* ---------------------------------------------------------------- the desk surface */
+
+/* The desk is a fixed layer behind everything, so the page itself paints nothing (the badge wall is see-through). */
+html.lab-g:not(.nocturne-page),
+html.lab-g:not(.nocturne-page) body {
+  background: transparent !important;
+}
+
+.lg-surface {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(70vmax 56vmax at 16% 4%, rgb(255 190 110 / 0.26), transparent 62%),
+    radial-gradient(90vmax 70vmax at 50% 60%, transparent 40%, rgb(0 0 0 / 0.45)),
+    repeating-linear-gradient(91deg, rgb(0 0 0 / 0.07) 0 2px, transparent 2px 7px, rgb(255 255 255 / 0.02) 7px 9px, transparent 9px 17px),
+    linear-gradient(172deg, #3d2b1e, #2a1d13 55%, #1d140d);
+}
+
+html[data-site-theme='light'] .lg-surface {
+  background:
+    radial-gradient(70vmax 60vmax at 88% 0%, rgb(255 255 255 / 0.45), transparent 60%),
+    radial-gradient(100vmax 80vmax at 50% 60%, transparent 50%, rgb(90 55 20 / 0.16)),
+    repeating-linear-gradient(91deg, rgb(120 80 40 / 0.06) 0 2px, transparent 2px 7px, rgb(255 255 255 / 0.08) 7px 9px, transparent 9px 17px),
+    linear-gradient(172deg, #e6d3b2, #d9c29c 55%, #cfb68d);
+}
+
+.lg-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------------------------------------------------------------- masking tape */
+
+.lg-tape {
+  position: fixed;
+  z-index: 50;
+  top: 18px;
+  left: 22px;
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+  padding: 8px 26px 9px;
+  background: rgb(236 224 194 / 0.9);
+  color: #2b2219;
+  font: italic 400 22px / 1 'Instrument Serif', Georgia, serif;
+  transform: rotate(-1.4deg);
+  clip-path: polygon(0 8%, 2% 0, 5% 10%, 8% 2%, 100% 0, 98% 30%, 100% 55%, 98% 80%, 100% 100%, 4% 100%, 1% 90%, 3% 70%, 0 45%, 2% 25%);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+  pointer-events: auto;
+}
+
+.lg-tape a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lg-tape nav {
+  display: flex;
+  gap: 18px;
+}
+
+.lg-tape nav a {
+  opacity: 0.62;
+  transition: opacity 0.2s;
+}
+
+.lg-tape nav a:hover,
+.lg-tape nav a.is-active {
+  opacity: 1;
+}
+
+.lg-tape nav a.is-active {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.lg-tape-home {
+  font-style: normal;
+}
+
+.lg-lamp {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  opacity: 0.62;
+  cursor: pointer;
+}
+
+.lg-lamp:hover {
+  opacity: 1;
+}
+
+.lg-hint {
+  position: fixed;
+  right: 24px;
+  bottom: 18px;
+  z-index: 40;
+  font: italic 18px 'Instrument Serif', Georgia, serif;
+  color: var(--lg-dim);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- home: objects on the desk */
+
+.lg-desk {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.lg-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1440px;
+  height: 900px;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+}
+
+.lg-obj {
+  position: absolute;
+  transform: translate(var(--dx), var(--dy)) rotate(var(--r));
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  cursor: grab;
+  animation: lg-drop 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.lg-obj:nth-child(2) { animation-delay: 0.05s; }
+.lg-obj:nth-child(3) { animation-delay: 0.1s; }
+.lg-obj:nth-child(4) { animation-delay: 0.15s; }
+.lg-obj:nth-child(5) { animation-delay: 0.2s; }
+.lg-obj:nth-child(6) { animation-delay: 0.25s; }
+.lg-obj:nth-child(7) { animation-delay: 0.3s; }
+
+@keyframes lg-drop {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx), calc(var(--dy) - 30px)) rotate(calc(var(--r) * 2)) scale(1.06);
+  }
+}
+
+.lg-obj[data-link] {
+  cursor: pointer;
+}
+
+.lg-obj[data-link]:hover {
+  transform: translate(var(--dx), calc(var(--dy) - 8px)) rotate(calc(var(--r) * 0.5)) scale(1.025);
+}
+
+.lg-obj[data-dragging] {
+  cursor: grabbing;
+  transition: none;
+  transform: translate(var(--dx), calc(var(--dy) - 8px)) rotate(var(--r)) scale(1.03);
+}
+
+.lg-obj > * {
+  transition: box-shadow 0.35s;
+}
+
+/* The index card with the bio: ruled, red header line, typed. */
+.lg-card {
+  width: 440px;
+  height: 270px;
+  padding: 22px 30px;
+  background:
+    linear-gradient(transparent 58px, rgb(214 70 70 / 0.55) 58px 60px, transparent 60px),
+    repeating-linear-gradient(transparent 0 27px, rgb(70 110 200 / 0.22) 27px 28px) 0 60px / 100% calc(100% - 60px) no-repeat,
+    #fbf6ea;
+  color: #1f1b16;
+  box-shadow: var(--lg-shadow);
+  border-radius: 2px;
+}
+
+.lg-obj:hover .lg-card,
+.lg-obj:hover .lg-note,
+.lg-obj:hover .lg-paper,
+.lg-obj[data-dragging] .lg-card,
+.lg-obj[data-dragging] .lg-note {
+  box-shadow: var(--lg-shadow-lift);
+}
+
+.lg-card-name {
+  font: 400 40px / 1 'Instrument Serif', Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+.lg-card-text {
+  margin-top: 26px !important;
+  font: 13.5px / 28px 'IBM Plex Mono', ui-monospace, monospace;
+  color: #2a2620;
+}
+
+/* The sticky note with contacts. */
+.lg-note {
+  width: 230px;
+  height: 230px;
+  padding: 20px 22px;
+  background: linear-gradient(160deg, #fbe88a, #f3d65d 70%, #ecc94a);
+  color: #2b2306;
+  box-shadow: var(--lg-shadow);
+  border-bottom-right-radius: 26px 8px;
+}
+
+.lg-note-head {
+  font: italic 22px 'Instrument Serif', Georgia, serif;
+  opacity: 0.75;
+}
+
+.lg-note ul {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font: italic 27px / 1.2 'Instrument Serif', Georgia, serif;
+}
+
+.lg-note a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* The badges, in their clear sleeves, with a bit of each lanyard. */
+.lg-badges {
+  width: 520px;
+  height: 440px;
+}
+
+.lg-badge {
+  position: absolute;
+  display: block;
+  padding: 7px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.14));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    var(--lg-shadow);
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s;
+}
+
+.lg-badge img {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+}
+
+.lg-badge--0 {
+  left: 20px;
+  top: 120px;
+  width: 160px;
+  transform: rotate(-9deg);
+}
+
+.lg-badge--1 {
+  left: 190px;
+  top: 92px;
+  width: 160px;
+  transform: rotate(5deg);
+}
+
+.lg-badge--2 {
+  left: 285px;
+  top: 262px;
+  width: 232px;
+  transform: rotate(-3deg);
+}
+
+.lg-obj:hover .lg-badge--0 {
+  transform: rotate(-13deg) translate(-12px, -4px);
+}
+
+.lg-obj:hover .lg-badge--2 {
+  transform: rotate(1deg) translate(10px, 6px);
+}
+
+.lg-strap {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  height: 22px;
+  margin-left: -11px;
+  background: var(--print) left center / auto 100% repeat-x;
+  transform-origin: 11px 50%;
+  transform: rotate(-96deg);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.3);
+}
+
+.lg-badge--1 .lg-strap {
+  transform: rotate(-80deg);
+}
+
+.lg-badge--2 .lg-strap {
+  transform: rotate(-110deg);
+}
+
+/* Paper tags on things, handwritten. */
+.lg-tag {
+  position: absolute;
+  padding: 4px 12px 5px;
+  background: var(--lg-paper);
+  color: var(--lg-paper-ink);
+  font: italic 22px / 1 'Instrument Serif', Georgia, serif;
+  white-space: nowrap;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.25);
+}
+
+.lg-tag--badges {
+  left: 60px;
+  top: 400px;
+  transform: rotate(-4deg);
+}
+
+.lg-tag--dvds {
+  left: 30px;
+  top: 360px;
+  transform: rotate(-6deg);
+}
+
+.lg-tag--cv {
+  left: 220px;
+  top: 30px;
+  transform: rotate(8deg);
+}
+
+/* The DVD cases, fanned. */
+.lg-dvds {
+  width: 360px;
+  height: 400px;
+}
+
+.lg-dvd {
+  position: absolute;
+  left: 100px;
+  top: 30px;
+  width: 170px;
+  height: 240px;
+  border-left: 9px solid #111;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #111;
+  box-shadow: var(--lg-shadow);
+  transform-origin: 50% 120%;
+  transform: rotate(calc((var(--i) - 2) * 9deg));
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lg-dvd img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lg-dvd::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgb(255 255 255 / 0.22), transparent 38%, transparent 70%, rgb(255 255 255 / 0.06));
+}
+
+.lg-obj:hover .lg-dvd {
+  transform: rotate(calc((var(--i) - 2) * 14deg)) translateY(-6px);
+}
+
+/* The printed CV, paper-clipped. */
+.lg-paper {
+  position: relative;
+  display: block;
+  width: 300px;
+  padding: 0;
+  background: #fff;
+  box-shadow: var(--lg-shadow);
+}
+
+.lg-paper img {
+  display: block;
+  width: 100%;
+}
+
+.lg-clip {
+  position: absolute;
+  left: 46px;
+  top: -18px;
+  width: 22px;
+  height: 70px;
+  border: 3px solid #b9bec7;
+  border-radius: 12px;
+  box-shadow: 1px 2px 2px rgb(0 0 0 / 0.25);
+}
+
+.lg-clip::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 8px;
+  bottom: 14px;
+  border: 3px solid #c9ced6;
+  border-radius: 8px;
+}
+
+/* A pen and a coffee ring. */
+.lg-pen {
+  display: block;
+  width: 300px;
+  height: 15px;
+  border-radius: 8px 3px 3px 8px;
+  background: linear-gradient(#2a4b85, #12264d 60%, #0b1a38);
+  box-shadow: var(--lg-shadow);
+}
+
+.lg-pen::before {
+  content: '';
+  position: absolute;
+  right: -26px;
+  top: 2px;
+  border-left: 28px solid #c9ced6;
+  border-top: 5.5px solid transparent;
+  border-bottom: 5.5px solid transparent;
+}
+
+.lg-pen::after {
+  content: '';
+  position: absolute;
+  left: 40px;
+  top: -4px;
+  width: 90px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(#e2e5ea, #9aa1ad);
+}
+
+.lg-ring {
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 58%, rgb(60 30 10 / 0.35) 61%, rgb(60 30 10 / 0.12) 65%, transparent 69%);
+  pointer-events: none;
+}
+
+html[data-site-theme='light'] .lg-ring {
+  background: radial-gradient(circle, transparent 58%, rgb(120 70 30 / 0.3) 61%, rgb(120 70 30 / 0.1) 65%, transparent 69%);
+}
+
+/* ---------------------------------------------------------------- work */
+
+.lg-label {
+  position: absolute;
+  left: 32px;
+  bottom: 32px;
+  padding: 14px 20px 16px;
+  background: var(--lg-paper);
+  color: var(--lg-paper-ink);
+  font: 400 15px / 1.4 Inter, system-ui, sans-serif;
+  letter-spacing: normal;
+  transform: rotate(-1.5deg);
+  box-shadow: var(--lg-shadow);
+  animation: lg-tag-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes lg-tag-in {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) translateY(10px);
+  }
+}
+
+.lg-label-org {
+  font: 400 34px / 1 'Instrument Serif', Georgia, serif;
+  margin-bottom: 6px !important;
+}
+
+.lg-label-dim {
+  opacity: 0.6;
+}
+
+.lg-notes {
+  position: relative;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 120px 32px 120px;
+}
+
+.lg-hand {
+  margin: 0 0 32px;
+  font: italic 400 clamp(40px, 5vw, 64px) / 1 'Instrument Serif', Georgia, serif;
+  color: var(--lg-ink);
+}
+
+.lg-hand:not(:first-child) {
+  margin-top: 96px;
+}
+
+.lg-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 32px;
+  align-items: start;
+}
+
+.lg-paper-note,
+.lg-index-card {
+  padding: 26px 28px;
+  background: var(--lg-paper);
+  color: var(--lg-paper-ink);
+  box-shadow: var(--lg-shadow);
+  transform: rotate(var(--r));
+  font-size: 14.5px;
+  line-height: 1.6;
+  transition:
+    transform 0.3s,
+    box-shadow 0.3s;
+}
+
+.lg-paper-note:hover,
+.lg-index-card:hover {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow: var(--lg-shadow-lift);
+}
+
+.lg-index-card {
+  background:
+    repeating-linear-gradient(transparent 0 25px, rgb(70 110 200 / 0.16) 25px 26px) 0 64px / 100% calc(100% - 64px) no-repeat,
+    #fbf6ea;
+  color: #1f1b16;
+}
+
+.lg-paper-note h2,
+.lg-index-card h3 {
+  margin: 6px 0 4px;
+  font: 400 32px / 1.05 'Instrument Serif', Georgia, serif;
+}
+
+.lg-index-card h3 {
+  font-size: 26px;
+}
+
+.lg-paper-note p + p,
+.lg-index-card p + p {
+  margin-top: 8px !important;
+}
+
+.lg-paper-meta {
+  font: 11.5px 'IBM Plex Mono', ui-monospace, monospace;
+  opacity: 0.6;
+}
+
+.lg-paper-role {
+  font-weight: 500;
+}
+
+.lg-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+/* ---------------------------------------------------------------- films */
+
+.nocturne.lg-films .lg-tape {
+  position: relative;
+  top: auto;
+  left: auto;
+  font-size: calc(21 * var(--u));
+}
+
+/* ---------------------------------------------------------------- cv: a sheet on the desk */
+
+.lg-sheet-wrap {
+  position: relative;
+  max-width: 880px;
+  margin: 110px auto 100px;
+  padding: 0 24px;
+  transform: rotate(0.5deg);
+}
+
+.lg-sheet {
+  position: relative;
+  z-index: 1;
+  padding: clamp(32px, 6vw, 72px) clamp(24px, 6vw, 80px);
+  background: #fffdf8;
+  color: #23201b;
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.08),
+    0 24px 50px rgb(0 0 0 / 0.35);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.lg-sheet a {
+  color: inherit;
+}
+
+.lg-sheet-head h1 {
+  margin: 0;
+  font: 400 clamp(40px, 6vw, 62px) / 1 'Instrument Serif', Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+.lg-sheet-head p {
+  margin-top: 8px !important;
+  color: #6c665d;
+}
+
+.lg-sheet-lede {
+  margin: 22px 0 6px !important;
+  font-size: 16px;
+}
+
+.lg-sheet h2 {
+  margin: 40px 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #ddd6ca;
+  font: 600 11.5px Inter, sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8a8276;
+}
+
+.lg-sheet-entry {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.lg-sheet-entry--tight {
+  margin-bottom: 10px;
+}
+
+.lg-sheet-date {
+  font: 12.5px / 1.9 'IBM Plex Mono', ui-monospace, monospace;
+  color: #8a8276;
+}
+
+.lg-sheet h3 {
+  margin: 0;
+  font: 400 22px / 1.25 'Instrument Serif', Georgia, serif;
+}
+
+.lg-sheet ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.lg-sheet li + li {
+  margin-top: 4px;
+}
+
+.lg-sheet > p + p {
+  margin-top: 6px !important;
+}
+
+.lg-sheet-dim {
+  color: #8a8276;
+}
+
+/* Paper tabs sticking out of the sheet's edge: the PDFs and email. */
+.lg-tabs {
+  position: absolute;
+  z-index: 0;
+  right: -14px;
+  top: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lg-tabs a {
+  padding: 18px 10px 18px 16px;
+  border-radius: 0 6px 6px 0;
+  color: #2b2219;
+  font: italic 19px / 1 'Instrument Serif', Georgia, serif;
+  text-decoration: none;
+  writing-mode: vertical-rl;
+  box-shadow: 2px 3px 6px rgb(0 0 0 / 0.25);
+  transition: transform 0.2s;
+}
+
+.lg-tabs a:nth-child(1) {
+  background: #f3c94b;
+}
+
+.lg-tabs a:nth-child(2) {
+  background: #9dcbe8;
+}
+
+.lg-tabs a:nth-child(3) {
+  background: #f2a493;
+}
+
+.lg-tabs a:hover {
+  transform: translateX(6px);
+}
+
+/* ---------------------------------------------------------------- phones */
+
+@media (max-width: 760px) {
+  .lg-desk {
+    position: relative;
+    overflow: visible;
+  }
+
+  .lg-canvas {
+    position: static;
+    width: auto;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    padding: 100px 16px 80px;
+    transform: none;
+  }
+
+  .lg-obj {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+  }
+
+  .lg-card {
+    width: min(340px, 88vw);
+    height: auto;
+    min-height: 236px;
+  }
+
+  .lg-card-name {
+    font-size: 34px;
+  }
+
+  .lg-card-text {
+    font-size: 12px;
+  }
+
+  .lg-badges,
+  .lg-dvds {
+    zoom: 0.66;
+  }
+
+  .lg-paper {
+    width: 230px;
+  }
+
+  .lg-ring,
+  .lg-hint,
+  .lg-obj:has(.lg-pen) {
+    display: none;
+  }
+
+  .lg-obj:has(.lg-note) {
+    order: 9;
+  }
+
+  .lg-tape {
+    left: 10px;
+    right: 10px;
+    gap: 14px;
+    padding: 8px 18px;
+    font-size: 19px;
+  }
+
+  .lg-tape-home {
+    display: none;
+  }
+
+  .lg-label {
+    left: 16px;
+    right: 16px;
+    bottom: 90px;
+  }
+
+  .lg-tabs {
+    position: static;
+    flex-direction: row;
+    margin-bottom: 12px;
+  }
+
+  .lg-tabs a {
+    writing-mode: horizontal-tb;
+    border-radius: 6px 6px 0 0;
+    padding: 10px 14px;
+  }
+
+  .lg-sheet-entry {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

@@ -5,8 +5,15 @@ import { createFontLoader } from '@/lib/fonts';
 
 /** The design explorations' display and label faces (Inter is already on every page). */
 export const loadLabFonts = createFontLoader(
-  'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap',
-  ['400 16px "IBM Plex Mono"', '500 16px "IBM Plex Mono"', '400 16px "Instrument Serif"', 'italic 400 16px "Instrument Serif"'],
+  'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@500;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap',
+  [
+    '400 16px "IBM Plex Mono"',
+    '500 16px "IBM Plex Mono"',
+    '400 16px "Instrument Serif"',
+    'italic 400 16px "Instrument Serif"',
+    '800 16px "Inter Tight"',
+    '400 16px "JetBrains Mono"',
+  ],
 );
 
 /**

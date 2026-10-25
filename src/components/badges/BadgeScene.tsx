@@ -46,7 +46,7 @@ class SceneBoundary extends React.Component<SceneBoundaryProps, { failed: boolea
  * The color mode and the room's wall color go on the html element: the labels' backings and the page around the
  * wall (seen when overscrolling) use them too. Set before paint, so the page never shows another color first.
  */
-function useRoomChrome(theme: BadgeTheme, wall: string, snap: 'none' | 'strict' | 'loose') {
+function useRoomChrome(theme: BadgeTheme, wall: string, snap: 'none' | 'strict' | 'loose', paintPage: boolean) {
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.dataset.badgesTheme = theme;
@@ -55,20 +55,24 @@ function useRoomChrome(theme: BadgeTheme, wall: string, snap: 'none' | 'strict' 
 
   useLayoutEffect(() => {
     const root = document.documentElement;
-    const classes = ['badges-room'];
+    const classes = paintPage ? ['badges-room'] : [];
     if (snap !== 'none') {
       classes.push('badges-snap');
     }
     if (snap === 'loose') {
       classes.push('badges-snap--loose');
     }
-    root.classList.add(...classes);
+    if (classes.length) {
+      root.classList.add(...classes);
+    }
     return () => {
-      root.classList.remove(...classes);
+      if (classes.length) {
+        root.classList.remove(...classes);
+      }
       delete root.dataset.badgesTheme;
       root.style.removeProperty('--badges-room');
     };
-  }, [snap]);
+  }, [snap, paintPage]);
 }
 
 /** Height of one scroll stage, fractional so it matches the CSS snap positions exactly. */
@@ -142,6 +146,15 @@ export interface BadgeSceneProps {
   onTouch?: (badge: BadgeEntry, index: number) => void;
   /** Called when the badge in focus changes (the newest, or the one hovered or grabbed). */
   onFocusChange?: (badge: BadgeEntry, index: number) => void;
+  /**
+   * Fills its parent box instead of the window (with `layout="all"`): for a design that puts the wall inside a
+   * frame of its own. The page around it keeps its own background.
+   */
+  contained?: boolean;
+  /** The wall's color in each color mode, instead of each badge's brand room ('transparent' shows the page). */
+  wall?: Record<BadgeTheme, string>;
+  /** The badges' big logos on the wall (on by default). */
+  logos?: boolean;
   /** Extra content over the wall, inside its viewport (a design's own labels). */
   children?: React.ReactNode;
   className?: string;
@@ -155,12 +168,15 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
   name = 'Federico Brancasi',
   nameAs: Name = 'h1',
   continueBelow = false,
+  contained = false,
+  wall: wallOverride,
+  logos = true,
   onTouch: onTouchProp,
   onFocusChange,
   children,
   className,
 }) => {
-  const scrolling = layout === 'scroll';
+  const scrolling = layout === 'scroll' && !contained;
   const reducedMotion = useReducedMotion() ?? false;
   const [webgl] = useState(supportsWebGL);
   const [coarsePointer] = useState(() => window.matchMedia('(pointer: coarse)').matches);
@@ -182,11 +198,8 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
   // The room is the newest hanging badge's, so it changes as each badge drops in; when it follows the badges, it's
   // the one touched last instead, until the next one drops in or leaves.
   const roomIndex = (roomMode === 'follow' ? touched : null) ?? activeCount - 1;
-  useRoomChrome(
-    theme,
-    badgeEntries[roomIndex].backdrop.rooms[theme].wall,
-    !scrolling ? 'none' : continueBelow ? 'loose' : 'strict',
-  );
+  const wall = wallOverride?.[theme] ?? badgeEntries[roomIndex].backdrop.rooms[theme].wall;
+  useRoomChrome(theme, wall, !scrolling ? 'none' : continueBelow ? 'loose' : 'strict', !contained);
   // A badge touched before the mode changed doesn't bring up its room afterwards.
   const changeRoomMode = useCallback((mode: BadgeRoomMode) => {
     setRoomMode(mode);
@@ -270,10 +283,13 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={className ? `badges-page ${className}` : 'badges-page'}>
+      <div
+        className={['badges-page', contained && 'badges-page--contained', className].filter(Boolean).join(' ')}
+        style={{ '--badges-room': wall } as React.CSSProperties}
+      >
         <div className="badges-track" style={{ '--steps': steps } as React.CSSProperties}>
           <div className="badges-viewport">
-            <Backdrop badges={badgeEntries} roomIndex={roomIndex} theme={theme} />
+            <Backdrop badges={badgeEntries} roomIndex={logos ? roomIndex : -1} theme={theme} />
             {name && <Name className="badges-name">{name}</Name>}
             <div className="badges-stage">
               {!webgl ? (
