@@ -6,6 +6,7 @@ import { Backdrop } from '@/components/badges/Backdrop';
 import { BadgeFallback } from '@/components/badges/BadgeFallback';
 import { BadgeOverlay, type BadgeRoomMode } from '@/components/badges/BadgeOverlay';
 import { loadBadgeFonts } from '@/components/badges/fonts';
+import { touchBadge, type Arrangement } from '@/components/badges/layout';
 import type { BadgeTelemetry } from '@/components/badges/Lanyard';
 import { createWheelIntent } from '@/components/badges/wheelIntent';
 import '@/components/badges/badges.css';
@@ -132,6 +133,8 @@ const Badges: React.FC = () => {
   const [roomMode, setRoomMode] = useState<BadgeRoomMode>('follow');
   // The badge touched last, since the last one dropped in or left; null when none was.
   const [touched, setTouched] = useState<number | null>(null);
+  // How touches have arranged the hanging badges, since the last one dropped in or left (see layout.ts).
+  const [arrangement, setArrangement] = useState<Arrangement>(null);
   const telemetry = useRef<BadgeTelemetry>({ yaw: badgeEntries.map(() => 0), dragging: null });
   const firstStep = useRef<HTMLDivElement>(null);
   const lastStep = useRef({ at: -Infinity, direction: 0 });
@@ -183,6 +186,7 @@ const Badges: React.FC = () => {
       setActiveCount((count) => count + direction);
       // A badge dropping in brings its room, and the newest one leaving brings back the one before.
       setTouched(null);
+      setArrangement(null);
     };
     // Turning around always responds at once; only a run of changes in one direction is staggered.
     const sameDirection = direction === lastStep.current.direction;
@@ -201,6 +205,13 @@ const Badges: React.FC = () => {
   }, [activeCount]);
 
   const onFocus = useCallback((index: number) => setFocusIndex(index), []);
+  const onTouch = useCallback(
+    (index: number) => {
+      setTouched(index);
+      setArrangement((current) => touchBadge(activeCount, current, index));
+    },
+    [activeCount],
+  );
   const shownFocus = Math.min(focusIndex, activeCount - 1);
   const fallback = <BadgeFallback badges={badgeEntries} activeCount={activeCount} />;
 
@@ -222,7 +233,8 @@ const Badges: React.FC = () => {
                     reducedMotion={reducedMotion}
                     telemetry={telemetry}
                     onFocus={onFocus}
-                    onTouch={setTouched}
+                    onTouch={onTouch}
+                    arrangement={arrangement}
                   />
                 </SceneBoundary>
               ) : (

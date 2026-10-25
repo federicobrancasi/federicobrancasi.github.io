@@ -13,17 +13,44 @@ const ANCHOR_CLEARANCE = 0.5;
 const BOTTOM_MARGIN = 1.7;
 const MIN_VISIBLE_HEIGHT = HANGING_LENGTH - ANCHOR_CLEARANCE + BOTTOM_MARGIN;
 
+/** Gaps between neighbouring sleeves: apart on wide screens, overlapping on narrow ones. */
+const ROW_GAP = 0.6;
+const OVERLAP_GAP = -0.8;
+/** Depth between neighbouring badges: barely any on wide screens, more where they overlap. */
+const ROW_DEPTH_STEP = 0.08;
+const OVERLAP_DEPTH_STEP = 0.3;
+/** How far a badge in the carousel's middle hangs in front of the others, beyond half its width, to spin clear. */
+const SPIN_CLEARANCE = 0.15;
+/**
+ * Where badges overlap, on narrow screens, they hang as a carousel once this many hang: one in the middle, in front of
+ * the others, and touching one at a side swaps it into the middle. With fewer, the one touched last is drawn in front.
+ */
+const CAROUSEL_MIN = 3;
+
+/**
+ * The hanging badges' arrangement after touches, or null before any: in the carousel, the badges from left to right;
+ * with fewer badges than it takes, from back to front.
+ */
+export type Arrangement = number[] | null;
+
 export interface WallLayout {
   cameraZ: number;
   /** Height of the wall the camera shows, in scene units; the screen's height maps to it. */
   visibleHeight: number;
-  /** Anchor x positions: rows[k] holds the slots of badges 0..k when k + 1 badges hang. */
-  rows: number[][];
-  depthStep: number;
-  restY: number;
+  /** On narrow screens the badges overlap: they hang at different depths and pass through each other. */
+  overlapping: boolean;
+  /** The badges' sleeve widths, and the gap between neighbours in a row (negative where they overlap). */
+  widths: number[];
+  gap: number;
   parkY: number;
   /** The middle of the hanging sleeves, in scene units below the top edge of the screen. */
   sleevesMiddle: number;
+}
+
+/** Where each badge's lanyard is anchored, and the badge drawn over all the others, if any (see BadgeWall). */
+export interface BadgePlacement {
+  targets: Vector3Tuple[];
+  onTop: number | null;
 }
 
 /** Centers a row of badges with the given sleeve widths and gap between neighbours (negative overlaps). */
@@ -36,20 +63,39 @@ function rowPositions(widths: number[], gap: number): number[] {
   return xs.map((x) => x - center);
 }
 
+const range = (count: number) => Array.from({ length: count }, (_, i) => i);
+
+/** The carousel's order before any touches: the newest badge in the middle, the others in order around it. */
+function carouselOrder(count: number): number[] {
+  const order = range(count - 1);
+  order.splice(Math.floor(count / 2), 0, count - 1);
+  return order;
+}
+
 /**
- * Fits the camera so the full row of badges is visible. On narrow screens the badges overlap and hang
- * at different depths, newest in front, instead of shrinking until they are unreadable.
+ * Fits the camera so the full row of badges is visible. On narrow screens the badges overlap and hang at different
+ * depths, as a carousel (see CAROUSEL_MIN), instead of shrinking until they are unreadable.
  */
 export function computeLayout(width: number, height: number, badges: BadgeEntry[]): WallLayout {
   const aspect = width / Math.max(height, 1);
-  const narrow = aspect < 0.9;
-  const gap = narrow ? -0.8 : 0.6;
-  const margin = narrow ? 0.45 : 1.6;
+  const overlapping = aspect < 0.9;
+  const gap = overlapping ? OVERLAP_GAP : ROW_GAP;
+  const margin = overlapping ? 0.45 : 1.6;
   const widths = badges.map((badge) => BADGE_DIMENSIONS[badge.orientation].holderWidth);
-  const rows = widths.map((_, i) => rowPositions(widths.slice(0, i + 1), gap));
-  const full = rows[rows.length - 1];
-  const wallWidth = full[full.length - 1] + widths[widths.length - 1] / 2 - (full[0] - widths[0] / 2) + margin;
-  const visibleHeight = Math.max(MIN_VISIBLE_HEIGHT, wallWidth / aspect);
+  const row = rowPositions(widths, gap);
+  const rowWidth = row[row.length - 1] + widths[widths.length - 1] / 2 - (row[0] - widths[0] / 2);
+  let visibleHeight = Math.max(MIN_VISIBLE_HEIGHT, (rowWidth + margin) / aspect);
+  if (overlapping) {
+    // A badge hanging in front of the wall looks bigger (see placeBadges), so there's room for the widest one to hang
+    // as far forward as a badge can at either end (a fixed point: the camera's distance depends on the fit).
+    const widest = Math.max(...widths);
+    const depth = Math.max((widths.length - 1) * OVERLAP_DEPTH_STEP, widest / 2 + SPIN_CLEARANCE);
+    for (let round = 0; round < 2; round++) {
+      const cameraZ = visibleHeight / 2 / TAN_HALF_FOV;
+      const growth = widest * (cameraZ / (cameraZ - depth) - 1);
+      visibleHeight = Math.max(MIN_VISIBLE_HEIGHT, (rowWidth + growth + margin) / aspect);
+    }
+  }
   const top = visibleHeight / 2;
   // Sleeves hang from their pivot, the rope's length below the anchor.
   const drops = badges.map((badge) => {
@@ -60,18 +106,72 @@ export function computeLayout(width: number, height: number, badges: BadgeEntry[
   return {
     cameraZ: top / TAN_HALF_FOV,
     visibleHeight,
-    rows,
-    depthStep: narrow ? 0.3 : 0.08,
-    restY: top + ANCHOR_CLEARANCE,
+    overlapping,
+    widths,
+    gap,
     // Just high enough that parked badges and their shadows on the wall stay out of view.
     parkY: top + HANGING_LENGTH + 2,
     sleevesMiddle: (Math.min(...drops.map(([upper]) => upper)) + Math.max(...drops.map(([, lower]) => lower))) / 2,
   };
 }
 
-/** Active badges are centered as a row; parked ones wait directly above the slot they will drop into. */
-export function anchorTarget(layout: WallLayout, index: number, activeCount: number): Vector3Tuple {
-  const active = index < activeCount;
-  const row = layout.rows[active ? activeCount - 1 : index];
-  return [row[index], active ? layout.restY : layout.parkY, index * layout.depthStep];
+/** Where the first `count` badges hang (x and depth) in the arrangement, and the badge drawn over the others. */
+function arrangeRow(layout: WallLayout, count: number, arrangement: Arrangement) {
+  const { widths, gap, overlapping } = layout;
+  const natural = range(count);
+  if (overlapping && count >= CAROUSEL_MIN) {
+    const order = arrangement ?? carouselOrder(count);
+    const middleSlot = Math.floor(count / 2);
+    // Centered on the badge in the middle; a wide badge at a side can reach a little past the edge of the screen.
+    const row = rowPositions(order.map((badge) => widths[badge]), gap);
+    const xs = row.map((x) => x - row[middleSlot]);
+    const middle = order[middleSlot];
+    const places: Array<[number, number]> = [];
+    order.forEach((badge, slot) => {
+      places[badge] = [xs[slot], badge === middle ? widths[badge] / 2 + SPIN_CLEARANCE : 0];
+    });
+    return { places, onTop: middle };
+  }
+  const xs = rowPositions(natural.map((badge) => widths[badge]), gap);
+  if (!overlapping) {
+    return { places: natural.map((badge): [number, number] => [xs[badge], badge * ROW_DEPTH_STEP]), onTop: null };
+  }
+  // A stack from back to front, whose top badge is drawn over the others, so it can spin without passing through them.
+  const stack = arrangement ?? natural;
+  return {
+    places: natural.map((badge): [number, number] => [xs[badge], stack.indexOf(badge) * OVERLAP_DEPTH_STEP]),
+    onTop: count > 1 ? stack[stack.length - 1] : null,
+  };
+}
+
+/**
+ * Hanging badges are centered as a row, in their arrangement; badges still to drop in wait directly above the place
+ * they will drop into, as the newest badge. Where badges overlap, those hanging in front of the wall are moved in by
+ * perspective, so the row lines up on screen as if all hung at the wall, with the closer badges just a little bigger.
+ */
+export function placeBadges(layout: WallLayout, activeCount: number, arrangement: Arrangement): BadgePlacement {
+  const hanging = arrangeRow(layout, activeCount, arrangement);
+  const top = layout.visibleHeight / 2;
+  const targets = layout.widths.map((_, index): Vector3Tuple => {
+    const active = index < activeCount;
+    const [x, z] = (active ? hanging : arrangeRow(layout, index + 1, null)).places[index];
+    const scale = layout.overlapping ? (layout.cameraZ - z) / layout.cameraZ : 1;
+    return [x * scale, active ? top * scale + ANCHOR_CLEARANCE : layout.parkY, z];
+  });
+  return { targets, onTop: hanging.onTop };
+}
+
+/** The arrangement after a hanging badge is touched (clicked, tapped or grabbed). */
+export function touchBadge(count: number, arrangement: Arrangement, touched: number): Arrangement {
+  if (touched >= count) {
+    return arrangement;
+  }
+  if (count >= CAROUSEL_MIN) {
+    const order = [...(arrangement ?? carouselOrder(count))];
+    const slot = order.indexOf(touched);
+    const middle = Math.floor(count / 2);
+    [order[slot], order[middle]] = [order[middle], order[slot]];
+    return order;
+  }
+  return [...(arrangement ?? range(count)).filter((badge) => badge !== touched), touched];
 }
