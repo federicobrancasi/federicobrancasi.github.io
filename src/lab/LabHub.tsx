@@ -35,77 +35,74 @@ const EXPLORATIONS = [
     sample: <p className="hub-sample hub-sample--b">FIG. 01 — WORK · MSFT—001</p>,
   },
   {
-    id: 'd',
-    name: 'D — Editor',
-    kind: 'The site as a code editor · on brand for VS Code',
+    id: 'i',
+    name: 'I — Nocturne × Drawing',
+    kind: 'From A + B · serif with technical captions',
     points: [
-      'Explorer, tabs, breadcrumbs and a status bar, in dark and light editor colors.',
-      'Home is a README.md; hovering its links shows a preview.',
-      'Work: the badges in the editor, with a terminal running `git log --career`.',
-      'CV is cv.md, rendered or as source. ⌘K opens a command palette with every page and all 112 films.',
+      'A’s black, grain and serif; B’s small mono labels and figure numbers, for metadata only.',
+      'Home: the name, then three rows (FIG. 01 Work, FIG. 02 Films, FIG. 03 CV) that fan out pictures on hover.',
+      'Work: the badge wall with B’s technical overlay, then roles and projects as editorial rows.',
+      'CV: A’s single column, with mono section labels and year margins.',
     ],
     sample: (
-      <p className="hub-sample hub-sample--d">
-        <span>›</span> git log --career
+      <p className="hub-sample hub-sample--i">
+        <span>FIG. 01</span> Work
       </p>
     ),
   },
   {
-    id: 'e',
-    name: 'E — Museum',
-    kind: 'A quiet gallery · light and spacious',
+    id: 'j',
+    name: 'J — Nocturne, by day',
+    kind: 'From A · light first, smaller, airier',
     points: [
-      'Warm white walls by day, a dark gallery after hours. Light, small sans type.',
-      'Home is the exhibition entrance: a big title and a floor plan whose rooms are the pages.',
-      'Work: each badge is an exhibit on a neutral wall, with a museum wall label.',
-      'CV is the exhibition catalogue, with numbered entries and a colophon.',
-    ],
-    sample: <p className="hub-sample hub-sample--e">Room I · Work</p>,
-  },
-  {
-    id: 'f',
-    name: 'F — Swiss',
-    kind: 'International Typographic Style · bold',
-    points: [
-      'A 12-column grid you can see (press G), heavy Inter Tight, flush left, one red.',
-      'Home is a poster: the name set huge, then three blocks: 03 Work, 112 Films, A4 CV.',
-      'Work: a giant red counter per badge; roles and projects in a strict grid.',
-      'CV: dates, titles and details locked to the columns, red markers.',
+      'Starts on paper white (dark is one click away), a narrow column and small type.',
+      'Home is a short letter: a serif paragraph whose words are links, with pictures by the pointer, and a small index.',
+      'Work: the badges on their light brand rooms, then a quiet list.',
+      'CV: like a printed page.',
     ],
     sample: (
-      <p className="hub-sample hub-sample--f">
-        112<i />
+      <p className="hub-sample hub-sample--j">
+        I work on AI in VS Code at <em>Microsoft</em>.
       </p>
     ),
   },
   {
-    id: 'g',
-    name: 'G — Desk',
-    kind: 'Real objects, seen from above · tactile',
+    id: 'k',
+    name: 'K — Drawing, stripped back',
+    kind: 'From B · mono only, pure black or white',
     points: [
-      'Home is your desk: the badges with their lanyards, a fan of DVDs, the printed CV, a sticky note, a pen.',
-      'Drag things around; click an object to open its page. Walnut under a lamp at night, oak by day.',
-      'Work: the badges hang over the desk; roles and projects are paper notes and index cards.',
-      'CV: a sheet of paper on the desk, with colored tabs for the PDFs.',
+      'B’s mono and uppercase labels, without the grid paper, the frame or the orange.',
+      'Home: a spec block and a dotted-leader index (WORK …… 03, FILMS …… 112, CV …… A4), with a picture in a plate on hover.',
+      'Work: the badge wall with the technical overlay on a plain black or white wall.',
+      'CV: hairline tables.',
     ],
-    sample: <p className="hub-sample hub-sample--g">Work · Films · CV</p>,
+    sample: <p className="hub-sample hub-sample--k">FILMS ········ 112</p>,
   },
   {
-    id: 'h',
-    name: 'H — Bento',
-    kind: 'Rounded tiles · friendly and modern',
+    id: 'l',
+    name: 'L — Nocturne, one page',
+    kind: 'From A · the whole site as one scroll',
     points: [
-      'Home is one screen of tiles: name, badges, a cycling film poster, Zürich time, CV, latest releases, links.',
-      'A floating pill for navigation, soft spring motion.',
-      'Work: the badge wall as a big tile; tapping a badge highlights its role tile.',
-      'CV: every section is a tile, with a logo timeline, skill chips and language bars.',
+      'Intro, then the badges one per scroll in the middle of the page, then roles, a strip of films and the CV.',
+      'A small header follows along; /lab/l/work and /lab/l/cv scroll to their section.',
+      'The full films page stays its own page, one click from the strip.',
     ],
     sample: (
-      <p className="hub-sample hub-sample--h">
-        <span>3 badges</span>
-        <span>112</span>
+      <p className="hub-sample hub-sample--l">
+        01 Work <span>·</span> 02 Films <span>·</span> 03 CV
       </p>
     ),
+  },
+  {
+    id: 'm',
+    name: 'M — Drawing, annotated',
+    kind: 'From B · callouts drawn onto the real objects',
+    points: [
+      'Home is an exploded view: the badges, a DVD and the CV with leader lines and numbered callouts ① ② ③, which are the links.',
+      'Work: all three badges, each with a callout line to its label (role and dates).',
+      'CV: the page with callouts to its sections, then B’s spec-sheet tables.',
+    ],
+    sample: <p className="hub-sample hub-sample--m">① WORK ——— ●</p>,
   },
 ];
 
@@ -124,9 +121,9 @@ const LabHub: React.FC = () => {
       <header className="hub-head">
         <div>
           <p className="hub-kicker">branca.si · redesign</p>
-          <h1>Seven explorations</h1>
+          <h1>Explorations</h1>
           <p className="hub-lede">
-            Same content, same badges and films, different sites. A and B are from the first round; D to H are new. Each has a home page, Work, Films and a CV.
+            Same content, same badges and films, different sites. A and B are the first round; I to M are new variations on them. Each has a home page, Work, Films and a CV.
             The Dark · Light choice is shared by all of them. Add <code>?intro</code> to a home page to replay its hello.
           </p>
         </div>

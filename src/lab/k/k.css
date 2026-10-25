@@ -1,0 +1,721 @@
+/* Exploration K: B with everything taken away but the type. IBM Plex Mono, uppercase labels, pure black or pure
+   white, hairlines and a few crosshairs. No grid paper, no frame, no accent color. */
+
+html.lab-k {
+  --lab-bg: #000;
+  --lab-ink: #fff;
+  --nk-dim: rgb(255 255 255 / 0.5);
+  --nk-line: rgb(255 255 255 / 0.2);
+  --nk-faint: rgb(255 255 255 / 0.08);
+  --hello-bg: #000;
+  --hello-ink: #fff;
+  --nk-m: clamp(18px, 2.4vw, 36px);
+}
+
+html.lab-k[data-site-theme='light'] {
+  --lab-bg: #fff;
+  --lab-ink: #000;
+  --nk-dim: rgb(0 0 0 / 0.5);
+  --nk-line: rgb(0 0 0 / 0.2);
+  --nk-faint: rgb(0 0 0 / 0.06);
+  --hello-bg: #fff;
+  --hello-ink: #000;
+}
+
+.nk {
+  color: var(--lab-ink);
+  font: 400 12px / 1.6 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.04em;
+}
+
+.nk a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.nk p {
+  margin: 0;
+}
+
+.nk-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--lab-bg);
+}
+
+.nk-dim {
+  color: var(--nk-dim);
+}
+
+.nk-strong {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.nk-nowrap {
+  white-space: nowrap;
+}
+
+.nk :is(a, button):focus-visible,
+.nk-films :is(.nk-brand, .nk-nav a, .nk-mode button):focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- header */
+
+.nk-top,
+.nk-wall-nav {
+  display: flex;
+  align-items: baseline;
+  gap: 32px;
+  padding: calc(var(--nk-m) * 0.8) var(--nk-m) 0;
+  font: 500 12px / 1 'IBM Plex Mono', ui-monospace, monospace;
+  letter-spacing: 0.08em;
+}
+
+.nk-brand {
+  font-weight: 600;
+  pointer-events: auto;
+}
+
+.nk-nav {
+  display: flex;
+  gap: 24px;
+  pointer-events: auto;
+}
+
+.nk-nav a {
+  white-space: nowrap;
+  color: var(--nk-dim);
+  transition: color 0.15s;
+}
+
+.nk-nav a:hover,
+.nk-nav a.is-active {
+  color: var(--lab-ink);
+}
+
+.nk-nav a.is-active {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.nk-mode {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--nk-dim);
+  pointer-events: auto;
+}
+
+.nk-mode button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nk-dim);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.nk-mode button:hover,
+.nk-mode button[aria-pressed='true'] {
+  color: var(--lab-ink);
+}
+
+/* ---------------------------------------------------------------- index */
+
+.nk-index {
+  display: flex;
+  flex-direction: column;
+}
+
+.nk-index-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: clamp(32px, 6vw, 110px);
+  align-items: center;
+  padding: 40px var(--nk-m);
+}
+
+.nk-spec {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  gap: 6px 12px;
+  margin: 0;
+  letter-spacing: 0.06em;
+}
+
+.nk-spec dt {
+  color: var(--nk-dim);
+}
+
+.nk-spec dd {
+  margin: 0;
+}
+
+.nk-rows {
+  margin: clamp(48px, 9vh, 96px) 0 clamp(40px, 7vh, 72px);
+  padding: 0;
+  list-style: none;
+}
+
+.nk-row {
+  display: grid;
+  grid-template-columns: 34px auto 1fr auto 60px;
+  align-items: baseline;
+  gap: 14px;
+  padding: 6px 0;
+}
+
+.nk-row-no {
+  color: var(--nk-dim);
+}
+
+.nk-row-label {
+  font-size: clamp(28px, 3.2vw, 46px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  transition: transform 0.25s;
+}
+
+.nk-leader {
+  align-self: center;
+  height: 1px;
+  margin-top: 0.6em;
+  background-image: linear-gradient(90deg, var(--nk-line) 1px, transparent 1px);
+  background-size: 6px 1px;
+}
+
+.nk-row-value {
+  font-size: clamp(28px, 3.2vw, 46px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.nk-row-unit {
+  color: var(--nk-dim);
+}
+
+.nk-rows:hover .nk-row:not([data-active]) {
+  color: var(--nk-dim);
+}
+
+.nk-row[data-active] .nk-leader {
+  background-image: linear-gradient(90deg, var(--lab-ink) 1px, transparent 1px);
+}
+
+.nk-row[data-active] .nk-row-label {
+  transform: translateX(6px);
+}
+
+.nk-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  letter-spacing: 0.06em;
+}
+
+.nk-contacts a {
+  color: var(--nk-dim);
+  transition: color 0.15s;
+}
+
+.nk-contacts a:hover {
+  color: var(--lab-ink);
+}
+
+.nk-index-right {
+  display: flex;
+  justify-content: center;
+}
+
+/* A plate: a hairline box with crosshairs at its corners. */
+.nk-plate {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  margin: 0;
+}
+
+.nk-plate-body {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  border: 1px solid var(--nk-line);
+  overflow: hidden;
+}
+
+.nk-plate figcaption {
+  margin-top: 12px;
+  color: var(--nk-dim);
+  letter-spacing: 0.08em;
+}
+
+.nk-plate-mark {
+  position: absolute;
+  z-index: 1;
+  width: 15px;
+  height: 15px;
+}
+
+.nk-plate-mark::before,
+.nk-plate-mark::after {
+  content: '';
+  position: absolute;
+  background: var(--lab-ink);
+}
+
+.nk-plate-mark::before {
+  left: 0;
+  right: 0;
+  top: 7px;
+  height: 1px;
+}
+
+.nk-plate-mark::after {
+  top: 0;
+  bottom: 0;
+  left: 7px;
+  width: 1px;
+}
+
+.nk-plate-mark--tl {
+  left: -7px;
+  top: -7px;
+}
+
+.nk-plate-mark--tr {
+  right: -7px;
+  top: -7px;
+}
+
+.nk-plate-mark--bl {
+  left: -7px;
+  top: calc(100% - 8px - 31px);
+}
+
+.nk-plate-mark--br {
+  right: -7px;
+  top: calc(100% - 8px - 31px);
+}
+
+.nk-preview {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10%;
+  animation: nk-show 0.35s ease both;
+}
+
+@keyframes nk-show {
+  from {
+    opacity: 0;
+  }
+}
+
+.nk-preview--badges img {
+  height: 62%;
+  border-radius: 4px;
+}
+
+.nk-preview--badges img[data-wide] {
+  height: 40%;
+}
+
+.nk-preview--films {
+  gap: 0;
+}
+
+.nk-preview--films img {
+  width: 18%;
+  margin-left: -4%;
+  box-shadow: -4px 0 10px rgb(0 0 0 / 0.4);
+}
+
+.nk-preview-page {
+  height: 92%;
+  margin-top: 12%;
+  box-shadow: 0 0 0 1px var(--nk-line);
+}
+
+.nk-preview--empty {
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.5px), var(--nk-faint) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom right, transparent calc(50% - 0.5px), var(--nk-faint) 50%, transparent calc(50% + 0.5px));
+  color: var(--nk-dim);
+  letter-spacing: 0.1em;
+}
+
+.nk-preview--empty span {
+  padding: 4px 8px;
+  background: var(--lab-bg);
+}
+
+/* ---------------------------------------------------------------- work */
+
+.nk-wall-nav {
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--badges-inset, 24px) + 20px);
+  top: calc(var(--badges-inset, 24px) + 122px);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 0;
+  --lab-ink: var(--badges-ink);
+  --nk-dim: var(--badges-muted);
+  color: var(--badges-ink);
+}
+
+.nk-wall-nav .nk-nav {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nk-wall-nav .nk-mode {
+  margin-left: 0;
+}
+
+.nk-sheet {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 120px var(--nk-m) 40px;
+}
+
+.nk-sheet-head {
+  margin-bottom: 48px;
+}
+
+.nk-h1 {
+  margin: 12px 0 0;
+  font-size: clamp(34px, 5vw, 72px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.nk-table {
+  width: 100%;
+  margin-bottom: 72px;
+  border-collapse: collapse;
+}
+
+.nk-table th {
+  padding: 0 12px 10px 0;
+  border-bottom: 1px solid var(--lab-ink);
+  color: var(--nk-dim);
+  font-weight: 400;
+  text-align: left;
+  letter-spacing: 0.08em;
+}
+
+.nk-table td {
+  padding: 16px 12px 18px 0;
+  border-bottom: 1px solid var(--nk-line);
+  vertical-align: top;
+}
+
+.nk-table td:first-child {
+  width: 48px;
+  color: var(--nk-dim);
+}
+
+.nk-table td:nth-child(2) {
+  width: 120px;
+}
+
+.nk-table td:nth-child(3) {
+  width: 30%;
+}
+
+.nk-notes {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+.nk-notes p + p {
+  margin-top: 6px !important;
+}
+
+.nk-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 8px !important;
+  font: 500 11.5px 'IBM Plex Mono', monospace;
+  letter-spacing: 0.06em;
+}
+
+.nk-links a:hover,
+.nk-strong a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.nk-foot {
+  padding: 18px 0 calc(var(--nk-m) * 0.8);
+  border-top: 1px solid var(--lab-ink);
+}
+
+/* ---------------------------------------------------------------- cv */
+
+.nk-cv {
+  padding-top: 72px;
+}
+
+.nk-cv-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 40px;
+  align-items: end;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--lab-ink);
+}
+
+.nk-cv-lede {
+  max-width: 720px;
+  margin-top: 22px !important;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  letter-spacing: 0;
+}
+
+.nk-downloads {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--nk-line);
+}
+
+.nk-downloads a {
+  display: block;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--nk-line);
+  letter-spacing: 0.06em;
+  transition: padding 0.2s;
+}
+
+.nk-downloads a:hover {
+  padding-left: 6px;
+}
+
+.nk-block {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 24px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--nk-line);
+}
+
+.nk-block-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.nk-block-title span {
+  color: var(--nk-dim);
+  font-weight: 400;
+}
+
+.nk-cv-entry {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 18px;
+  padding-bottom: 20px;
+}
+
+.nk-cv-entry--line {
+  padding-bottom: 8px;
+}
+
+.nk-cv-entry:last-child {
+  padding-bottom: 0;
+}
+
+.nk-text,
+.nk-bullets {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+.nk-text {
+  margin-top: 4px !important;
+}
+
+.nk-bullets {
+  margin: 8px 0 0;
+  padding-left: 14px;
+  list-style: square;
+}
+
+.nk-bullets li + li {
+  margin-top: 4px;
+}
+
+/* ---------------------------------------------------------------- films */
+
+.nocturne.nk-films .top {
+  align-items: baseline;
+  gap: 32px;
+  padding: 0;
+  font: 500 calc(12 * var(--u)) / 1 'IBM Plex Mono', ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.nocturne.nk-films .nk-brand {
+  color: var(--ink);
+}
+
+.nocturne.nk-films :is(.nk-nav a, .nk-mode, .nk-mode button) {
+  color: var(--dim);
+}
+
+.nocturne.nk-films :is(.nk-nav a.is-active, .nk-nav a:hover, .nk-mode button[aria-pressed='true']) {
+  color: var(--ink);
+}
+
+.nocturne.nk-films :is(.kicker, .d-kicker, .credits, .d-credits, .desc, .d-desc, .hint, .count, .pill, .link, .running, .label, .time, .d-facts) {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  letter-spacing: 0.04em;
+}
+
+.nocturne.nk-films :is(.kicker, .d-kicker, .pill, .link, .running, .count) {
+  font-size: calc(11 * var(--u));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nocturne.nk-films :is(.title, .d-title) {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.nocturne.nk-films .title {
+  font-size: clamp(36px, 4.2vw, calc(72 * var(--u)));
+}
+
+.nocturne.nk-films :is(.credits, .desc, .hint) {
+  font-size: calc(13 * var(--u));
+}
+
+.nocturne.nk-films .pill {
+  border-radius: 0;
+}
+
+.nocturne.nk-films .pill:focus-visible {
+  border-radius: 0;
+}
+
+/* ---------------------------------------------------------------- phones */
+
+@media (max-width: 900px) {
+  .nk-index-main {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .nk-index-right {
+    display: none;
+  }
+
+  .nk-block {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .nk-cv-head {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .nk-top {
+    flex-wrap: wrap;
+    gap: 14px 18px;
+  }
+
+  .nk-top .nk-nav {
+    order: 3;
+    width: 100%;
+  }
+
+  .nk-row {
+    grid-template-columns: 26px auto 1fr auto;
+    gap: 10px;
+  }
+
+  .nk-row-unit {
+    display: none;
+  }
+
+  .nk-wall-nav {
+    top: auto;
+    left: 50%;
+    bottom: calc(var(--badges-inset, 16px) + 216px);
+    transform: translateX(-50%);
+  }
+
+  .nk-wall-nav .nk-nav {
+    flex-direction: row;
+    gap: 16px;
+  }
+
+  .nk-wall-nav .nk-brand,
+  .nk-wall-nav .nk-mode {
+    display: none;
+  }
+
+  .nk-table thead {
+    display: none;
+  }
+
+  .nk-table tr {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--nk-line);
+  }
+
+  .nk-table td {
+    width: auto !important;
+    padding: 2px 0;
+    border: 0;
+  }
+
+  .nk-table td:nth-child(n + 3) {
+    grid-column: 1 / -1;
+    padding-top: 6px;
+  }
+
+  .nk-cv-entry {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .nocturne.nk-films .nk-brand {
+    display: none;
+  }
+}

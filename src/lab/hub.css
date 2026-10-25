@@ -187,56 +187,52 @@ html.lab-hub[data-site-theme='light'] {
   background: var(--hub-line);
 }
 
-.hub-sample--d {
-  padding: 10px 14px;
-  border-radius: 6px;
-  background: #1f1f1f;
-  color: #cccccc;
-  font: 15px 'JetBrains Mono', monospace;
+.hub-sample--i {
+  font-family: 'Instrument Serif', serif;
+  font-size: 46px;
+  line-height: 1;
 }
 
-.hub-sample--d span {
-  color: #23d18b;
+.hub-sample--i span {
+  margin-right: 14px;
+  font: 500 12px 'IBM Plex Mono', monospace;
+  letter-spacing: 0.08em;
+  color: var(--hub-dim);
+  vertical-align: middle;
 }
 
-.hub-sample--e {
-  font-weight: 300;
-  font-size: 40px;
-  letter-spacing: -0.04em;
+.hub-sample--j {
+  padding: 18px 20px;
+  border-radius: 4px;
+  background: #f6f5f1;
+  color: rgb(26 25 23 / 0.7);
+  font-family: 'Instrument Serif', serif;
+  font-size: 24px;
+  line-height: 1.25;
 }
 
-.hub-sample--f {
-  font: 800 92px / 0.8 'Inter Tight', Inter, sans-serif;
-  letter-spacing: -0.07em;
+.hub-sample--j em {
+  color: #1a1917;
 }
 
-.hub-sample--f i {
-  display: inline-block;
-  width: 0.16em;
-  height: 0.16em;
-  margin-left: 0.04em;
-  background: #ff3b2f;
+.hub-sample--k {
+  font: 500 24px 'IBM Plex Mono', monospace;
+  letter-spacing: -0.02em;
 }
 
-.hub-sample--g {
-  padding: 8px 22px;
-  background: #ece0c2;
-  color: #2b2219;
-  font: italic 26px 'Instrument Serif', serif;
-  transform: rotate(-2deg);
+.hub-sample--l {
+  font-family: 'Instrument Serif', serif;
+  font-size: 30px;
 }
 
-.hub-sample--h {
-  display: flex;
-  gap: 8px;
+.hub-sample--l span {
+  color: var(--hub-dim);
 }
 
-.hub-sample--h span {
-  padding: 22px 20px;
-  border-radius: 18px;
-  background: var(--hub-line);
-  font: 700 22px 'Inter Tight', Inter, sans-serif;
-  letter-spacing: -0.03em;
+.hub-sample--m {
+  font: 600 18px 'IBM Plex Mono', monospace;
+  letter-spacing: 0.04em;
+  color: #ff5a1f;
 }
 
 @media (max-width: 760px) {

@@ -80,6 +80,12 @@ function stageHeight(firstStep: React.RefObject<HTMLElement>): number {
   return Math.max(firstStep.current?.getBoundingClientRect().height || window.innerHeight, 1);
 }
 
+/** Where the first stage starts in the page: 0 unless the wall sits lower down a longer page. */
+function stagesTop(firstStep: React.RefObject<HTMLElement>): number {
+  const element = firstStep.current;
+  return element ? element.getBoundingClientRect().top + window.scrollY : 0;
+}
+
 /**
  * Snap scrolling alone can skip a stage on a fast trackpad flick, so the wheel moves exactly one stage per
  * scroll intent, immediately, including a new swipe while the previous one's momentum is still coming in
@@ -89,7 +95,13 @@ function stageHeight(firstStep: React.RefObject<HTMLElement>): number {
  * With `continueBelow`, scrolling down from the last badge carries on into the page under the wall, and once
  * there the wheel is the browser's own until the page is back at the last badge.
  */
-function useWheelStepper(stepCount: number, firstStep: React.RefObject<HTMLElement>, enabled: boolean, continueBelow: boolean) {
+function useWheelStepper(
+  stepCount: number,
+  firstStep: React.RefObject<HTMLElement>,
+  enabled: boolean,
+  continueBelow: boolean,
+  continueAbove: boolean,
+) {
   useEffect(() => {
     if (!enabled) {
       return;
@@ -101,8 +113,10 @@ function useWheelStepper(stepCount: number, firstStep: React.RefObject<HTMLEleme
         return;
       }
       const height = stageHeight(firstStep);
+      const top = stagesTop(firstStep);
+      const y = window.scrollY - top;
       const last = stepCount - 1;
-      if (continueBelow && window.scrollY > last * height + 1) {
+      if ((continueBelow && y > last * height + 1) || (continueAbove && y < -1)) {
         return;
       }
       event.preventDefault();
@@ -110,20 +124,24 @@ function useWheelStepper(stepCount: number, firstStep: React.RefObject<HTMLEleme
       if (direction === 0) {
         return;
       }
-      const current = Math.round(window.scrollY / height);
+      const current = Math.round(y / height);
       if (continueBelow && current >= last && direction > 0) {
-        window.scrollTo({ top: last * height + height * 0.6, behavior: 'smooth' });
+        window.scrollTo({ top: top + last * height + height * 0.6, behavior: 'smooth' });
+        return;
+      }
+      if (continueAbove && current <= 0 && direction < 0) {
+        window.scrollTo({ top: top - height * 0.6, behavior: 'smooth' });
         return;
       }
       const target = Math.min(last, Math.max(0, current + direction));
       if (target !== current) {
-        window.scrollTo({ top: target * height, behavior: 'instant' });
+        window.scrollTo({ top: top + target * height, behavior: 'instant' });
       }
     };
 
     window.addEventListener('wheel', onWheel, { passive: false });
     return () => window.removeEventListener('wheel', onWheel);
-  }, [stepCount, firstStep, enabled, continueBelow]);
+  }, [stepCount, firstStep, enabled, continueBelow, continueAbove]);
 }
 
 export interface BadgeSceneProps {
@@ -142,17 +160,16 @@ export interface BadgeSceneProps {
   nameAs?: 'h1' | 'p';
   /** In `scroll` layout: the page goes on below the wall, so scrolling past the last badge isn't held back. */
   continueBelow?: boolean;
+  /** In `scroll` layout: the wall sits lower down the page, which scrolls normally until it reaches it. */
+  continueAbove?: boolean;
   /** Called when a badge is touched (clicked, tapped or grabbed). */
   onTouch?: (badge: BadgeEntry, index: number) => void;
   /** Called when the badge in focus changes (the newest, or the one hovered or grabbed). */
   onFocusChange?: (badge: BadgeEntry, index: number) => void;
-  /**
-   * Fills its parent box instead of the window (with `layout="all"`): for a design that puts the wall inside a
-   * frame of its own. The page around it keeps its own background.
-   */
-  contained?: boolean;
   /** The wall's color in each color mode, instead of each badge's brand room ('transparent' shows the page). */
   wall?: Record<BadgeTheme, string>;
+  /** Whether the page around the wall takes the room's color too (on by default; off for a page with its own). */
+  paintPage?: boolean;
   /** The badges' big logos on the wall (on by default). */
   logos?: boolean;
   /** Extra content over the wall, inside its viewport (a design's own labels). */
@@ -168,15 +185,16 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
   name = 'Federico Brancasi',
   nameAs: Name = 'h1',
   continueBelow = false,
-  contained = false,
+  continueAbove = false,
   wall: wallOverride,
   logos = true,
+  paintPage = true,
   onTouch: onTouchProp,
   onFocusChange,
   children,
   className,
 }) => {
-  const scrolling = layout === 'scroll' && !contained;
+  const scrolling = layout === 'scroll';
   const reducedMotion = useReducedMotion() ?? false;
   const [webgl] = useState(supportsWebGL);
   const [coarsePointer] = useState(() => window.matchMedia('(pointer: coarse)').matches);
@@ -194,12 +212,12 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
   const telemetry = useRef<BadgeTelemetry>({ yaw: badgeEntries.map(() => 0), dragging: null });
   const firstStep = useRef<HTMLDivElement>(null);
   const lastStep = useRef({ at: -Infinity, direction: 0 });
-  useWheelStepper(badgeEntries.length, firstStep, scrolling, continueBelow);
+  useWheelStepper(badgeEntries.length, firstStep, scrolling, continueBelow, continueAbove);
   // The room is the newest hanging badge's, so it changes as each badge drops in; when it follows the badges, it's
   // the one touched last instead, until the next one drops in or leaves.
   const roomIndex = (roomMode === 'follow' ? touched : null) ?? activeCount - 1;
   const wall = wallOverride?.[theme] ?? badgeEntries[roomIndex].backdrop.rooms[theme].wall;
-  useRoomChrome(theme, wall, !scrolling ? 'none' : continueBelow ? 'loose' : 'strict', !contained);
+  useRoomChrome(theme, wall, !scrolling ? 'none' : continueBelow || continueAbove ? 'loose' : 'strict', paintPage);
   // A badge touched before the mode changed doesn't bring up its room afterwards.
   const changeRoomMode = useCallback((mode: BadgeRoomMode) => {
     setRoomMode(mode);
@@ -223,7 +241,7 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
       return;
     }
     const update = () => {
-      const next = Math.round(window.scrollY / stageHeight(firstStep));
+      const next = Math.round((window.scrollY - stagesTop(firstStep)) / stageHeight(firstStep));
       setStage(Math.min(badgeEntries.length - 1, Math.max(0, next)));
     };
     update();
@@ -284,7 +302,7 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={['badges-page', contained && 'badges-page--contained', className].filter(Boolean).join(' ')}
+        className={className ? `badges-page ${className}` : 'badges-page'}
         style={{ '--badges-room': wall } as React.CSSProperties}
       >
         <div className="badges-track" style={{ '--steps': steps } as React.CSSProperties}>

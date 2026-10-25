@@ -29,11 +29,11 @@ const MoviesPreviewLoading: React.FC = () => {
 const LabHub = lazy(() => import('./lab/LabHub'));
 const LabA = lazy(() => import('./lab/a'));
 const LabB = lazy(() => import('./lab/b'));
-const LabD = lazy(() => import('./lab/d'));
-const LabE = lazy(() => import('./lab/e'));
-const LabF = lazy(() => import('./lab/f'));
-const LabG = lazy(() => import('./lab/g'));
-const LabH = lazy(() => import('./lab/h'));
+const LabI = lazy(() => import('./lab/i'));
+const LabJ = lazy(() => import('./lab/j'));
+const LabK = lazy(() => import('./lab/k'));
+const LabL = lazy(() => import('./lab/l'));
+const LabM = lazy(() => import('./lab/m'));
 
 const LabLoading: React.FC = () => (
   <div className={getSiteTheme() === 'light' ? 'min-h-screen bg-[#f5f4f0]' : 'min-h-screen bg-[#0a0a0a]'} />
@@ -79,11 +79,11 @@ const App: React.FC = () => (
           <Route path="/lab" element={<Suspense fallback={<LabLoading />}><LabHub /></Suspense>} />
           <Route path="/lab/a/*" element={<Suspense fallback={<LabLoading />}><LabA /></Suspense>} />
           <Route path="/lab/b/*" element={<Suspense fallback={<LabLoading />}><LabB /></Suspense>} />
-          <Route path="/lab/d/*" element={<Suspense fallback={<LabLoading />}><LabD /></Suspense>} />
-          <Route path="/lab/e/*" element={<Suspense fallback={<LabLoading />}><LabE /></Suspense>} />
-          <Route path="/lab/f/*" element={<Suspense fallback={<LabLoading />}><LabF /></Suspense>} />
-          <Route path="/lab/g/*" element={<Suspense fallback={<LabLoading />}><LabG /></Suspense>} />
-          <Route path="/lab/h/*" element={<Suspense fallback={<LabLoading />}><LabH /></Suspense>} />
+          <Route path="/lab/i/*" element={<Suspense fallback={<LabLoading />}><LabI /></Suspense>} />
+          <Route path="/lab/j/*" element={<Suspense fallback={<LabLoading />}><LabJ /></Suspense>} />
+          <Route path="/lab/k/*" element={<Suspense fallback={<LabLoading />}><LabK /></Suspense>} />
+          <Route path="/lab/l/*" element={<Suspense fallback={<LabLoading />}><LabL /></Suspense>} />
+          <Route path="/lab/m/*" element={<Suspense fallback={<LabLoading />}><LabM /></Suspense>} />
           <Route path="/simple" element={<SimpleTest />} />
           <Route path="/test" element={<NotFound />} />
           <Route path="*" element={<NotFound />} />
