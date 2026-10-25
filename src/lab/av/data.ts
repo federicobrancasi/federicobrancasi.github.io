@@ -43,24 +43,27 @@ export interface CvFile {
   pages: string[];
   /** Width / height of a page. */
   ratio: number;
+  size: string;
 }
 
 export const CV_FILES: CvFile[] = [
   {
     id: 'professional',
     label: 'Designed',
-    note: 'The one to read',
+    note: 'Laid out to be read, with links',
     pdf: '/Federico_Brancasi_Resume_Professional.pdf',
     pages: ['/cv/professional-1.webp', '/cv/professional-2.webp'],
     ratio: 1400 / 1980,
+    size: '176 KB',
   },
   {
     id: 'standard',
     label: 'ATS-friendly',
-    note: 'Plain layout, for application forms',
+    note: 'Plain single column, for application forms and ATS',
     pdf: '/Federico_Brancasi_Resume_Standard.pdf',
     pages: ['/cv/standard-1.webp', '/cv/standard-2.webp'],
     ratio: 1400 / 1812,
+    size: '112 KB',
   },
 ];
 

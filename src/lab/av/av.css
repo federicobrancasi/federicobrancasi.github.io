@@ -409,6 +409,33 @@ html.lab-av[data-site-theme='light'] {
   padding-top: 96px;
 }
 
+.av-cvtext-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.av-cvtext-nav a {
+  padding: 6px 13px;
+  border: 1px solid var(--av-faint);
+  border-radius: 999px;
+  font-size: 13.5px;
+  color: var(--av-soft);
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.av-cvtext-nav a:hover {
+  border-color: var(--lab-ink);
+  color: var(--lab-ink);
+}
+
+.av-cvtext .av-h3 {
+  scroll-margin-top: 90px;
+}
+
 /* Designed · ATS-friendly */
 .av-switch {
   display: inline-flex;

@@ -7,7 +7,7 @@ import { badgeEntries } from '@/content/badges';
 import { PREVIEW_POSTERS, yearSpan } from '../shared';
 import { CV_PICTURE, POSTERS, badgePicture, useAvPage, useCanHover, workPath, type Picture } from '../av/data';
 import { AvCv } from '../av/CvPages';
-import { CvThumb, InlineLogo, PosterFan } from '../av/inline';
+import { CvThumb, InlineLogo, PosterFan, VsCode } from '../av/inline';
 import { AvFilms, Follower, Footer, Header } from '../av/shell';
 import { AvWork } from '../av/Work';
 import './a1c.css';
@@ -59,10 +59,7 @@ const Home: React.FC = () => {
           <h1 className="a1c-name">Federico Brancasi</h1>
           <p className="a1c-line">
             Research engineer in Zürich, working on AI in{' '}
-            <span className="il-nowrap">
-              <InlineLogo id="vscode" className="il-logo--plain" /> VS&nbsp;Code
-            </span>
-            . A cinephile, too.
+            <VsCode />. A cinephile, too.
           </p>
         </header>
 
@@ -76,7 +73,12 @@ const Home: React.FC = () => {
               to={workPath(BASE, badge.id)}
               picture={badgePicture(badge.id)}
               onPicture={onPicture}
-              lead={<InlineLogo id={badge.id} />}
+              lead={
+                <>
+                  <InlineLogo id={badge.id} />
+                  {badge.id === 'cern' && <span className="il-cern-name">CERN</span>}
+                </>
+              }
               note={
                 <>
                   {badge.experience.role}

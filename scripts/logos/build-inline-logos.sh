@@ -4,6 +4,8 @@
 #   cern.svg        the CERN logo, in CERN blue, from home.cern
 #   eth.svg         the "ETH zürich" logo, in black, from ethz.ch
 #   vscode.svg      the Visual Studio Code icon, from the VS Code brand page (code.visualstudio.com/brand)
+# and, in public/fonts, Selawik Semibold (selawik-semibold.woff2): Microsoft's open-source stand-in for Segoe UI, the
+# typeface of VS Code's name, for devices without Segoe UI (SIL Open Font License, github.com/microsoft/Selawik).
 # Each is downloaded from the organization's own site and checked against the file it was set up with (see
 # ../badges/logos.sh), then cropped to its drawing so it sits on the text's baseline at the size it's given.
 set -euo pipefail
@@ -42,3 +44,14 @@ if [[ $(shasum -a 256 < "$tmp/vscode.zip" | cut -d ' ' -f 1) != 04c5292a117bbc61
 fi
 unzip -q -o "$tmp/vscode.zip" -d "$tmp/vscode"
 crop "$tmp/vscode/visual-studio-code-icons/vscode.svg" "$out/vscode.svg" '-0.062 0.258 100.062 99.485'
+
+url=https://github.com/microsoft/Selawik/releases/download/1.01/Selawik_Release.zip
+curl -fsSL -o "$tmp/selawik.zip" "$url"
+if [[ $(shasum -a 256 < "$tmp/selawik.zip" | cut -d ' ' -f 1) != 3f62c51e05e3b5a1e6241cf92a371f0be2ea1183aa87b30718bbd40832a8d423 ]]; then
+	echo "The Selawik release at $url has changed: check it, then update the checksum here" >&2
+	exit 1
+fi
+unzip -q -o "$tmp/selawik.zip" selawksb.woff2 -d "$tmp/selawik"
+mkdir -p public/fonts
+cp "$tmp/selawik/selawksb.woff2" public/fonts/selawik-semibold.woff2
+echo "Wrote public/fonts/selawik-semibold.woff2"

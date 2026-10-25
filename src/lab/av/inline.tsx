@@ -23,6 +23,14 @@ export const InlineLogo: React.FC<{ id: keyof typeof LOGOS; className?: string }
   );
 };
 
+/** VS Code's icon, in gray, and its name in its own typeface (Segoe UI, or Microsoft's open stand-in, Selawik). */
+export const VsCode: React.FC = () => (
+  <span className="il-vscode">
+    <InlineLogo id="vscode" />
+    <span className="il-vscode-name">VS&nbsp;Code</span>
+  </span>
+);
+
 /** A few posters in a small fan, the front one changing now and then; on its own line height. */
 export const PosterFan: React.FC<{ cycle?: boolean; className?: string }> = ({ cycle = false, className }) => {
   const [start, setStart] = useState(0);
@@ -100,13 +108,12 @@ export const Sentence: React.FC<{
       <SentenceLink to={workPath(base, 'microsoft')} picture={badgePicture('microsoft')} onPicture={onPicture} label="Microsoft">
         <InlineLogo id="microsoft" />
       </SentenceLink>{' '}
-      in Zürich, working on AI in{' '}
-      <span className="il-nowrap">
-        <InlineLogo id="vscode" className="il-logo--plain" /> VS&nbsp;Code.
-      </span>{' '}
-      Before that, machine learning research at{' '}
+      in Zürich, working on AI in <VsCode />. Before that, machine learning research at{' '}
       <SentenceLink to={workPath(base, 'cern')} picture={badgePicture('cern')} onPicture={onPicture} label="CERN">
         <InlineLogo id="cern" />
+        <span className="il-cern-name" aria-hidden="true">
+          CERN
+        </span>
       </SentenceLink>{' '}
       and{' '}
       <SentenceLink to={workPath(base, 'eth')} picture={badgePicture('eth')} onPicture={onPicture} label="ETH Zürich">

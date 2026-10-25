@@ -1,3 +1,12 @@
+/* Microsoft's open-source stand-in for Segoe UI, for VS Code's name (public/fonts, see
+   scripts/logos/build-inline-logos.sh). */
+@font-face {
+  font-family: Selawik;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/selawik-semibold.woff2') format('woff2');
+}
+
 /* Logos and small pictures set in a line of text (inline.tsx). Sizes are in em, so they follow the text's size; each
    logo is tuned to sit on the baseline at about the text's cap height. */
 
@@ -44,8 +53,8 @@
 
 /* CERN: the round logo, whose middle reads "CERN". */
 .il-logo--cern {
-  --h: 1.08em;
-  --v: -0.26em;
+  --h: 0.98em;
+  --v: -0.22em;
 }
 
 /* ETH: the wordmark, cap height. */
@@ -55,20 +64,64 @@
 }
 
 .il-logo--vscode {
-  --h: 0.74em;
-  --v: -0.06em;
+  --h: 0.66em;
+  --v: -0.04em;
+}
+
+/* VS Code: its icon in gray, keeping its shading, and its name in Segoe UI (Selawik where Segoe UI isn't installed). */
+.il-vscode {
+  white-space: nowrap;
+}
+
+.il-vscode .il-logo::before {
+  display: none;
+}
+
+.il-vscode .il-logo img {
+  opacity: 1;
+  filter: grayscale(1) brightness(0.85) contrast(1.15);
+}
+
+html[data-site-theme='dark'] .il-vscode .il-logo img {
+  filter: grayscale(1) brightness(1.55) contrast(1.05);
+}
+
+.il-vscode-name {
+  margin-left: 0.16em;
+  font-family: 'Segoe UI Variable Display', 'Segoe UI', Selawik, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.72em;
+  letter-spacing: -0.01em;
+  color: var(--lab-ink);
+}
+
+/* CERN: its logo, then its name in CERN's typeface, Optima (built into Apple devices; Belleza, drawn after it,
+   elsewhere). */
+.il-cern-name {
+  margin-left: 0.14em;
+  font-family: Optima, 'Optima nova', Belleza, Candara, sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.78em;
+  letter-spacing: 0.04em;
+  transition: color 0.25s;
+}
+
+@media (hover: hover) {
+  .il-link:hover .il-cern-name,
+  .il-link:focus-visible .il-cern-name {
+    color: var(--il-cern, #0033a0);
+  }
 }
 
 @media (hover: hover) {
   .il-link:hover .il-logo--microsoft::before,
-  .il-link:focus-visible .il-logo--microsoft::before,
-  .il-logo--plain:hover::before {
+  .il-link:focus-visible .il-logo--microsoft::before {
     opacity: 0;
   }
 
   .il-link:hover .il-logo--microsoft img,
-  .il-link:focus-visible .il-logo--microsoft img,
-  .il-logo--plain:hover img {
+  .il-link:focus-visible .il-logo--microsoft img {
     opacity: 1;
   }
 

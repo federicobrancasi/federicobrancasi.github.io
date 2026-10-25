@@ -133,6 +133,8 @@ export const CvSwitch: React.FC<{ value: CvFile['id']; onChange: (id: CvFile['id
   </div>
 );
 
+const CV_SECTIONS = ['Experience', 'Education', 'Projects', 'Awards', 'Certifications', 'Skills'];
+
 /** The CV as text, under the PDF: readable on any screen and by search engines. */
 export const CvText: React.FC = () => (
   <section className="av-cvtext" aria-labelledby="av-cvtext-title">
@@ -140,8 +142,17 @@ export const CvText: React.FC = () => (
       The CV, as text
     </h2>
     <p className="av-lede">{PERSONAL_INFO.description}</p>
+    <nav className="av-cvtext-nav" aria-label="Sections">
+      {CV_SECTIONS.map((section) => (
+        <a key={section} href={`#cv-${section.toLowerCase()}`}>
+          {section}
+        </a>
+      ))}
+    </nav>
 
-    <h3 className="av-h3">Experience</h3>
+    <h3 id="cv-experience" className="av-h3">
+      Experience
+    </h3>
     {experienceEntries.map((entry) => (
       <div key={entry.company} className="av-row">
         <p className="av-years">{yearSpan(entry.period, '—')}</p>
@@ -161,7 +172,9 @@ export const CvText: React.FC = () => (
       </div>
     ))}
 
-    <h3 className="av-h3">Education</h3>
+    <h3 id="cv-education" className="av-h3">
+      Education
+    </h3>
     {educationEntries.map((entry) => (
       <div key={`${entry.institution}-${entry.degree}`} className="av-row av-row--tight">
         <p className="av-years">{yearSpan(entry.period, '—')}</p>
@@ -174,7 +187,9 @@ export const CvText: React.FC = () => (
       </div>
     ))}
 
-    <h3 className="av-h3">Projects</h3>
+    <h3 id="cv-projects" className="av-h3">
+      Projects
+    </h3>
     {projectEntries.map((project) => (
       <div key={project.slug} className="av-row av-row--tight">
         <p className="av-years">{yearSpan(project.period.replace(/[A-Za-z]+ (\d{4})/g, '$1'), '—')}</p>
@@ -193,7 +208,9 @@ export const CvText: React.FC = () => (
       </div>
     ))}
 
-    <h3 className="av-h3">Awards</h3>
+    <h3 id="cv-awards" className="av-h3">
+      Awards
+    </h3>
     {achievementHighlights.map((entry) => (
       <div key={entry.title} className="av-row av-row--tight">
         <p className="av-years" />
@@ -212,7 +229,9 @@ export const CvText: React.FC = () => (
       </div>
     ))}
 
-    <h3 className="av-h3">Certifications</h3>
+    <h3 id="cv-certifications" className="av-h3">
+      Certifications
+    </h3>
     <ul className="av-plain">
       {certificationEntries.map((entry) => (
         <li key={entry.title}>
@@ -225,7 +244,9 @@ export const CvText: React.FC = () => (
       ))}
     </ul>
 
-    <h3 className="av-h3">Skills</h3>
+    <h3 id="cv-skills" className="av-h3">
+      Skills
+    </h3>
     {resumeSkillGroups.map((group) => (
       <p key={group.title} className="av-body">
         <em className="av-em">{group.title}.</em> {group.items.join(', ')}.
