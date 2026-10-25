@@ -57,6 +57,7 @@ export const BadgeCard: React.FC<BadgeCardProps> = ({ dimensions, textures, envi
   const geometries = useMemo(() => createGeometries(dimensions), [dimensions]);
   const materials = useMemo(() => {
     // Bound explicitly so envMapIntensity applies; together with the lights this sums to ~1 for true colors.
+    // The polygon offset draws the printed faces over the card body they lie on, even where depth is coarse.
     const face = (map: THREE.Texture) =>
       new THREE.MeshPhysicalMaterial({
         map,
@@ -66,6 +67,9 @@ export const BadgeCard: React.FC<BadgeCardProps> = ({ dimensions, textures, envi
         clearcoatRoughness: 0.2,
         envMap: environment,
         envMapIntensity: 0.35,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
       });
     const holder = new THREE.MeshPhysicalMaterial({
       map: textures.holder,
@@ -90,6 +94,8 @@ export const BadgeCard: React.FC<BadgeCardProps> = ({ dimensions, textures, envi
 
   const faceOffset = dimensions.cardDepth / 2 + 0.0008;
   const holderOffset = dimensions.cardDepth / 2 + dimensions.holderGap;
+  // The sleeve is clear: pointer events on it go to whatever shows through (see seesThrough in Lanyard).
+  const sleeve = { sleeve: true };
 
   return (
     <group {...groupProps}>
@@ -98,8 +104,15 @@ export const BadgeCard: React.FC<BadgeCardProps> = ({ dimensions, textures, envi
         <mesh geometry={geometries.face} material={materials.front} position={[0, 0, faceOffset]} />
         <mesh geometry={geometries.face} material={materials.back} position={[0, 0, -faceOffset]} rotation={[0, Math.PI, 0]} />
       </group>
-      <mesh geometry={geometries.holder} material={materials.holder} position={[0, 0, holderOffset]} renderOrder={1} />
-      <mesh geometry={geometries.holder} material={materials.holder} position={[0, 0, -holderOffset]} rotation={[0, Math.PI, 0]} renderOrder={1} />
+      <mesh geometry={geometries.holder} material={materials.holder} position={[0, 0, holderOffset]} renderOrder={1} userData={sleeve} />
+      <mesh
+        geometry={geometries.holder}
+        material={materials.holder}
+        position={[0, 0, -holderOffset]}
+        rotation={[0, Math.PI, 0]}
+        renderOrder={1}
+        userData={sleeve}
+      />
       <group position={[0, dimensions.splitRingY, 0]} rotation={[0, SPLIT_RING_TURN, 0]}>
         {[-1, 1].map((turn) => (
           <mesh key={turn} geometry={geometries.splitRing} material={materials.metal} position={[0, 0, turn * SPLIT_RING_WIRE * 0.9]} castShadow />

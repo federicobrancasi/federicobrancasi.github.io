@@ -1,11 +1,11 @@
 import React, { Suspense, useEffect, useLayoutEffect, useMemo, useState, type MutableRefObject } from 'react';
 import * as THREE from 'three';
-import { Canvas, useLoader, useThree } from '@react-three/fiber';
+import { Canvas, events, useFrame, useLoader, useThree } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
 import type { BadgeEntry, BadgeOrientation } from '@/content/badges';
 import { BADGE_DIMENSIONS } from './dimensions';
-import { FOV, anchorTarget, computeLayout } from './layout';
-import { Lanyard, PHYSICS_STEP, type BadgeTelemetry, type LanyardTextures } from './Lanyard';
+import { FOV, computeLayout, placeBadges, type Arrangement, type TapVariation } from './layout';
+import { Lanyard, ON_TOP_LAYER, PHYSICS_STEP, type BadgeTelemetry, type LanyardTextures } from './Lanyard';
 import { createHolderTexture, createLanyardTexture, createPlaceholderFront, createSpecBack } from './textures';
 
 export interface BadgeWallProps {
@@ -17,10 +17,22 @@ export interface BadgeWallProps {
   onFocus: (index: number) => void;
   /** Called when a badge is touched: clicked, tapped or grabbed (see Lanyard). */
   onTouch: (index: number) => void;
+  /** How overlapping badges respond to touches, and how touches have arranged them (see layout.ts). */
+  variation: TapVariation;
+  arrangement: Arrangement;
 }
 
 /** Relief of the lanyard fabric's ribs, one strap width square; lights every printed strap. */
 const WEAVE_URL = '/badges/lanyard-weave.webp';
+
+/**
+ * How far the scene reaches in front of the wall (badges hanging forward or spinning) and behind it (the shadow plane).
+ * The camera's depth range is fitted to it rather than three.js's default 0.1 to 1000: on phones the camera is 25 or
+ * more units away, where the default left too little depth precision between the printed card faces and the card body
+ * just behind them, and the white body flickered through the print.
+ */
+const SCENE_FRONT = 6;
+const SCENE_BACK = 4;
 
 function useBadgeTextures(badges: BadgeEntry[]): LanyardTextures[] {
   const gl = useThree((state) => state.gl);
@@ -151,16 +163,61 @@ function useStudioEnvironment(): THREE.Texture | null {
   return texture;
 }
 
-const Wall: React.FC<BadgeWallProps> = ({ badges, activeCount, reducedMotion, telemetry, onFocus, onTouch }) => {
+/**
+ * Draws the scene, then the badge on top (on ON_TOP_LAYER, see Lanyard) over it after clearing depth, so it shows in
+ * front of every other badge even while it spins through them or hangs behind them. Shadows are drawn once per frame,
+ * with every badge in them.
+ */
+function useLayeredRender(layered: boolean) {
+  const gl = useThree((state) => state.gl);
+  const raycaster = useThree((state) => state.raycaster);
+
+  useLayoutEffect(() => {
+    raycaster.layers.enableAll();
+    gl.shadowMap.autoUpdate = false;
+    return () => {
+      gl.shadowMap.autoUpdate = true;
+    };
+  }, [gl, raycaster]);
+
+  useFrame(({ gl, scene, camera }) => {
+    gl.shadowMap.needsUpdate = true;
+    camera.layers.set(0);
+    gl.render(scene, camera);
+    if (layered) {
+      gl.autoClear = false;
+      gl.clearDepth();
+      camera.layers.set(ON_TOP_LAYER);
+      gl.render(scene, camera);
+      gl.autoClear = true;
+      camera.layers.set(0);
+    }
+  }, 1);
+}
+
+const Wall: React.FC<BadgeWallProps> = ({
+  badges,
+  activeCount,
+  reducedMotion,
+  telemetry,
+  onFocus,
+  onTouch,
+  variation,
+  arrangement,
+}) => {
   const camera = useThree((state) => state.camera);
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
-  const layout = useMemo(() => computeLayout(width, height, badges), [width, height, badges]);
+  const layout = useMemo(() => computeLayout(width, height, badges, variation), [width, height, badges, variation]);
+  const placement = useMemo(() => placeBadges(layout, activeCount, arrangement), [layout, activeCount, arrangement]);
   const textures = useBadgeTextures(badges);
   const environment = useStudioEnvironment();
+  useLayeredRender(placement.onTop !== null);
 
   useLayoutEffect(() => {
     camera.position.set(0, 0, layout.cameraZ);
+    camera.near = layout.cameraZ - SCENE_FRONT;
+    camera.far = layout.cameraZ + SCENE_BACK;
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
   }, [camera, layout.cameraZ]);
@@ -172,12 +229,14 @@ const Wall: React.FC<BadgeWallProps> = ({ badges, activeCount, reducedMotion, te
           key={badge.id}
           index={index}
           dimensions={BADGE_DIMENSIONS[badge.orientation]}
-          target={anchorTarget(layout, index, activeCount)}
+          target={placement.targets[index]}
           parkY={layout.parkY}
           textures={textures[index]}
           environment={environment}
           reducedMotion={reducedMotion}
           telemetry={telemetry}
+          collide={!layout.overlapping}
+          onTop={placement.onTop === index}
           onFocus={onFocus}
           onTouch={onTouch}
         />
@@ -185,6 +244,20 @@ const Wall: React.FC<BadgeWallProps> = ({ badges, activeCount, reducedMotion, te
     </>
   );
 };
+
+/** Lights reach every layer, and the shadows include the badge drawn on top (see useLayeredRender). */
+function onEveryLayer(light: THREE.Light | null) {
+  light?.layers.enableAll();
+  light?.shadow?.camera.layers.enableAll();
+}
+
+/** Pointer events reach the badge drawn on top first, as it's seen (see useLayeredRender), then the rest by distance. */
+function drawnFirst(hits: THREE.Intersection[]): THREE.Intersection[] {
+  const onTop = hits.filter(({ object }) => object.layers.isEnabled(ON_TOP_LAYER));
+  return onTop.length === 0 ? hits : [...onTop, ...hits.filter(({ object }) => !object.layers.isEnabled(ON_TOP_LAYER))];
+}
+
+const pointerEvents: typeof events = (store) => ({ ...events(store), filter: drawnFirst });
 
 /**
  * The 3D badge wall: lanyards with physics, studio lighting and a soft shadow on the wall behind.
@@ -197,11 +270,13 @@ const BadgeWall: React.FC<BadgeWallProps> = (props) => (
     dpr={[1, 2]}
     gl={{ antialias: true, alpha: true }}
     camera={{ position: [0, 0, 16], fov: FOV }}
+    events={pointerEvents}
     style={{ touchAction: 'pan-y' }}
     aria-hidden="true"
   >
-    <ambientLight intensity={Math.PI * 0.3} />
+    <ambientLight ref={onEveryLayer} intensity={Math.PI * 0.3} />
     <directionalLight
+      ref={onEveryLayer}
       castShadow
       position={[-3.5, 4.5, 9]}
       intensity={0.75}
