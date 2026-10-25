@@ -162,6 +162,13 @@ export interface BadgeSceneProps {
   continueBelow?: boolean;
   /** In `scroll` layout: the wall sits lower down the page, which scrolls normally until it reaches it. */
   continueAbove?: boolean;
+  /**
+   * In `scroll` layout: the badge the page opens on (its index). The page starts scrolled to it, with it and the ones
+   * before it already hanging; scrolling up and down goes on from there.
+   */
+  startAt?: number;
+  /** Called when the newest hanging badge changes, as the page scrolls from one badge to the next. */
+  onStageChange?: (badge: BadgeEntry, index: number) => void;
   /** Called when a badge is touched (clicked, tapped or grabbed). */
   onTouch?: (badge: BadgeEntry, index: number) => void;
   /** Called when the badge in focus changes (the newest, or the one hovered or grabbed). */
@@ -189,19 +196,22 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
   wall: wallOverride,
   logos = true,
   paintPage = true,
+  startAt = 0,
+  onStageChange,
   onTouch: onTouchProp,
   onFocusChange,
   children,
   className,
 }) => {
   const scrolling = layout === 'scroll';
+  const firstStage = scrolling ? Math.min(Math.max(startAt, 0), badgeEntries.length - 1) : 0;
   const reducedMotion = useReducedMotion() ?? false;
   const [webgl] = useState(supportsWebGL);
   const [coarsePointer] = useState(() => window.matchMedia('(pointer: coarse)').matches);
   const [fontsReady, setFontsReady] = useState(false);
-  const [stage, setStage] = useState(scrolling ? 0 : badgeEntries.length - 1);
-  const [activeCount, setActiveCount] = useState(1);
-  const [focusIndex, setFocusIndex] = useState(0);
+  const [stage, setStage] = useState(scrolling ? firstStage : badgeEntries.length - 1);
+  const [activeCount, setActiveCount] = useState(firstStage + 1);
+  const [focusIndex, setFocusIndex] = useState(firstStage);
   const [theme, setTheme] = useSiteTheme();
   // Touching a badge brings up its room, unless the switch in the overlay keeps the room on the newest badge.
   const [roomMode, setRoomMode] = useState<BadgeRoomMode>('follow');
@@ -234,6 +244,15 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  // Opening on a later badge: the page starts at its stage, before the stage is read from the scroll position.
+  useLayoutEffect(() => {
+    if (scrolling && firstStage > 0) {
+      window.scrollTo({ top: stagesTop(firstStep) + firstStage * stageHeight(firstStep), behavior: 'instant' });
+    }
+    // Only where the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -280,7 +299,8 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
   // The newest badge takes the labels; hovering or grabbing another one moves them there.
   useEffect(() => {
     setFocusIndex(activeCount - 1);
-  }, [activeCount]);
+    onStageChange?.(badgeEntries[activeCount - 1], activeCount - 1);
+  }, [activeCount, onStageChange]);
 
   const shownFocus = Math.min(focusIndex, activeCount - 1);
   useEffect(() => {

@@ -1,0 +1,133 @@
+/* A1d: the three badges hang at the top, small, swaying a little; the sentence and three big buttons sit low, where
+   a thumb reaches on a phone. On desktop it's the same, centered. */
+
+.a1d-main {
+  justify-content: center;
+  gap: clamp(28px, 5vh, 48px);
+}
+
+.a1d-hero {
+  display: block;
+  font-size: clamp(64px, 8vw, 104px);
+  line-height: 0;
+  animation: av-rise 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+
+.a1d-hero .il-badges {
+  transform-origin: 50% 0;
+  animation: a1d-sway 6s ease-in-out infinite;
+}
+
+@keyframes a1d-sway {
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+
+.a1d-hero .il-badges img {
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+.a1d-hero:hover .il-badges img[data-i='0'] {
+  transform: rotate(-12deg) translateY(-0.06em);
+}
+
+.a1d-hero:hover .il-badges img[data-i='1'] {
+  transform: rotate(0deg) translateY(-0.1em);
+}
+
+.a1d-hero:hover .il-badges img[data-wide] {
+  transform: rotate(13deg) translate(0.04em, -0.04em);
+}
+
+.a1d-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.a1d-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: min(560px, 100%);
+  margin-top: clamp(28px, 5vh, 44px);
+  animation: av-rise 1s 0.35s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+
+.a1d-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  border: 1px solid var(--av-faint);
+  border-radius: 999px;
+  font-family: var(--av-serif);
+  font-size: 24px;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.a1d-pill:first-child {
+  background: var(--lab-ink);
+  color: var(--lab-bg) !important;
+  border-color: var(--lab-ink);
+}
+
+.a1d-pill:hover {
+  border-color: color-mix(in srgb, var(--lab-ink) 40%, transparent);
+}
+
+.a1d-pill .il-fan,
+.a1d-pill .il-cv {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a1d-hero .il-badges {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- phones */
+
+@media (max-width: 760px) {
+  .a1d-main {
+    justify-content: space-between;
+    padding-top: 112px;
+    padding-bottom: 4px;
+  }
+
+  .a1d-hero {
+    margin-top: 2vh;
+    font-size: clamp(66px, 21vw, 92px);
+  }
+
+  .a1d-bottom {
+    align-items: stretch;
+    text-align: left;
+  }
+
+  .a1d-bottom .av-statement {
+    font-size: clamp(27px, 8vw, 34px);
+    line-height: 1.12;
+    text-wrap: pretty;
+  }
+
+  .a1d-bottom .av-statement--second {
+    margin-top: 14px;
+    font-size: clamp(18px, 5.4vw, 22px);
+  }
+
+  .a1d-pills {
+    width: 100%;
+    margin-top: 24px;
+  }
+
+  .a1d-pill {
+    height: 54px;
+    font-size: 22px;
+  }
+}

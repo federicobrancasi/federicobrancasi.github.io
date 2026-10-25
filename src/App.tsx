@@ -29,6 +29,9 @@ const MoviesPreviewLoading: React.FC = () => {
 const LabHub = lazy(() => import('./lab/LabHub'));
 const LabA = lazy(() => import('./lab/a'));
 const LabA1 = lazy(() => import('./lab/a1'));
+const LabA1b = lazy(() => import('./lab/a1b'));
+const LabA1c = lazy(() => import('./lab/a1c'));
+const LabA1d = lazy(() => import('./lab/a1d'));
 const LabA2 = lazy(() => import('./lab/a2'));
 const LabA3 = lazy(() => import('./lab/a3'));
 const LabB = lazy(() => import('./lab/b'));
@@ -82,6 +85,9 @@ const App: React.FC = () => (
           <Route path="/lab" element={<Suspense fallback={<LabLoading />}><LabHub /></Suspense>} />
           <Route path="/lab/a/*" element={<Suspense fallback={<LabLoading />}><LabA /></Suspense>} />
           <Route path="/lab/a1/*" element={<Suspense fallback={<LabLoading />}><LabA1 /></Suspense>} />
+          <Route path="/lab/a1b/*" element={<Suspense fallback={<LabLoading />}><LabA1b /></Suspense>} />
+          <Route path="/lab/a1c/*" element={<Suspense fallback={<LabLoading />}><LabA1c /></Suspense>} />
+          <Route path="/lab/a1d/*" element={<Suspense fallback={<LabLoading />}><LabA1d /></Suspense>} />
           <Route path="/lab/a2/*" element={<Suspense fallback={<LabLoading />}><LabA2 /></Suspense>} />
           <Route path="/lab/a3/*" element={<Suspense fallback={<LabLoading />}><LabA3 /></Suspense>} />
           <Route path="/lab/b/*" element={<Suspense fallback={<LabLoading />}><LabB /></Suspense>} />

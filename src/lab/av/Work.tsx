@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { BadgeScene } from '@/components/badges/BadgeScene';
 import { badgeEntries, type BadgeEntry } from '@/content/badges';
 import { experienceEntries, projectEntries, vscodeReleaseLinks } from '@/content/profile';
@@ -57,11 +57,23 @@ const RoleText: React.FC<{ badge: BadgeEntry; index: number }> = ({ badge, index
 
 /** The work page: the badges with what each role was, then selected projects. */
 export const AvWork: React.FC<{ variant: string; base: string }> = ({ variant, base }) => {
-  useAvPage(variant, 'Work | Federico Brancasi');
-  const [focus, setFocus] = useState<{ badge: BadgeEntry; index: number }>({ badge: badgeEntries[0], index: 0 });
+  const [params] = useSearchParams();
+  // The page opens on the badge its address names (from the home page's links), and the address follows the badge.
+  const [startAt] = useState(() => Math.max(0, badgeEntries.findIndex((badge) => badge.id === params.get('badge'))));
+  useAvPage(variant, 'Work | Federico Brancasi', startAt === 0);
+  const [focus, setFocus] = useState<{ badge: BadgeEntry; index: number }>({ badge: badgeEntries[startAt], index: startAt });
   const [past, setPast] = useState(false);
   const sheet = useRef<HTMLElement>(null);
   const onFocusChange = useCallback((badge: BadgeEntry, index: number) => setFocus({ badge, index }), []);
+  const onStageChange = useCallback((badge: BadgeEntry, index: number) => {
+    const url = new URL(window.location.href);
+    if (index === 0) {
+      url.searchParams.delete('badge');
+    } else {
+      url.searchParams.set('badge', badge.id);
+    }
+    window.history.replaceState(window.history.state, '', url);
+  }, []);
   const earlier = experienceEntries.filter((entry) => !badgeEntries.some((badge) => badge.experience.company === entry.company));
   const projects = PROJECT_ORDER.flatMap((slug) => projectEntries.filter((project) => project.slug === slug));
 
@@ -75,7 +87,16 @@ export const AvWork: React.FC<{ variant: string; base: string }> = ({ variant, b
   return (
     <div className="av avw">
       <Header base={base} solid={past} over={!past} />
-      <BadgeScene className="avw-wall" layout="scroll" overlay="none" name={null} continueBelow onFocusChange={onFocusChange}>
+      <BadgeScene
+        className="avw-wall"
+        layout="scroll"
+        overlay="none"
+        name={null}
+        continueBelow
+        startAt={startAt}
+        onStageChange={onStageChange}
+        onFocusChange={onFocusChange}
+      >
         <RoleText badge={focus.badge} index={focus.index} />
       </BadgeScene>
 

@@ -9,9 +9,9 @@ const EXPLORATIONS = [
   {
     id: 'a1',
     name: 'A1 — Inline logos',
-    kind: 'New · A, centered, with the company logos in the sentence',
+    kind: 'A, centered, with the company logos in the sentence',
     points: [
-      'The sentence is centered; Microsoft, CERN and ETH Zürich carry their logos, on phones too.',
+      'The sentence is centered; Microsoft, CERN and ETH Zürich are their logos, VS Code has its icon, and the film list and CV have small pictures.',
       'Work: the badges on the right and what I did in each role on the left (under the badges on phones), then project cards.',
       'CV: both pages side by side (swiped on phones), Designed / ATS-friendly, downloads, then the CV as text.',
     ],
@@ -20,6 +20,36 @@ const EXPLORATIONS = [
         at <em>Microsoft</em>, <em>CERN</em>
       </p>
     ),
+  },
+  {
+    id: 'a1b',
+    name: 'A1b — Top and index',
+    kind: 'Newest · A1 with a big index in the thumb’s reach',
+    points: [
+      'On phones the sentence starts at the top, left-aligned; Work, Films and CV are big rows at the bottom, each with its picture.',
+      'On desktop: the centered sentence with the three rows under it.',
+    ],
+    sample: <p className="hub-sample hub-sample--j">Work → · Films → · CV →</p>,
+  },
+  {
+    id: 'a1c',
+    name: 'A1c — Logo list',
+    kind: 'Newest · the home page as a table of contents',
+    points: [
+      'Your name and a line, then one row per company with its logo, role and years (each opens its badge), then Films and CV.',
+      'The same centered column on phones and desktop.',
+    ],
+    sample: <p className="hub-sample hub-sample--k">Microsoft ······ 2026</p>,
+  },
+  {
+    id: 'a1d',
+    name: 'A1d — Thumb zone',
+    kind: 'Newest · badges on top, sentence and buttons at the bottom',
+    points: [
+      'The three badges hang small at the top; the sentence and three big Work · Films · CV buttons sit low on a phone, where the thumb is.',
+      'On desktop: badges, sentence and buttons, centered.',
+    ],
+    sample: <p className="hub-sample hub-sample--h"><span>Work</span><span>Films</span><span>CV</span></p>,
   },
   {
     id: 'a2',
@@ -160,7 +190,7 @@ const LabHub: React.FC = () => {
           <p className="hub-kicker">branca.si · redesign</p>
           <h1>Explorations</h1>
           <p className="hub-lede">
-            Same content, same badges and films, different sites. A1–A3 are the newest: A centered and made for phones, sharing a new work page. A and B are the first round; I to M are variations on them. Each has a home page, Work, Films and a CV.
+            Same content, same badges and films, different sites. A1b–A1d are the newest: three phone layouts of A1, with the logos. A1–A3 are A centered and made for phones, sharing a new work page. A and B are the first round; I to M are variations on them. Each has a home page, Work, Films and a CV.
             The Dark · Light choice is shared by all of them. Add <code>?intro</code> to a home page to replay its hello.
           </p>
         </div>

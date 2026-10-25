@@ -1,26 +1,4 @@
-/* A1: the company logos sit inside the sentence, on phones too; the CV is shown as its pages, side by side. */
-
-.a1-word {
-  white-space: nowrap;
-}
-
-/* A small monochrome logo just before its name, on the text's baseline. */
-.a1-logo {
-  display: inline-block;
-  height: 0.62em;
-  width: auto;
-  margin-right: 0.18em;
-  vertical-align: -0.02em;
-  filter: var(--av-logo);
-  opacity: 0.92;
-}
-
-/* ETH's wordmark stands in for the name. */
-.a1-logo--word {
-  height: 0.6em;
-  margin: 0 0.04em;
-  vertical-align: 0;
-}
+/* The CV page of the A1 variations (CvPages.tsx): both pages side by side, swiped on phones. */
 
 /* ---------------------------------------------------------------- cv */
 

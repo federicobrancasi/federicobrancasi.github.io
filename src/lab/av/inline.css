@@ -1,0 +1,208 @@
+/* Logos and small pictures set in a line of text (inline.tsx). Sizes are in em, so they follow the text's size; each
+   logo is tuned to sit on the baseline at about the text's cap height. */
+
+.il-nowrap {
+  white-space: nowrap;
+}
+
+/* A logo in the text's color (a mask of its own shape), turning to its own colors on hover or focus. */
+.il-logo {
+  --h: 0.8em;
+  position: relative;
+  display: inline-block;
+  width: calc(var(--h) * var(--ratio));
+  height: var(--h);
+  vertical-align: var(--v, -0.1em);
+}
+
+.il-logo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+  transition:
+    opacity 0.25s,
+    background-color 0.25s;
+}
+
+.il-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+/* Microsoft: the squares and the wordmark; its caps match the text's. */
+.il-logo--microsoft {
+  --h: 0.86em;
+  --v: -0.16em;
+}
+
+/* CERN: the round logo, whose middle reads "CERN". */
+.il-logo--cern {
+  --h: 1.08em;
+  --v: -0.26em;
+}
+
+/* ETH: the wordmark, cap height. */
+.il-logo--eth {
+  --h: 0.62em;
+  --v: 0;
+}
+
+.il-logo--vscode {
+  --h: 0.74em;
+  --v: -0.06em;
+}
+
+@media (hover: hover) {
+  .il-link:hover .il-logo--microsoft::before,
+  .il-link:focus-visible .il-logo--microsoft::before,
+  .il-logo--plain:hover::before {
+    opacity: 0;
+  }
+
+  .il-link:hover .il-logo--microsoft img,
+  .il-link:focus-visible .il-logo--microsoft img,
+  .il-logo--plain:hover img {
+    opacity: 1;
+  }
+
+  /* CERN and ETH are one color: their brand blue, lightened in the dark. */
+  .il-link:hover .il-logo--cern::before,
+  .il-link:focus-visible .il-logo--cern::before {
+    background: var(--il-cern, #0033a0);
+  }
+
+  .il-link:hover .il-logo--eth::before,
+  .il-link:focus-visible .il-logo--eth::before {
+    background: var(--il-eth, #215caf);
+  }
+}
+
+html[data-site-theme='dark'] {
+  --il-cern: #6f97ff;
+  --il-eth: #7aa3e6;
+}
+
+/* A link that is only a logo is marked by the logo itself; it lifts a little on hover. */
+.il-link--logo {
+  display: inline-block;
+  text-decoration: none !important;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+.il-link--logo:hover {
+  transform: translateY(-0.03em);
+}
+
+/* Words that are links keep their italic and get the same underline. */
+.il-sentence .il-link {
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- small pictures */
+
+/* Three posters in a fan, before "my film list". */
+.il-fan {
+  position: relative;
+  display: inline-block;
+  width: 1.05em;
+  height: 0.9em;
+  margin: 0 0.2em 0 0.06em;
+  vertical-align: -0.12em;
+}
+
+.il-fan img {
+  position: absolute;
+  left: calc(var(--i) * 0.24em);
+  bottom: 0;
+  width: 0.56em;
+  height: 0.84em;
+  object-fit: cover;
+  border-radius: 0.05em;
+  box-shadow: 0 0.04em 0.12em rgb(0 0 0 / 0.45);
+  transform: rotate(calc((var(--i) - 1) * 9deg));
+  transform-origin: 50% 100%;
+  animation: il-in 0.5s ease both;
+}
+
+@keyframes il-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.il-link:hover .il-fan img {
+  transform: rotate(calc((var(--i) - 1) * 14deg)) translateY(-0.04em);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+/* The CV's first page, before "my CV". */
+.il-cv {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.86em;
+  margin: 0 0.2em 0 0.06em;
+  vertical-align: -0.1em;
+  transform: rotate(-4deg);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+.il-cv img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 0.03em;
+  background: #fff;
+  box-shadow: 0 0.04em 0.14em rgb(0 0 0 / 0.4);
+}
+
+.il-link:hover .il-cv {
+  transform: rotate(0deg) translateY(-0.04em);
+}
+
+/* The three badges, small and fanned. */
+.il-badges {
+  position: relative;
+  display: inline-block;
+  width: 2.1em;
+  height: 1.4em;
+}
+
+.il-badges img {
+  position: absolute;
+  bottom: 0;
+  height: 1.3em;
+  border-radius: 0.06em;
+  box-shadow: 0 0.06em 0.2em rgb(0 0 0 / 0.4);
+}
+
+.il-badges img[data-i='0'] {
+  left: 0;
+  transform: rotate(-8deg);
+}
+
+.il-badges img[data-i='1'] {
+  left: 0.55em;
+  transform: rotate(2deg);
+}
+
+.il-badges img[data-wide] {
+  left: 0.85em;
+  bottom: 0.02em;
+  height: 0.78em;
+  transform: rotate(9deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .il-fan img {
+    animation: none;
+  }
+}

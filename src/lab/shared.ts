@@ -18,9 +18,9 @@ export const loadLabFonts = createFontLoader(
 
 /**
  * An exploration page: kept out of search results, titled, with the exploration's class on html (its page
- * background, in place of the site's animated one).
+ * background, in place of the site's animated one). It opens at the top, unless the page scrolls itself somewhere.
  */
-export function useLabPage(htmlClass: string, title: string) {
+export function useLabPage(htmlClass: string, title: string, scrollToTop = true) {
   useLayoutEffect(() => {
     const root = document.documentElement;
     const classes = ['lab', ...htmlClass.split(' ')];
@@ -43,7 +43,11 @@ export function useLabPage(htmlClass: string, title: string) {
   }, [title]);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (scrollToTop) {
+      window.scrollTo(0, 0);
+    }
+    // Only where the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 }
 

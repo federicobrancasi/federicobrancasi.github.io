@@ -6,7 +6,7 @@ import { N as FILM_COUNT } from '@/components/movies/engine/films';
 import { PERSONAL_INFO } from '@/constants';
 import { badgeEntries } from '@/content/badges';
 import { PREVIEW_POSTERS } from '../shared';
-import { CV_FILES, CV_PICTURE, POSTERS, badgePicture, useAvPage, useCanHover, type CvFile, type Picture } from '../av/data';
+import { workPath, CV_FILES, CV_PICTURE, POSTERS, badgePicture, useAvPage, useCanHover, type CvFile, type Picture } from '../av/data';
 import { AvFilms, CvSwitch, CvText, Follower, Footer, Header } from '../av/shell';
 import { AvWork } from '../av/Work';
 import './a3.css';
@@ -17,9 +17,9 @@ const BASE = '/lab/a3';
 type Reveal = 'microsoft' | 'cern' | 'eth' | 'films' | 'cv';
 
 const REVEALS: Record<Reveal, { to: string; picture: Picture; open: string; note: string }> = {
-  microsoft: { to: `${BASE}/work`, picture: badgePicture('microsoft'), open: 'See my work', note: 'Research Engineer · 2026 – now' },
-  cern: { to: `${BASE}/work`, picture: badgePicture('cern'), open: 'See my work', note: 'Machine Learning Researcher · 2025 – 2026' },
-  eth: { to: `${BASE}/work`, picture: badgePicture('eth'), open: 'See my work', note: 'Machine Learning Researcher · 2025' },
+  microsoft: { to: workPath(BASE, 'microsoft'), picture: badgePicture('microsoft'), open: 'See my work', note: 'Research Engineer · 2026 – now' },
+  cern: { to: workPath(BASE, 'cern'), picture: badgePicture('cern'), open: 'See my work', note: 'Machine Learning Researcher · 2025 – 2026' },
+  eth: { to: workPath(BASE, 'eth'), picture: badgePicture('eth'), open: 'See my work', note: 'Machine Learning Researcher · 2025' },
   films: { to: `${BASE}/films`, picture: POSTERS, open: 'Open the films', note: `${FILM_COUNT} films on DVD, with trailers` },
   cv: { to: `${BASE}/cv`, picture: CV_PICTURE, open: 'Open the CV', note: 'Two pages, as a PDF too' },
 };

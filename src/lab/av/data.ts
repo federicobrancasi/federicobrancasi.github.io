@@ -3,8 +3,8 @@ import { badgeEntries, type BadgeEntry } from '@/content/badges';
 import { useLabPage } from '../shared';
 
 /** A variation's page: A's look (html.lab-av) plus the variation's own class, and its title. */
-export function useAvPage(variant: string, title: string) {
-  useLabPage(`lab-av lab-${variant}`, title);
+export function useAvPage(variant: string, title: string, scrollToTop = true) {
+  useLabPage(`lab-av lab-${variant}`, title, scrollToTop);
 }
 
 /** Matches a media query, live. */
@@ -80,3 +80,16 @@ export const PROJECT_ORDER = [
   'deepquant-quantization-framework',
   'neural-anomaly-metric',
 ];
+
+/** The work page's address for a badge: it opens with that badge hanging, in view. */
+export function workPath(base: string, id?: BadgeEntry['id']): string {
+  return id && id !== badgeEntries[0].id ? `${base}/work?badge=${id}` : `${base}/work`;
+}
+
+/** The organizations as their official logos (public/logos, from scripts/logos/build-inline-logos.sh). */
+export const LOGOS = {
+  microsoft: { src: '/logos/microsoft.svg', name: 'Microsoft', ratio: 107.87 / 23 },
+  cern: { src: '/logos/cern.svg', name: 'CERN', ratio: 280.628 / 277.474 },
+  eth: { src: '/logos/eth.svg', name: 'ETH Zürich', ratio: 120 / 20 },
+  vscode: { src: '/logos/vscode.svg', name: 'Visual Studio Code', ratio: 1 },
+} as const;

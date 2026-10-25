@@ -6,7 +6,7 @@ import { N as FILM_COUNT } from '@/components/movies/engine/films';
 import { PERSONAL_INFO } from '@/constants';
 import { badgeEntries } from '@/content/badges';
 import { PREVIEW_POSTERS } from '../shared';
-import { CV_FILES, CV_PICTURE, POSTERS, badgePicture, useAvPage, useCanHover, useMedia, type CvFile, type Picture } from '../av/data';
+import { workPath, CV_FILES, CV_PICTURE, POSTERS, badgePicture, useAvPage, useCanHover, useMedia, type CvFile, type Picture } from '../av/data';
 import { AvFilms, CvSwitch, CvText, Follower, Footer, Header } from '../av/shell';
 import { AvWork } from '../av/Work';
 import './a2.css';
@@ -90,15 +90,15 @@ const Home: React.FC = () => {
       <main className="av-home-main a2-home-main">
         <h1 className="av-statement">
           I'm Federico, a research engineer at{' '}
-          <Word to={`${BASE}/work`} picture={badgePicture('microsoft')} onPicture={onPicture}>
+          <Word to={workPath(BASE, 'microsoft')} picture={badgePicture('microsoft')} onPicture={onPicture}>
             Microsoft
           </Word>{' '}
           in Zürich, working on AI in VS Code. Before that, machine learning research at{' '}
-          <Word to={`${BASE}/work`} picture={badgePicture('cern')} onPicture={onPicture}>
+          <Word to={workPath(BASE, 'cern')} picture={badgePicture('cern')} onPicture={onPicture}>
             CERN
           </Word>{' '}
           and{' '}
-          <Word to={`${BASE}/work`} picture={badgePicture('eth')} onPicture={onPicture}>
+          <Word to={workPath(BASE, 'eth')} picture={badgePicture('eth')} onPicture={onPicture}>
             ETH Zürich
           </Word>
           .
