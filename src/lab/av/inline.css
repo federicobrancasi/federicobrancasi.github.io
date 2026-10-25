@@ -68,7 +68,7 @@
   --v: -0.04em;
 }
 
-/* VS Code: its icon in gray, keeping its shading, and its name in Segoe UI (Selawik where Segoe UI isn't installed). */
+/* VS Code: its icon in gray, keeping its shading, and its name in Selawik, Microsoft's open-source Segoe UI. */
 .il-vscode {
   white-space: nowrap;
 }
@@ -89,7 +89,7 @@
 
 /* Like the companies' logos, it lights up in its own colors on hover. */
 @media (hover: hover) {
-  html .il-vscode:hover .il-logo img {
+  html[data-site-theme] .il-vscode:hover .il-logo img {
     filter: none;
   }
 
@@ -105,7 +105,7 @@ html[data-site-theme='dark'] .il-vscode .il-logo img {
 .il-vscode-name {
   margin-left: 0.16em;
   transition: color 0.3s;
-  font-family: 'Segoe UI Variable Display', 'Segoe UI', Selawik, system-ui, sans-serif;
+  font-family: Selawik, 'Segoe UI', system-ui, sans-serif;
   font-weight: 600;
   font-size: 0.72em;
   letter-spacing: -0.01em;
