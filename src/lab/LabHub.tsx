@@ -7,6 +7,43 @@ import './hub.css';
 
 const EXPLORATIONS = [
   {
+    id: 'a1',
+    name: 'A1 — Inline logos',
+    kind: 'New · A, centered, with the company logos in the sentence',
+    points: [
+      'The sentence is centered; Microsoft, CERN and ETH Zürich carry their logos, on phones too.',
+      'Work: the badges on the right and what I did in each role on the left (under the badges on phones), then project cards.',
+      'CV: both pages side by side (swiped on phones), Designed / ATS-friendly, downloads, then the CV as text.',
+    ],
+    sample: (
+      <p className="hub-sample hub-sample--a">
+        at <em>Microsoft</em>, <em>CERN</em>
+      </p>
+    ),
+  },
+  {
+    id: 'a2',
+    name: 'A2 — Preview cards',
+    kind: 'New · A, centered, with three cards under the sentence',
+    points: [
+      'Under the sentence, three cards always show what is behind each page: the badges, the films, the CV (swiped on phones).',
+      'Same work page as A1.',
+      'CV: the real PDF on desktop next to its downloads; the pages as images on phones; then the text.',
+    ],
+    sample: <p className="hub-sample hub-sample--h"><span>Work</span><span>Films</span><span>CV</span></p>,
+  },
+  {
+    id: 'a3',
+    name: 'A3 — Tap to reveal',
+    kind: 'New · A, centered; on phones a tapped word opens its picture',
+    points: [
+      'On desktop the picture follows the pointer, as in A. On phones, tapping a word opens its picture under the sentence, with a button to the page.',
+      'Same work page as A1.',
+      'CV: one page at a time like a reader, with arrows or a swipe, and a download bar fixed at the bottom on phones; then the text.',
+    ],
+    sample: <p className="hub-sample hub-sample--j">Tap <em>CERN</em> to see it</p>,
+  },
+  {
     id: 'a',
     name: 'A — Nocturne',
     kind: 'Monochrome editorial · minimal landing',
@@ -123,7 +160,7 @@ const LabHub: React.FC = () => {
           <p className="hub-kicker">branca.si · redesign</p>
           <h1>Explorations</h1>
           <p className="hub-lede">
-            Same content, same badges and films, different sites. A and B are the first round; I to M are new variations on them. Each has a home page, Work, Films and a CV.
+            Same content, same badges and films, different sites. A1–A3 are the newest: A centered and made for phones, sharing a new work page. A and B are the first round; I to M are variations on them. Each has a home page, Work, Films and a CV.
             The Dark · Light choice is shared by all of them. Add <code>?intro</code> to a home page to replay its hello.
           </p>
         </div>

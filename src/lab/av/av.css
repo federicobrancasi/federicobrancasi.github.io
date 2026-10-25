@@ -1,0 +1,505 @@
+/* The A variations (A1–A3): A's monochrome editorial look, shared. Inter for reading, Instrument Serif for the voice,
+   film grain; content centered; phones first. */
+
+html.lab-av {
+  --lab-bg: #0a0a0a;
+  --lab-ink: #f5f4f0;
+  --av-soft: rgb(245 244 240 / 0.7);
+  --av-dim: rgb(245 244 240 / 0.46);
+  --av-faint: rgb(245 244 240 / 0.12);
+  --av-card: rgb(245 244 240 / 0.04);
+  --av-logo: brightness(0) invert(0.96);
+  --lab-grain: 0.05;
+  --lab-grain-blend: screen;
+  --hello-bg: #0a0a0a;
+  --hello-ink: #f5f4f0;
+  --av-m: clamp(18px, 2.8vw, 44px);
+  --av-top: calc(var(--av-m) * 0.6 + env(safe-area-inset-top));
+  --av-serif: 'Instrument Serif', 'Times New Roman', serif;
+}
+
+html.lab-av[data-site-theme='light'] {
+  --lab-bg: #f5f4f0;
+  --lab-ink: #0a0a0a;
+  --av-soft: rgb(10 10 10 / 0.72);
+  --av-dim: rgb(10 10 10 / 0.5);
+  --av-faint: rgb(10 10 10 / 0.1);
+  --av-card: rgb(10 10 10 / 0.035);
+  --av-logo: brightness(0);
+  --lab-grain: 0.06;
+  --lab-grain-blend: multiply;
+  --hello-bg: #f5f4f0;
+  --hello-ink: #0a0a0a;
+}
+
+.av {
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--lab-bg);
+  color: var(--lab-ink);
+  font: 400 15px / 1.6 Inter, system-ui, sans-serif;
+}
+
+.av a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.av p {
+  margin: 0;
+}
+
+.av-dim {
+  color: var(--av-dim);
+}
+
+.av :is(a, button):focus-visible,
+.av-films :is(.av-brand, .av-nav a, .av-mode button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---------------------------------------------------------------- header */
+
+.av-top {
+  position: fixed;
+  z-index: 50;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: var(--av-top) var(--av-m) 16px;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.av-top[data-solid] {
+  background: color-mix(in srgb, var(--lab-bg) 84%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Over the badge wall, the header takes the room's ink. */
+.av-top[data-over] {
+  color: var(--badges-ink, var(--lab-ink));
+  --av-dim: color-mix(in srgb, var(--badges-ink, var(--lab-ink)) 58%, transparent);
+}
+
+.av-brand {
+  font: 600 15px / 1 Inter, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  color: inherit;
+  pointer-events: auto;
+}
+
+.av-nav {
+  display: flex;
+  gap: 20px;
+  pointer-events: auto;
+}
+
+.av-nav a {
+  font: 400 15px / 1 Inter, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  color: var(--av-dim);
+  transition: color 0.2s;
+}
+
+.av-nav a:hover,
+.av-nav a.is-active {
+  color: inherit;
+}
+
+.av-mode {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font: 500 13px / 1 Inter, system-ui, sans-serif;
+  color: var(--av-dim);
+  pointer-events: auto;
+}
+
+.av-mode button {
+  margin: -8px 0;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--av-dim);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.av-mode button:hover,
+.av-mode button[aria-pressed='true'] {
+  color: inherit;
+}
+
+.nocturne.av-films .av-brand {
+  color: var(--ink);
+}
+
+.nocturne.av-films :is(.av-nav a, .av-mode, .av-mode button) {
+  color: var(--dim);
+}
+
+.nocturne.av-films :is(.av-nav a.is-active, .av-nav a:hover, .av-mode button[aria-pressed='true']) {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.av-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 20px var(--av-m) calc(var(--av-m) * 0.8 + env(safe-area-inset-bottom));
+  font-size: 14px;
+}
+
+.av-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.av-socials a {
+  color: var(--av-dim);
+  transition: color 0.2s;
+}
+
+.av-socials a:hover {
+  color: var(--lab-ink);
+}
+
+/* ---------------------------------------------------------------- home: the centered statement */
+
+.av-home {
+  display: flex;
+  flex-direction: column;
+}
+
+.av-home-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120px var(--av-m) 48px;
+  text-align: center;
+}
+
+.av-statement {
+  max-width: 1040px;
+  margin: 0;
+  font-family: var(--av-serif);
+  font-weight: 400;
+  font-size: clamp(34px, 4.7vw, 72px);
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+  color: var(--av-soft);
+  text-wrap: balance;
+  animation: av-rise 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+
+.av .av-statement--second {
+  max-width: 820px;
+  margin-top: clamp(22px, 3.4vh, 40px);
+  font-size: clamp(22px, 2.4vw, 36px);
+  line-height: 1.2;
+  animation-delay: 0.18s;
+}
+
+@keyframes av-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+}
+
+.av-word {
+  color: var(--lab-ink) !important;
+  font-style: italic;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.12em;
+  text-decoration-color: var(--av-faint);
+  transition: text-decoration-color 0.2s;
+}
+
+.av-word:hover {
+  text-decoration-color: currentColor;
+}
+
+.av-follower {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.av-follower[data-shown] {
+  opacity: 1;
+}
+
+.av-follower img {
+  display: block;
+  width: 150px;
+  border-radius: 6px;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.45);
+  transform: rotate(-3deg);
+}
+
+.av-follower img[data-shape='landscape'] {
+  width: 220px;
+}
+
+.av-follower img[data-shape='page'] {
+  width: 190px;
+  border-radius: 2px;
+}
+
+/* ---------------------------------------------------------------- shared type for the CV and work pages */
+
+.av-column {
+  position: relative;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 var(--av-m);
+}
+
+.av-kicker {
+  font-size: 13px;
+  color: var(--av-dim);
+}
+
+.av-h1 {
+  margin: 8px 0 0;
+  font-family: var(--av-serif);
+  font-weight: 400;
+  font-size: clamp(48px, 7vw, 96px);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.av-h2 {
+  margin: 0 0 20px;
+  font-family: var(--av-serif);
+  font-weight: 400;
+  font-size: clamp(36px, 4.4vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+
+.av-h3 {
+  margin: 64px 0 8px;
+  font-family: var(--av-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 28px;
+}
+
+.av-lede {
+  max-width: 640px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--av-soft);
+}
+
+.av-body {
+  margin-top: 6px !important;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--av-soft);
+}
+
+.av-row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 24px;
+  padding: 22px 0;
+  border-top: 1px solid var(--av-faint);
+}
+
+.av-row--tight {
+  padding: 14px 0;
+}
+
+.av-years {
+  padding-top: 3px;
+  font-size: 13px;
+  color: var(--av-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.av-row-title {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.av-row-title em {
+  font-family: var(--av-serif);
+  font-size: 1.3em;
+  font-weight: 400;
+}
+
+.av-row-title a,
+.av-link {
+  text-decoration: underline;
+  text-decoration-color: var(--av-faint);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.2s;
+}
+
+.av-row-title a:hover,
+.av-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.av-row-sub {
+  margin-top: 2px !important;
+  font-size: 14px;
+  color: var(--av-dim);
+}
+
+.av-bullets {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--av-soft);
+}
+
+.av-bullets li + li {
+  margin-top: 5px;
+}
+
+.av-plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 2;
+}
+
+.av-em {
+  font-family: var(--av-serif);
+  font-size: 1.2em;
+  color: var(--lab-ink);
+}
+
+.av-cvtext {
+  padding-top: 96px;
+}
+
+/* Designed · ATS-friendly */
+.av-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--av-faint);
+  border-radius: 999px;
+}
+
+.av-switch button {
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--av-dim);
+  font: 500 14px Inter, system-ui, sans-serif;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.av-switch button[aria-selected='true'] {
+  background: var(--lab-ink);
+  color: var(--lab-bg);
+}
+
+.av-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--lab-ink);
+  border-radius: 999px;
+  background: var(--lab-ink);
+  color: var(--lab-bg) !important;
+  font: 500 14px Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  transition: opacity 0.2s;
+}
+
+.av-button:hover {
+  opacity: 0.85;
+}
+
+.av-button--line {
+  border-color: var(--av-faint);
+  background: none;
+  color: var(--lab-ink) !important;
+}
+
+/* A page of the CV, as paper. */
+.av-paper {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.2),
+    0 24px 60px rgb(0 0 0 / 0.35);
+}
+
+/* ---------------------------------------------------------------- phones */
+
+@media (max-width: 640px) {
+  .av-top {
+    flex-wrap: wrap;
+    gap: 12px 18px;
+  }
+
+  .av-top .av-nav {
+    order: 3;
+    width: 100%;
+  }
+
+  .nocturne.av-films .av-brand {
+    display: none;
+  }
+
+  .av-home-main {
+    padding-top: 130px;
+  }
+
+  .av-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .av-follower {
+    display: none;
+  }
+}

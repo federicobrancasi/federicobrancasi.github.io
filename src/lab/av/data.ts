@@ -1,0 +1,82 @@
+import { useEffect, useState } from 'react';
+import { badgeEntries, type BadgeEntry } from '@/content/badges';
+import { useLabPage } from '../shared';
+
+/** A variation's page: A's look (html.lab-av) plus the variation's own class, and its title. */
+export function useAvPage(variant: string, title: string) {
+  useLabPage(`lab-av lab-${variant}`, title);
+}
+
+/** Matches a media query, live. */
+export function useMedia(query: string): boolean {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const list = window.matchMedia(query);
+    const update = () => setMatches(list.matches);
+    update();
+    list.addEventListener('change', update);
+    return () => list.removeEventListener('change', update);
+  }, [query]);
+  return matches;
+}
+
+/** Whether the visitor can hover (a mouse or trackpad) rather than only tap. */
+export const useCanHover = () => useMedia('(hover: hover) and (pointer: fine)');
+
+export type Picture = { src: string; shape: 'portrait' | 'landscape' | 'page' } | { posters: true };
+
+export function badgePicture(id: BadgeEntry['id']): Picture {
+  const badge = badgeEntries.find((entry) => entry.id === id);
+  return badge?.artwork.kind === 'photo'
+    ? { src: badge.artwork.front, shape: badge.orientation === 'landscape' ? 'landscape' : 'portrait' }
+    : { posters: true };
+}
+
+export const POSTERS: Picture = { posters: true };
+export const CV_PICTURE: Picture = { src: '/cv/professional-1.webp', shape: 'page' };
+
+export interface CvFile {
+  id: 'professional' | 'standard';
+  label: string;
+  note: string;
+  pdf: string;
+  pages: string[];
+  /** Width / height of a page. */
+  ratio: number;
+}
+
+export const CV_FILES: CvFile[] = [
+  {
+    id: 'professional',
+    label: 'Designed',
+    note: 'The one to read',
+    pdf: '/Federico_Brancasi_Resume_Professional.pdf',
+    pages: ['/cv/professional-1.webp', '/cv/professional-2.webp'],
+    ratio: 1400 / 1980,
+  },
+  {
+    id: 'standard',
+    label: 'ATS-friendly',
+    note: 'Plain layout, for application forms',
+    pdf: '/Federico_Brancasi_Resume_Standard.pdf',
+    pages: ['/cv/standard-1.webp', '/cv/standard-2.webp'],
+    ratio: 1400 / 1812,
+  },
+];
+
+/** Each project's one striking fact, shown big on its card; and the order they're shown in. */
+export const PROJECT_HIGHLIGHTS: Record<string, { metric: string; label: string }> = {
+  'enhanced-file-explorer-chrome-extension': { metric: '1,000+', label: 'daily users · 5,000+ installs' },
+  'deep-learning-book-and-visual-study-guide': { metric: '200+', label: 'custom illustrations · 100+ GitHub stars' },
+  'quantdiff-mixed-precision-framework': { metric: '4 · 8 · 16', label: 'bits, chosen layer by layer' },
+  'deepquant-quantization-framework': { metric: 'Int-only', label: 'models for chips without floating point' },
+  'neural-anomaly-metric': { metric: 'Per image', label: 'quality scores, beyond FID and CLIP' },
+};
+
+export const PROJECT_ORDER = [
+  'enhanced-file-explorer-chrome-extension',
+  'deep-learning-book-and-visual-study-guide',
+  'quantdiff-mixed-precision-framework',
+  'deepquant-quantization-framework',
+  'neural-anomaly-metric',
+];

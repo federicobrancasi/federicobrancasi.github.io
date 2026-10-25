@@ -23,8 +23,9 @@ export const loadLabFonts = createFontLoader(
 export function useLabPage(htmlClass: string, title: string) {
   useLayoutEffect(() => {
     const root = document.documentElement;
-    root.classList.add('lab', htmlClass);
-    return () => root.classList.remove('lab', htmlClass);
+    const classes = ['lab', ...htmlClass.split(' ')];
+    root.classList.add(...classes);
+    return () => root.classList.remove(...classes);
   }, [htmlClass]);
 
   useEffect(() => {

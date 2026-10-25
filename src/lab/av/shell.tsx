@@ -1,0 +1,239 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
+import { FilmsScene } from '@/components/movies/FilmsScene';
+import { PERSONAL_INFO, SOCIAL_LINKS } from '@/constants';
+import {
+  achievementHighlights,
+  certificationEntries,
+  educationEntries,
+  experienceEntries,
+  languageEntries,
+  projectEntries,
+  resumeSkillGroups,
+} from '@/content/profile';
+import { useSiteTheme } from '@/lib/theme';
+import { shortPeriod, useZurichTime, yearSpan } from '../shared';
+import { CV_FILES, useAvPage, type CvFile, type Picture } from './data';
+import '../lab.css';
+import './av.css';
+
+export const ThemeSwitch: React.FC = () => {
+  const [theme, setTheme] = useSiteTheme();
+  return (
+    <div className="av-mode" role="group" aria-label="Color mode">
+      {(['dark', 'light'] as const).map((mode, index) => (
+        <React.Fragment key={mode}>
+          {index > 0 && <span aria-hidden="true">·</span>}
+          <button type="button" aria-pressed={theme === mode} onClick={() => setTheme(mode)}>
+            {mode === 'dark' ? 'Dark' : 'Light'}
+          </button>
+        </React.Fragment>
+      ))}
+    </div>
+  );
+};
+
+/** Name, the three pages and Dark · Light, as on the films page. */
+export const HeaderItems: React.FC<{ base: string }> = ({ base }) => (
+  <>
+    <Link to={base} className="av-brand">
+      Federico Brancasi
+    </Link>
+    <nav className="av-nav" aria-label="Pages">
+      {[
+        ['work', 'Work'],
+        ['films', 'Films'],
+        ['cv', 'CV'],
+      ].map(([path, label]) => (
+        <NavLink key={path} to={`${base}/${path}`} className={({ isActive }) => (isActive ? 'is-active' : undefined)}>
+          {label}
+        </NavLink>
+      ))}
+    </nav>
+    <ThemeSwitch />
+  </>
+);
+
+export const Header: React.FC<{ base: string; solid?: boolean; over?: boolean }> = ({ base, solid, over }) => (
+  <header className="av-top" data-solid={solid || undefined} data-over={over || undefined}>
+    <HeaderItems base={base} />
+  </header>
+);
+
+export const Socials: React.FC = () => (
+  <ul className="av-socials">
+    {SOCIAL_LINKS.map((link) => (
+      <li key={link.name}>
+        <a href={link.url} target={link.url.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer">
+          {link.name}
+        </a>
+      </li>
+    ))}
+  </ul>
+);
+
+export const Footer: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
+  const time = useZurichTime();
+  return (
+    <footer className="av-foot">
+      <p>
+        Zürich <span className="av-dim">{time}</span>
+      </p>
+      <Socials />
+      {children}
+    </footer>
+  );
+};
+
+// ------------------------------------------------------------------ pictures for the home page
+
+/** The picture that follows the pointer while a linked word is hovered (desktop only). */
+export const Follower: React.FC<{ picture: Picture | null; posters: string[] }> = ({ picture, posters }) => {
+  const element = useRef<HTMLDivElement>(null);
+  const [poster, setPoster] = useState(0);
+  useEffect(() => {
+    const move = (event: PointerEvent) => {
+      element.current?.style.setProperty('transform', `translate(${event.clientX + 24}px, ${event.clientY - 40}px)`);
+    };
+    window.addEventListener('pointermove', move);
+    return () => window.removeEventListener('pointermove', move);
+  }, []);
+  const cycling = Boolean(picture && 'posters' in picture);
+  useEffect(() => {
+    if (!cycling) return;
+    const timer = window.setInterval(() => setPoster((value) => (value + 1) % posters.length), 260);
+    return () => window.clearInterval(timer);
+  }, [cycling, posters.length]);
+  const src = picture && 'src' in picture ? picture.src : posters[poster];
+  const shape = picture && 'shape' in picture ? picture.shape : 'portrait';
+  return (
+    <div ref={element} className="av-follower" data-shown={Boolean(picture) || undefined} aria-hidden="true">
+      <img src={src} alt="" data-shape={shape} />
+    </div>
+  );
+};
+
+// ------------------------------------------------------------------ films
+
+export const AvFilms: React.FC<{ variant: string; base: string }> = ({ variant, base }) => {
+  useAvPage(variant, 'Films | Federico Brancasi');
+  return <FilmsScene className="av-films" header={<HeaderItems base={base} />} />;
+};
+
+// ------------------------------------------------------------------ cv
+
+/** Designed · ATS-friendly, as a small segmented switch. */
+export const CvSwitch: React.FC<{ value: CvFile['id']; onChange: (id: CvFile['id']) => void }> = ({ value, onChange }) => (
+  <div className="av-switch" role="tablist" aria-label="Version">
+    {CV_FILES.map((file) => (
+      <button key={file.id} type="button" role="tab" aria-selected={value === file.id} onClick={() => onChange(file.id)}>
+        {file.label}
+      </button>
+    ))}
+  </div>
+);
+
+/** The CV as text, under the PDF: readable on any screen and by search engines. */
+export const CvText: React.FC = () => (
+  <section className="av-cvtext" aria-labelledby="av-cvtext-title">
+    <h2 id="av-cvtext-title" className="av-h2">
+      The CV, as text
+    </h2>
+    <p className="av-lede">{PERSONAL_INFO.description}</p>
+
+    <h3 className="av-h3">Experience</h3>
+    {experienceEntries.map((entry) => (
+      <div key={entry.company} className="av-row">
+        <p className="av-years">{yearSpan(entry.period, '—')}</p>
+        <div>
+          <p className="av-row-title">
+            {entry.role}, <em>{entry.company}</em>
+          </p>
+          <p className="av-row-sub">
+            {entry.location} · {shortPeriod(entry.period)}
+          </p>
+          <ul className="av-bullets">
+            {entry.summary.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    ))}
+
+    <h3 className="av-h3">Education</h3>
+    {educationEntries.map((entry) => (
+      <div key={`${entry.institution}-${entry.degree}`} className="av-row av-row--tight">
+        <p className="av-years">{yearSpan(entry.period, '—')}</p>
+        <div>
+          <p className="av-row-title">
+            {entry.degree}, <em>{entry.institution}</em>
+          </p>
+          <p className="av-row-sub">{entry.location}</p>
+        </div>
+      </div>
+    ))}
+
+    <h3 className="av-h3">Projects</h3>
+    {projectEntries.map((project) => (
+      <div key={project.slug} className="av-row av-row--tight">
+        <p className="av-years">{yearSpan(project.period.replace(/[A-Za-z]+ (\d{4})/g, '$1'), '—')}</p>
+        <div>
+          <p className="av-row-title">
+            {project.links?.[0] ? (
+              <a href={project.links[0].url} target="_blank" rel="noopener noreferrer">
+                {project.title}
+              </a>
+            ) : (
+              project.title
+            )}
+          </p>
+          <p className="av-body">{project.summary}</p>
+        </div>
+      </div>
+    ))}
+
+    <h3 className="av-h3">Awards</h3>
+    {achievementHighlights.map((entry) => (
+      <div key={entry.title} className="av-row av-row--tight">
+        <p className="av-years" />
+        <div>
+          <p className="av-row-title">
+            {entry.url ? (
+              <a href={entry.url} target="_blank" rel="noopener noreferrer">
+                {entry.title}
+              </a>
+            ) : (
+              entry.title
+            )}
+          </p>
+          <p className="av-body">{entry.description}</p>
+        </div>
+      </div>
+    ))}
+
+    <h3 className="av-h3">Certifications</h3>
+    <ul className="av-plain">
+      {certificationEntries.map((entry) => (
+        <li key={entry.title}>
+          {entry.title}{' '}
+          <span className="av-dim">
+            · {entry.issuer}
+            {entry.issued ? `, ${entry.issued}` : ''}
+          </span>
+        </li>
+      ))}
+    </ul>
+
+    <h3 className="av-h3">Skills</h3>
+    {resumeSkillGroups.map((group) => (
+      <p key={group.title} className="av-body">
+        <em className="av-em">{group.title}.</em> {group.items.join(', ')}.
+      </p>
+    ))}
+    <p className="av-body">
+      <em className="av-em">Languages.</em>{' '}
+      {languageEntries.map((entry) => `${entry.language} (${entry.level.toLowerCase()})`).join(', ')}.
+    </p>
+  </section>
+);
