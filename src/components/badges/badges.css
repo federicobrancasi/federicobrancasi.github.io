@@ -1,6 +1,7 @@
 /*
- * Experimental /badges page. Everything is scoped to .badges-page or the html.badges-snap class it toggles. The page
- * also sets data-badges-theme (dark or light) and --badges-room (the room's wall color) on html.
+ * The badge wall (BadgeScene.tsx). Everything is scoped to .badges-page or the html classes it toggles: badges-room
+ * while it's up, and badges-snap while it scrolls one badge at a time. It also sets data-badges-theme (dark or light)
+ * and --badges-room (the room's wall color) on html.
  */
 
 /*
@@ -13,20 +14,28 @@
   initial-value: #1e1e1e;
 }
 
-html.badges-snap {
+html.badges-room {
   --badges-fade: 0.6s ease;
-  scroll-snap-type: y mandatory;
   background: var(--badges-room, #1e1e1e);
   transition: --badges-room var(--badges-fade);
 }
 
-html.badges-snap body {
+html.badges-room body {
   background: var(--badges-room, #1e1e1e);
 }
 
 /* The portfolio's animated dark backdrop would show through during overscroll. */
-html.badges-snap body::before {
+html.badges-room body::before {
   display: none;
+}
+
+html.badges-snap {
+  scroll-snap-type: y mandatory;
+}
+
+/* When the page goes on below the wall, snapping only helps near the badges' stages instead of holding on to them. */
+html.badges-snap.badges-snap--loose {
+  scroll-snap-type: y proximity;
 }
 
 .badges-page {
@@ -495,7 +504,7 @@ html[data-badges-theme='dark'] .badges-gizmo {
     animation: none;
   }
 
-  html.badges-snap {
+  html.badges-room {
     --badges-fade: 0s;
   }
 }

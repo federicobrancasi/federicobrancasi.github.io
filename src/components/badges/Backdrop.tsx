@@ -4,7 +4,7 @@ import { computeLayout } from './layout';
 
 interface BackdropProps {
   badges: BadgeEntry[];
-  /** The badge whose room shows: the newest hanging one, or the one touched last (see roomIndex in Badges.tsx). */
+  /** The badge whose room shows: the newest hanging one, or the one touched last (see roomIndex in BadgeScene.tsx). */
   roomIndex: number;
   theme: BadgeTheme;
 }

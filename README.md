@@ -76,10 +76,20 @@ An unlisted, `noindex` page where real ID badges hang on 3D lanyards (React Thre
 - Badges without a photo use a generated "specimen" card. To add a photo, run it through `scripts/badges/process-badge-photo.sh` (straightens the card, evens out the lighting, covers sensitive numbers, strips all metadata including GPS), save it to `public/badges/`, and switch the entry's `artwork` to `photo`.
 - `scripts/badges/build-badges.sh --microsoft … --cern-front … --cern-back … --eth-front … --eth-back …` rebuilds every card texture from the original photos and shows the redactions used for each.
 - The logos are the organizations' official SVG files, downloaded from their websites (Microsoft's sign-in page, home.cern and ethz.ch; the URLs and their checksums are in `scripts/badges/logos.sh`). `scripts/badges/build-backdrop.sh` saves them for the big logos behind the badges (`logo-*.svg`), and `scripts/badges/build-lanyards.sh` prints them on the woven straps (`lanyard-*.webp`).
-- Behind the badges is a room in the newest badge's brand color, with its logo big on the wall. Touching a badge (clicking, tapping or grabbing it) brings up that badge's room instead, until a badge drops in or leaves; with the `BG: FIXED · FOLLOW` switch on `FIXED`, the room always stays the newest badge's. The page starts in dark mode, and a `DARK · LIGHT` switch changes it for the visit; both switches are in the top-right corner (at the bottom on phones). Each badge's room colors are under `backdrop` in `src/content/badges.ts`.
+- Behind the badges is a room in the newest badge's brand color, with its logo big on the wall. Touching a badge (clicking, tapping or grabbing it) brings up that badge's room instead, until a badge drops in or leaves; with the `BG: FIXED · FOLLOW` switch on `FIXED`, the room always stays the newest badge's. The page follows the site-wide dark or light choice (`src/lib/theme.ts`: dark until the visitor picks light, then remembered), which its `DARK · LIGHT` switch changes; both switches are in the top-right corner (at the bottom on phones). Each badge's room colors are under `backdrop` in `src/content/badges.ts`.
 - The lanyards are modeled on a real CERN one: a side-release buckle, the strap sewn around a D-ring, and a swivel lobster clasp on a split ring through the sleeve. Sizes are in `src/components/badges/dimensions.ts`; the print layout in `build-lanyards.sh` depends on them.
 - On phones and narrow windows the badges overlap and hang as a carousel: one badge in the middle, in front of the others (the newest, as it drops in), and touching a badge at a side swaps it into the middle. With two badges, the one touched last is drawn in front. Overlapping badges hang at different depths and pass through each other instead of knocking, and taps on a clear sleeve go to the card that shows through it.
 - Before publishing, add `badges` to `scripts/generate-route-entrypoints.mjs`, and check the organizations' policies on showing their badges and logos (the straps and the backdrop reproduce the CERN, Microsoft and ETH logos too).
+
+## 🧪 Redesign explorations (`/lab`)
+
+Unlisted, `noindex` design explorations for the redesign: three small sites with the same content, each with a home page, Work, Films and a CV, at `/lab/a`, `/lab/b` and `/lab/c`, with an index at `/lab`. They only need to work in development and preview (no route entrypoints).
+
+- **A, Nocturne** (`src/lab/a`): the films page's monochrome editorial look everywhere; the home page is one sentence whose words are the links.
+- **B, Technical drawing** (`src/lab/b`): the badge overlay's mono, grid and figure numbers everywhere; the home page is a drawing sheet with three figures, and the CV is a spec sheet.
+- **C, Cinematic** (`src/lab/c`): the home page is the badge wall in letterbox bars; touching a badge opens its role and projects.
+
+They share the badge wall (`src/components/badges/BadgeScene.tsx`: one badge per scroll or all at once, with or without the technical overlay), the films page (`src/components/movies/FilmsScene.tsx`, with a slot for a design's own header), the site-wide theme (`src/lib/theme.ts`) and the hello intro (`src/components/intro`). `/badges` and `/movies-preview` are built from the same two scenes. Add `?intro` to a home page to replay its hello.
 
 ## 📝 License
 

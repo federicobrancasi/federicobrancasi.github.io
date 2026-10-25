@@ -28,7 +28,7 @@ import { TAU, easeInOut, f2, layout, lerp, prefersReducedMotion, span, type Layo
 // tray falls away into the dark around it. In the dark the eye sees no colour, so the films out there stand grey and
 // dim: each one comes up in colour only as it passes under the light, and the one you point at lights up as if a torch
 // were on it. Opening a film starts the projector: the trailer fades up out of the black and its colour spills onto
-// the page. By day (the Light switch, or ?theme=light) it's the same tray in the badges' light, and away from the gate
+// the page. By day (the site's Light switch) it's the same tray in the badges' light, and away from the gate
 // everything fades into the page as into a haze, where by night it falls into the dark.
 
 export type Theme = 'dark' | 'light';
@@ -274,24 +274,35 @@ interface Dressed {
 
 type PartName = 'edge' | 'wall' | 'rib' | 'tab';
 
-/**
- * Mounts the films page in `root`, which holds its markup (see MoviesPreview). Returns what takes it down again:
- * every listener, timer, texture and the WebGL context go with it.
- */
-export function mountNocturne(root: HTMLElement, options: { theme: Theme }): () => void {
+export interface NocturneOptions {
+  theme: Theme;
+  /** Called when a Dark · Light button inside the page (`.mode button`) is pressed; the page changes on setTheme. */
+  onThemeChange?: (theme: Theme) => void;
+}
+
+export interface NocturneHandle {
+  /** Puts the page in the site's dark or light, with a cross-fade. */
+  setTheme: (theme: Theme) => void;
+  /** Takes the page down: every listener, timer, texture and the WebGL context go with it. */
+  dispose: () => void;
+}
+
+/** Mounts the films page in `root`, which holds its markup (see FilmsScene). */
+export function mountNocturne(root: HTMLElement, options: NocturneOptions): NocturneHandle {
   const scope = createScope(root);
+  let setTheme: (theme: Theme) => void;
   try {
-    build(scope, options.theme);
+    setTheme = build(scope, options);
   } catch (error) {
     scope.dispose();
     throw error;
   }
-  return () => scope.dispose();
+  return { setTheme, dispose: () => scope.dispose() };
 }
 
-function build(scope: Scope, initialTheme: Theme) {
+function build(scope: Scope, options: NocturneOptions): (theme: Theme) => void {
   const { root, signal, $ } = scope;
-  let theme = initialTheme;
+  let theme = options.theme;
 
   const layer = createLayer(scope, { fov: () => KNOBS[layout()].fov, zIndex: 2, environment: 0.35 });
   const ambient = new THREE.AmbientLight(0xffffff, 0.5);
@@ -629,19 +640,12 @@ function build(scope: Scope, initialTheme: Theme) {
     }
   };
 
-  // Dark or light, as on the badges. The choice is kept in the address (?theme=light), so a reload or a link keeps it.
+  // Dark or light: the site's choice (see src/lib/theme.ts). The page's own buttons only report a press.
   const modes = [...root.querySelectorAll<HTMLButtonElement>('.mode button')];
   const setTheme = (next: Theme) => {
-    if (next === theme) {
+    if (next === theme || signal.aborted) {
       return;
     }
-    const url = new URL(location.href);
-    if (next === 'light') {
-      url.searchParams.set('theme', 'light');
-    } else {
-      url.searchParams.delete('theme');
-    }
-    history.replaceState(history.state, '', url);
     const swap = () => {
       theme = next;
       root.dataset.theme = next;
@@ -659,6 +663,18 @@ function build(scope: Scope, initialTheme: Theme) {
     }
   };
   for (const button of modes) {
-    button.addEventListener('click', () => setTheme(button.dataset.mode === 'light' ? 'light' : 'dark'), { signal });
+    button.addEventListener(
+      'click',
+      () => {
+        const next = button.dataset.mode === 'light' ? 'light' : 'dark';
+        if (options.onThemeChange) {
+          options.onThemeChange(next);
+        } else {
+          setTheme(next);
+        }
+      },
+      { signal },
+    );
   }
+  return setTheme;
 }

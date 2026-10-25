@@ -1,0 +1,156 @@
+/* The hello before the home page (HelloIntro.tsx). Each design sets --hello-bg and --hello-ink on html. */
+
+.hello-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--hello-bg, #0a0a0a);
+  color: var(--hello-ink, #f5f4f0);
+  cursor: pointer;
+}
+
+.hello-script {
+  width: min(56vw, 420px);
+  height: auto;
+}
+
+/* ---- curtain: the hello on black, then the black opens like a letterbox. */
+.hello-intro--curtain {
+  background: transparent;
+}
+
+.hello-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background: var(--hello-bg, #000);
+  transition: transform 0.85s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.hello-bar--top {
+  top: 0;
+}
+
+.hello-bar--bottom {
+  bottom: 0;
+}
+
+.hello-intro--curtain[data-phase='open'] .hello-bar--top {
+  transform: translateY(-100%);
+}
+
+.hello-intro--curtain[data-phase='open'] .hello-bar--bottom {
+  transform: translateY(100%);
+}
+
+.hello-intro--curtain .hello-script {
+  position: relative;
+}
+
+/* ---- typed: mono, a block cursor, and crosshairs drawing in at the corners. */
+.hello-typed {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+}
+
+.hello-typed-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5ch;
+  margin: 0;
+  font-size: clamp(32px, 6vw, 64px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.hello-typed-prompt {
+  opacity: 0.35;
+}
+
+.hello-typed-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.95em;
+  margin-left: 0.05em;
+  background: currentColor;
+  animation: hello-blink 0.9s steps(1) infinite;
+}
+
+@keyframes hello-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.hello-typed-meta {
+  position: absolute;
+  bottom: 40px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  opacity: 0.5;
+}
+
+.hello-cross {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  animation: hello-cross-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.hello-cross::before,
+.hello-cross::after {
+  content: '';
+  position: absolute;
+  background: currentColor;
+}
+
+.hello-cross::before {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+}
+
+.hello-cross::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+}
+
+.hello-cross--tl {
+  top: 28px;
+  left: 28px;
+}
+
+.hello-cross--tr {
+  top: 28px;
+  right: 28px;
+}
+
+.hello-cross--bl {
+  bottom: 28px;
+  left: 28px;
+}
+
+.hello-cross--br {
+  bottom: 28px;
+  right: 28px;
+}
+
+@keyframes hello-cross-in {
+  from {
+    opacity: 0;
+    transform: scale(4) rotate(45deg);
+  }
+}

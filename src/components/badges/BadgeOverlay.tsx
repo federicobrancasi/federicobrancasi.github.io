@@ -7,10 +7,13 @@ interface BadgeOverlayProps {
   badges: BadgeEntry[];
   focusIndex: number;
   activeCount: number;
+  /** Whether scrolling drops in the next badge (otherwise they all hang at once). */
+  scrolling: boolean;
   telemetry: MutableRefObject<BadgeTelemetry>;
   coarsePointer: boolean;
   theme: BadgeTheme;
-  onThemeChange: (theme: BadgeTheme) => void;
+  /** Without it there's no Dark · Light switch here: the page's header has one. */
+  onThemeChange?: (theme: BadgeTheme) => void;
   roomMode: BadgeRoomMode;
   onRoomModeChange: (mode: BadgeRoomMode) => void;
 }
@@ -64,6 +67,7 @@ export const BadgeOverlay: React.FC<BadgeOverlayProps> = ({
   badges,
   focusIndex,
   activeCount,
+  scrolling,
   telemetry,
   coarsePointer,
   theme,
@@ -122,26 +126,28 @@ export const BadgeOverlay: React.FC<BadgeOverlayProps> = ({
     animate: { opacity: 1, y: 0 },
     transition: { duration: 0.14, ease: 'easeOut' as const },
   };
-  const hasMore = activeCount < badges.length;
+  const hasMore = scrolling && activeCount < badges.length;
 
   const switches = (
     <div className="badges-switches">
-      <div className="badges-mode" role="group" aria-label="Color mode">
-        {THEMES.map((mode, index) => (
-          <React.Fragment key={mode}>
-            {index > 0 && <span aria-hidden="true">·</span>}
-            <button
-              type="button"
-              className="badges-mode-option"
-              aria-pressed={theme === mode}
-              onClick={() => onThemeChange(mode)}
-            >
-              {mode.toUpperCase()}
-            </button>
-          </React.Fragment>
-        ))}
-      </div>
-      {phone && <span aria-hidden="true">/</span>}
+      {onThemeChange && (
+        <div className="badges-mode" role="group" aria-label="Color mode">
+          {THEMES.map((mode, index) => (
+            <React.Fragment key={mode}>
+              {index > 0 && <span aria-hidden="true">·</span>}
+              <button
+                type="button"
+                className="badges-mode-option"
+                aria-pressed={theme === mode}
+                onClick={() => onThemeChange(mode)}
+              >
+                {mode.toUpperCase()}
+              </button>
+            </React.Fragment>
+          ))}
+        </div>
+      )}
+      {phone && onThemeChange && <span aria-hidden="true">/</span>}
       <div className="badges-mode" role="group" aria-label="Background">
         <span className="badges-mode-label" aria-hidden="true">
           BG:

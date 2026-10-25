@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ROUTES } from '@/constants';
+import { getSiteTheme } from '@/lib/theme';
 import Index from "./pages/Index";
 import About from "./pages/About";
 import Resume from "./pages/Resume";
@@ -20,9 +21,19 @@ const MoviesPreview = lazy(() => import('./pages/MoviesPreview'));
 
 /** The 3D films page's own dark or light, while its code loads. */
 const MoviesPreviewLoading: React.FC = () => {
-  const light = new URLSearchParams(window.location.search).get('theme') === 'light';
+  const light = getSiteTheme() === 'light';
   return <div className={light ? 'min-h-screen bg-[#f5f4f0]' : 'min-h-screen bg-[#0a0a0a]'} />;
 };
+
+// Design explorations for the redesign, unlisted: each is a small site of its own (see src/lab).
+const LabHub = lazy(() => import('./lab/LabHub'));
+const LabA = lazy(() => import('./lab/a'));
+const LabB = lazy(() => import('./lab/b'));
+const LabC = lazy(() => import('./lab/c'));
+
+const LabLoading: React.FC = () => (
+  <div className={getSiteTheme() === 'light' ? 'min-h-screen bg-[#f5f4f0]' : 'min-h-screen bg-[#0a0a0a]'} />
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -61,6 +72,10 @@ const App: React.FC = () => (
               </Suspense>
             }
           />
+          <Route path="/lab" element={<Suspense fallback={<LabLoading />}><LabHub /></Suspense>} />
+          <Route path="/lab/a/*" element={<Suspense fallback={<LabLoading />}><LabA /></Suspense>} />
+          <Route path="/lab/b/*" element={<Suspense fallback={<LabLoading />}><LabB /></Suspense>} />
+          <Route path="/lab/c/*" element={<Suspense fallback={<LabLoading />}><LabC /></Suspense>} />
           <Route path="/simple" element={<SimpleTest />} />
           <Route path="/test" element={<NotFound />} />
           <Route path="*" element={<NotFound />} />

@@ -1,0 +1,334 @@
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { MotionConfig, useReducedMotion } from 'motion/react';
+import { badgeEntries, type BadgeEntry, type BadgeTheme } from '@/content/badges';
+import { useSiteTheme } from '@/lib/theme';
+import BadgeWall from './BadgeWall';
+import { Backdrop } from './Backdrop';
+import { BadgeFallback } from './BadgeFallback';
+import { BadgeOverlay, type BadgeRoomMode } from './BadgeOverlay';
+import { loadBadgeFonts } from './fonts';
+import { touchBadge, type Arrangement } from './layout';
+import type { BadgeTelemetry } from './Lanyard';
+import { createWheelIntent } from './wheelIntent';
+import './badges.css';
+
+/** When several stages change at once (keyboard End, scrollbar drag), badges still move one after another. */
+const STAGGER_MS = 140;
+
+function supportsWebGL(): boolean {
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
+interface SceneBoundaryProps {
+  fallback: React.ReactNode;
+  children: React.ReactNode;
+}
+
+/** Falls back to the static badges if WebGL or the physics engine fails at runtime. */
+class SceneBoundary extends React.Component<SceneBoundaryProps, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+/**
+ * The color mode and the room's wall color go on the html element: the labels' backings and the page around the
+ * wall (seen when overscrolling) use them too. Set before paint, so the page never shows another color first.
+ */
+function useRoomChrome(theme: BadgeTheme, wall: string, snap: 'none' | 'strict' | 'loose') {
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.dataset.badgesTheme = theme;
+    root.style.setProperty('--badges-room', wall);
+  }, [theme, wall]);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const classes = ['badges-room'];
+    if (snap !== 'none') {
+      classes.push('badges-snap');
+    }
+    if (snap === 'loose') {
+      classes.push('badges-snap--loose');
+    }
+    root.classList.add(...classes);
+    return () => {
+      root.classList.remove(...classes);
+      delete root.dataset.badgesTheme;
+      root.style.removeProperty('--badges-room');
+    };
+  }, [snap]);
+}
+
+/** Height of one scroll stage, fractional so it matches the CSS snap positions exactly. */
+function stageHeight(firstStep: React.RefObject<HTMLElement>): number {
+  return Math.max(firstStep.current?.getBoundingClientRect().height || window.innerHeight, 1);
+}
+
+/**
+ * Snap scrolling alone can skip a stage on a fast trackpad flick, so the wheel moves exactly one stage per
+ * scroll intent, immediately, including a new swipe while the previous one's momentum is still coming in
+ * (see wheelIntent.ts). It jumps straight to the stage's position: everything visible is in a sticky
+ * viewport, so a smooth scroll would only delay the badges. Keyboard, scrollbar and touch stay native.
+ *
+ * With `continueBelow`, scrolling down from the last badge carries on into the page under the wall, and once
+ * there the wheel is the browser's own until the page is back at the last badge.
+ */
+function useWheelStepper(stepCount: number, firstStep: React.RefObject<HTMLElement>, enabled: boolean, continueBelow: boolean) {
+  useEffect(() => {
+    if (!enabled) {
+      return;
+    }
+    const intent = createWheelIntent();
+
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
+        return;
+      }
+      const height = stageHeight(firstStep);
+      const last = stepCount - 1;
+      if (continueBelow && window.scrollY > last * height + 1) {
+        return;
+      }
+      event.preventDefault();
+      const direction = intent(event);
+      if (direction === 0) {
+        return;
+      }
+      const current = Math.round(window.scrollY / height);
+      if (continueBelow && current >= last && direction > 0) {
+        window.scrollTo({ top: last * height + height * 0.6, behavior: 'smooth' });
+        return;
+      }
+      const target = Math.min(last, Math.max(0, current + direction));
+      if (target !== current) {
+        window.scrollTo({ top: target * height, behavior: 'instant' });
+      }
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: false });
+    return () => window.removeEventListener('wheel', onWheel);
+  }, [stepCount, firstStep, enabled, continueBelow]);
+}
+
+export interface BadgeSceneProps {
+  /**
+   * `scroll`: one badge on load, and each scroll drops in the next (the page is as tall as the stages).
+   * `all`: one screen; every badge drops in on load, one after another.
+   */
+  layout?: 'scroll' | 'all';
+  /** The technical-drawing labels round the wall (BadgeOverlay), or none for a design that brings its own. */
+  overlay?: 'technical' | 'none';
+  /** Whether the overlay has its own Dark · Light switch; off when the page's header has one. */
+  themeSwitch?: boolean;
+  /** The big name behind the lanyards. */
+  name?: string | null;
+  /** The name is the page's heading unless the page has its own. */
+  nameAs?: 'h1' | 'p';
+  /** In `scroll` layout: the page goes on below the wall, so scrolling past the last badge isn't held back. */
+  continueBelow?: boolean;
+  /** Called when a badge is touched (clicked, tapped or grabbed). */
+  onTouch?: (badge: BadgeEntry, index: number) => void;
+  /** Called when the badge in focus changes (the newest, or the one hovered or grabbed). */
+  onFocusChange?: (badge: BadgeEntry, index: number) => void;
+  /** Extra content over the wall, inside its viewport (a design's own labels). */
+  children?: React.ReactNode;
+  className?: string;
+}
+
+/** The badges on their lanyards, in the room of the newest one (or the one touched last), in the site's theme. */
+export const BadgeScene: React.FC<BadgeSceneProps> = ({
+  layout = 'scroll',
+  overlay = 'technical',
+  themeSwitch = true,
+  name = 'Federico Brancasi',
+  nameAs: Name = 'h1',
+  continueBelow = false,
+  onTouch: onTouchProp,
+  onFocusChange,
+  children,
+  className,
+}) => {
+  const scrolling = layout === 'scroll';
+  const reducedMotion = useReducedMotion() ?? false;
+  const [webgl] = useState(supportsWebGL);
+  const [coarsePointer] = useState(() => window.matchMedia('(pointer: coarse)').matches);
+  const [fontsReady, setFontsReady] = useState(false);
+  const [stage, setStage] = useState(scrolling ? 0 : badgeEntries.length - 1);
+  const [activeCount, setActiveCount] = useState(1);
+  const [focusIndex, setFocusIndex] = useState(0);
+  const [theme, setTheme] = useSiteTheme();
+  // Touching a badge brings up its room, unless the switch in the overlay keeps the room on the newest badge.
+  const [roomMode, setRoomMode] = useState<BadgeRoomMode>('follow');
+  // The badge touched last, since the last one dropped in or left; null when none was.
+  const [touched, setTouched] = useState<number | null>(null);
+  // How touches have arranged the hanging badges, since the last one dropped in or left (see layout.ts).
+  const [arrangement, setArrangement] = useState<Arrangement>(null);
+  const telemetry = useRef<BadgeTelemetry>({ yaw: badgeEntries.map(() => 0), dragging: null });
+  const firstStep = useRef<HTMLDivElement>(null);
+  const lastStep = useRef({ at: -Infinity, direction: 0 });
+  useWheelStepper(badgeEntries.length, firstStep, scrolling, continueBelow);
+  // The room is the newest hanging badge's, so it changes as each badge drops in; when it follows the badges, it's
+  // the one touched last instead, until the next one drops in or leaves.
+  const roomIndex = (roomMode === 'follow' ? touched : null) ?? activeCount - 1;
+  useRoomChrome(
+    theme,
+    badgeEntries[roomIndex].backdrop.rooms[theme].wall,
+    !scrolling ? 'none' : continueBelow ? 'loose' : 'strict',
+  );
+  // A badge touched before the mode changed doesn't bring up its room afterwards.
+  const changeRoomMode = useCallback((mode: BadgeRoomMode) => {
+    setRoomMode(mode);
+    setTouched(null);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadBadgeFonts().then(() => {
+      if (!cancelled) {
+        setFontsReady(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!scrolling) {
+      return;
+    }
+    const update = () => {
+      const next = Math.round(window.scrollY / stageHeight(firstStep));
+      setStage(Math.min(badgeEntries.length - 1, Math.max(0, next)));
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [scrolling]);
+
+  useEffect(() => {
+    const goal = stage + 1;
+    if (activeCount === goal) {
+      return;
+    }
+    const direction = Math.sign(goal - activeCount);
+    const apply = () => {
+      lastStep.current = { at: performance.now(), direction };
+      setActiveCount((count) => count + direction);
+      // A badge dropping in brings its room, and the newest one leaving brings back the one before.
+      setTouched(null);
+      setArrangement(null);
+    };
+    // Turning around always responds at once; only a run of changes in one direction is staggered.
+    const sameDirection = direction === lastStep.current.direction;
+    const wait = reducedMotion || !sameDirection ? 0 : lastStep.current.at + STAGGER_MS - performance.now();
+    if (wait <= 0) {
+      apply();
+      return;
+    }
+    const timer = window.setTimeout(apply, wait);
+    return () => window.clearTimeout(timer);
+  }, [stage, activeCount, reducedMotion]);
+
+  // The newest badge takes the labels; hovering or grabbing another one moves them there.
+  useEffect(() => {
+    setFocusIndex(activeCount - 1);
+  }, [activeCount]);
+
+  const shownFocus = Math.min(focusIndex, activeCount - 1);
+  useEffect(() => {
+    onFocusChange?.(badgeEntries[shownFocus], shownFocus);
+  }, [shownFocus, onFocusChange]);
+
+  const onFocus = useCallback((index: number) => setFocusIndex(index), []);
+  const onTouch = useCallback(
+    (index: number) => {
+      setTouched(index);
+      setArrangement((current) => touchBadge(activeCount, current, index));
+      onTouchProp?.(badgeEntries[index], index);
+    },
+    [activeCount, onTouchProp],
+  );
+  const fallback = <BadgeFallback badges={badgeEntries} activeCount={activeCount} />;
+  const steps = scrolling ? badgeEntries.length : 1;
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className={className ? `badges-page ${className}` : 'badges-page'}>
+        <div className="badges-track" style={{ '--steps': steps } as React.CSSProperties}>
+          <div className="badges-viewport">
+            <Backdrop badges={badgeEntries} roomIndex={roomIndex} theme={theme} />
+            {name && <Name className="badges-name">{name}</Name>}
+            <div className="badges-stage">
+              {!webgl ? (
+                fallback
+              ) : fontsReady ? (
+                <SceneBoundary fallback={fallback}>
+                  <BadgeWall
+                    badges={badgeEntries}
+                    activeCount={activeCount}
+                    reducedMotion={reducedMotion}
+                    telemetry={telemetry}
+                    onFocus={onFocus}
+                    onTouch={onTouch}
+                    arrangement={arrangement}
+                  />
+                </SceneBoundary>
+              ) : (
+                <p className="badges-loading">LOADING ASSEMBLY…</p>
+              )}
+            </div>
+            {overlay === 'technical' && (
+              <BadgeOverlay
+                badges={badgeEntries}
+                focusIndex={shownFocus}
+                activeCount={activeCount}
+                scrolling={scrolling}
+                telemetry={telemetry}
+                coarsePointer={coarsePointer}
+                theme={theme}
+                onThemeChange={themeSwitch ? setTheme : undefined}
+                roomMode={roomMode}
+                onRoomModeChange={changeRoomMode}
+              />
+            )}
+            {children}
+          </div>
+          {scrolling &&
+            badgeEntries.map((badge, index) => (
+              <div
+                key={badge.id}
+                ref={index === 0 ? firstStep : undefined}
+                className="badges-step"
+                style={{ '--step': index } as React.CSSProperties}
+                aria-hidden="true"
+              />
+            ))}
+        </div>
+        <ul className="sr-only">
+          {badgeEntries.map((badge) => (
+            <li key={badge.id}>
+              {`${badge.org}: ${badge.experience.role}, ${badge.experience.location}, ${badge.experience.period}`}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </MotionConfig>
+  );
+};

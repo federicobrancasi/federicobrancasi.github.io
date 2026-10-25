@@ -60,7 +60,7 @@ export interface BadgeEntry {
    * generated from the color and text.
    */
   lanyard: { color: string; textColor: string; text: string; print?: string };
-  /** The big logo and room behind the badges while it's this badge's room (see roomIndex in src/pages/Badges.tsx). */
+  /** The big logo and room behind the badges while it's this badge's room (see roomIndex in src/components/badges/BadgeScene.tsx). */
   backdrop: BadgeBackdrop;
   artwork: BadgeArtwork;
 }
