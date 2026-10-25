@@ -4,7 +4,7 @@ import { Canvas, events, useFrame, useLoader, useThree } from '@react-three/fibe
 import { Physics } from '@react-three/rapier';
 import type { BadgeEntry, BadgeOrientation } from '@/content/badges';
 import { BADGE_DIMENSIONS } from './dimensions';
-import { FOV, computeLayout, placeBadges, type Arrangement, type TapVariation } from './layout';
+import { FOV, computeLayout, placeBadges, type Arrangement } from './layout';
 import { Lanyard, ON_TOP_LAYER, PHYSICS_STEP, type BadgeTelemetry, type LanyardTextures } from './Lanyard';
 import { createHolderTexture, createLanyardTexture, createPlaceholderFront, createSpecBack } from './textures';
 
@@ -17,8 +17,7 @@ export interface BadgeWallProps {
   onFocus: (index: number) => void;
   /** Called when a badge is touched: clicked, tapped or grabbed (see Lanyard). */
   onTouch: (index: number) => void;
-  /** How overlapping badges respond to touches, and how touches have arranged them (see layout.ts). */
-  variation: TapVariation;
+  /** How touches have arranged the hanging badges (see layout.ts). */
   arrangement: Arrangement;
 }
 
@@ -195,20 +194,11 @@ function useLayeredRender(layered: boolean) {
   }, 1);
 }
 
-const Wall: React.FC<BadgeWallProps> = ({
-  badges,
-  activeCount,
-  reducedMotion,
-  telemetry,
-  onFocus,
-  onTouch,
-  variation,
-  arrangement,
-}) => {
+const Wall: React.FC<BadgeWallProps> = ({ badges, activeCount, reducedMotion, telemetry, onFocus, onTouch, arrangement }) => {
   const camera = useThree((state) => state.camera);
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
-  const layout = useMemo(() => computeLayout(width, height, badges, variation), [width, height, badges, variation]);
+  const layout = useMemo(() => computeLayout(width, height, badges), [width, height, badges]);
   const placement = useMemo(() => placeBadges(layout, activeCount, arrangement), [layout, activeCount, arrangement]);
   const textures = useBadgeTextures(badges);
   const environment = useStudioEnvironment();

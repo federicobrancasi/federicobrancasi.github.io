@@ -1,14 +1,12 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { BadgeEntry, BadgeTheme } from '@/content/badges';
-import { computeLayout, type TapVariation } from './layout';
+import { computeLayout } from './layout';
 
 interface BackdropProps {
   badges: BadgeEntry[];
   /** The badge whose room shows: the newest hanging one, or the one touched last (see roomIndex in Badges.tsx). */
   roomIndex: number;
   theme: BadgeTheme;
-  /** The 3D wall's variation (see layout.ts), which changes its layout on narrow screens. */
-  variation: TapVariation;
 }
 
 /**
@@ -17,7 +15,7 @@ interface BackdropProps {
  * backings and the page edges share. The logo is placed and sized in scene units from the 3D wall's layout, so it
  * stays centered behind the sleeves, at the same size next to them, on every screen.
  */
-export const Backdrop: React.FC<BackdropProps> = ({ badges, roomIndex, theme, variation }) => {
+export const Backdrop: React.FC<BackdropProps> = ({ badges, roomIndex, theme }) => {
   const element = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
 
@@ -35,7 +33,7 @@ export const Backdrop: React.FC<BackdropProps> = ({ badges, roomIndex, theme, va
     return () => observer.disconnect();
   }, []);
 
-  const layout = useMemo(() => computeLayout(size.width, size.height, badges, variation), [size, badges, variation]);
+  const layout = useMemo(() => computeLayout(size.width, size.height, badges), [size, badges]);
   const unit = size.height / layout.visibleHeight;
 
   return (
