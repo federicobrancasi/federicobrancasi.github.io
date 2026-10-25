@@ -77,9 +77,25 @@
   display: none;
 }
 
+.il-vscode {
+  cursor: default;
+}
+
 .il-vscode .il-logo img {
   opacity: 1;
   filter: grayscale(1) brightness(0.85) contrast(1.15);
+  transition: filter 0.3s;
+}
+
+/* Like the companies' logos, it lights up in its own colors on hover. */
+@media (hover: hover) {
+  html .il-vscode:hover .il-logo img {
+    filter: none;
+  }
+
+  .il-vscode:hover .il-vscode-name {
+    color: var(--il-vscode, #0065a9);
+  }
 }
 
 html[data-site-theme='dark'] .il-vscode .il-logo img {
@@ -88,6 +104,7 @@ html[data-site-theme='dark'] .il-vscode .il-logo img {
 
 .il-vscode-name {
   margin-left: 0.16em;
+  transition: color 0.3s;
   font-family: 'Segoe UI Variable Display', 'Segoe UI', Selawik, system-ui, sans-serif;
   font-weight: 600;
   font-size: 0.72em;
@@ -140,6 +157,7 @@ html[data-site-theme='dark'] .il-vscode .il-logo img {
 html[data-site-theme='dark'] {
   --il-cern: #6f97ff;
   --il-eth: #7aa3e6;
+  --il-vscode: #3ea6f2;
 }
 
 /* A link that is only a logo is marked by the logo itself; it lifts a little on hover. */
