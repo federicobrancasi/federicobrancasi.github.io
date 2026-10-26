@@ -18,7 +18,7 @@ const EXPLORATIONS = [
     ],
     variations: [
       ['CV', '/cv?v=', ['Single sheet', 'Web CV + PDF card', 'Timeline', 'Cover sheet (default)', 'Compare the versions']],
-      ['CV text', '/cv?t=', ['Timeline', 'Cards', 'Like the PDF', 'Compact']],
+      ['CV text', '/cv?t=', ['Timeline', 'Cards', 'Like the PDF', 'Compact', 'Index', 'Years', 'git log', 'Exhibition']],
       [
         'Projects',
         '/work?p=',
