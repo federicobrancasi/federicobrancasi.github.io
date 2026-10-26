@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { badgeEntries } from '@/content/badges';
 import { PREVIEW_POSTERS } from '../shared';
-import { CV_PICTURE, LOGOS, POSTERS, badgePicture, workPath, type Picture } from './data';
+import { CV_PICTURE, LOGOS, POSTERS, VSCODE_PICTURE, ZURICH_PICTURE, badgePicture, workPath, type Picture } from './data';
 import './inline.css';
 
 /**
@@ -24,10 +24,29 @@ export const InlineLogo: React.FC<{ id: keyof typeof LOGOS; className?: string }
 };
 
 /** VS Code's icon, in gray, and its name in its own typeface (Segoe UI, or Microsoft's open stand-in, Selawik). */
-export const VsCode: React.FC = () => (
-  <span className="il-vscode">
+export const VsCode: React.FC<{ onPicture?: (picture: Picture | null) => void }> = ({ onPicture }) => (
+  <span
+    className="il-vscode"
+    onPointerEnter={(event) => event.pointerType === 'mouse' && onPicture?.(VSCODE_PICTURE)}
+    onPointerLeave={() => onPicture?.(null)}
+  >
     <InlineLogo id="vscode" />
     <span className="il-vscode-name">VS&nbsp;Code</span>
+  </span>
+);
+
+/** A word with a picture by the pointer but no page to go to (Zürich). */
+export const SentencePicture: React.FC<{
+  picture: Picture;
+  onPicture: (picture: Picture | null) => void;
+  children: React.ReactNode;
+}> = ({ picture, onPicture, children }) => (
+  <span
+    className="il-picture"
+    onPointerEnter={(event) => event.pointerType === 'mouse' && onPicture(picture)}
+    onPointerLeave={() => onPicture(null)}
+  >
+    {children}
   </span>
 );
 
@@ -61,10 +80,11 @@ export const PosterFan: React.FC<{ cycle?: boolean; className?: string }> = ({ c
   );
 };
 
-/** The CV's first page, small, as paper. */
+/** Both CVs' first pages, small, as two sheets of paper. */
 export const CvThumb: React.FC<{ className?: string }> = ({ className }) => (
   <span className={className ? `il-cv ${className}` : 'il-cv'} aria-hidden="true">
-    <img src="/cv/professional-1.webp" alt="" />
+    <img src="/cv/professional-1-700w.webp" alt="" />
+    <img src="/cv/standard-1-700w.webp" alt="" />
   </span>
 );
 
@@ -120,7 +140,11 @@ export const Sentence: React.FC<{
       <SentenceLink to={workPath(base, 'microsoft')} picture={badgePicture('microsoft')} onPicture={onPicture} label="Microsoft">
         <InlineLogo id="microsoft" />
       </SentenceLink>{' '}
-      in Zürich, working on AI in <VsCode />. Before that, machine learning research at{' '}
+      in{' '}
+      <SentencePicture picture={ZURICH_PICTURE} onPicture={onPicture}>
+        Zürich
+      </SentencePicture>
+      , working on AI in <VsCode onPicture={onPicture} />. Before that, machine learning research at{' '}
       <SentenceLink to={workPath(base, 'cern')} picture={badgePicture('cern')} onPicture={onPicture} label="CERN">
         <InlineLogo id="cern" />
         <span className="il-cern-name" aria-hidden="true">

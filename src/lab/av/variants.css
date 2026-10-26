@@ -12,6 +12,11 @@
   font: 500 12.5px Inter, system-ui, sans-serif;
 }
 
+/* A second switcher on the same page sits above the first. */
+.avv.avv--second {
+  bottom: calc(var(--avv-bottom) + 50px);
+}
+
 /* Pages with a bar fixed at the bottom: above it. */
 html:has(.cv1-bar) .avv {
   --avv-bottom: calc(84px + env(safe-area-inset-bottom));
@@ -113,6 +118,18 @@ html:has(.cv1-bar) .avv {
 
   .avv[data-open] .avv-row {
     display: flex;
+  }
+
+  /* Folded, the two pills sit side by side. */
+  .avv.avv--second {
+    bottom: var(--avv-bottom);
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+  }
+
+  .avv.avv--second .avv-row {
+    left: auto;
+    right: 0;
   }
 
   .avv-label,

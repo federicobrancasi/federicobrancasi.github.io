@@ -23,7 +23,7 @@ export function useMedia(query: string): boolean {
 /** Whether the visitor can hover (a mouse or trackpad) rather than only tap. */
 export const useCanHover = () => useMedia('(hover: hover) and (pointer: fine)');
 
-export type Picture = { src: string; shape: 'portrait' | 'landscape' | 'page' } | { posters: true };
+export type Picture = { src: string; shape: 'portrait' | 'landscape' | 'page' | 'wide' } | { posters: true } | { pages: string[] };
 
 export function badgePicture(id: BadgeEntry['id']): Picture {
   const badge = badgeEntries.find((entry) => entry.id === id);
@@ -33,7 +33,12 @@ export function badgePicture(id: BadgeEntry['id']): Picture {
 }
 
 export const POSTERS: Picture = { posters: true };
-export const CV_PICTURE: Picture = { src: '/cv/professional-1.webp', shape: 'page' };
+/** Both CVs' first pages, side by side. */
+export const CV_PICTURE: Picture = { pages: ['/cv/professional-1-700w.webp', '/cv/standard-1-700w.webp'] };
+/** Zürich, on the Limmat (see scripts/pictures/build-pictures.sh). */
+export const ZURICH_PICTURE: Picture = { src: '/pictures/zurich.webp', shape: 'landscape' };
+/** VS Code, with Copilot Chat. */
+export const VSCODE_PICTURE: Picture = { src: '/pictures/vscode.webp', shape: 'wide' };
 
 export interface CvFile {
   id: 'professional' | 'standard';

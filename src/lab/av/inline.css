@@ -223,28 +223,43 @@ html[data-site-theme='dark'] {
 
 /* The CV's first page, before "my CV". */
 .il-cv {
+  position: relative;
   display: inline-block;
-  width: 0.62em;
+  width: 0.98em;
   height: 0.86em;
   margin: 0 0.2em 0 0.06em;
   vertical-align: -0.1em;
-  transform: rotate(-4deg);
-  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 
 .il-cv img {
-  display: block;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  top: 0;
+  width: 0.62em;
+  height: 0.86em;
   object-fit: cover;
   object-position: top;
   border-radius: 0.03em;
   background: #fff;
   box-shadow: 0 0.04em 0.14em rgb(0 0 0 / 0.4);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 
-.il-link:hover .il-cv {
-  transform: rotate(0deg) translateY(-0.04em);
+.il-cv img:first-child {
+  left: 0;
+  transform: rotate(-6deg);
+}
+
+.il-cv img:last-child {
+  right: 0;
+  transform: rotate(5deg) translateY(0.03em);
+}
+
+.il-link:hover .il-cv img:first-child {
+  transform: rotate(-9deg) translate(-0.04em, -0.04em);
+}
+
+.il-link:hover .il-cv img:last-child {
+  transform: rotate(8deg) translate(0.04em, -0.02em);
 }
 
 /* The three badges, small and fanned. */
@@ -285,3 +300,49 @@ html[data-site-theme='dark'] {
     animation: none;
   }
 }
+
+/* A word with a picture but no link (Zürich): a dotted underline that fills in while the pointer is on it. */
+@media (hover: hover) {
+  .il-picture {
+    text-decoration: underline dotted;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-decoration-thickness: 0.04em;
+    text-underline-offset: 0.14em;
+    cursor: default;
+    transition: text-decoration-color 0.25s;
+  }
+
+  .il-picture:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ---------------------------------------------------------------- touch: in color */
+
+/* Touch screens can't hover, so the logos show their colors from the start. Microsoft: its four squares in color (the
+   mark, drawn over the left of the logo) and its wordmark in the text's color; CERN and ETH in their blues; VS Code's
+   icon in its blue, its name in the text's color. */
+@media (hover: none) {
+  .il-logo--microsoft::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    aspect-ratio: 1;
+    background: url('/logos/microsoft-mark.svg') left center / contain no-repeat;
+  }
+
+  .il-logo--cern::before {
+    background: var(--il-cern, #0033a0);
+  }
+
+  .il-logo--eth::before {
+    background: var(--il-eth, #215caf);
+  }
+
+  html[data-site-theme] .il-vscode .il-logo img {
+    filter: none;
+  }
+}
+

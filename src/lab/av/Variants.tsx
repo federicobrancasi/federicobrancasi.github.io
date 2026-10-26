@@ -15,7 +15,8 @@ export const VariantSwitcher: React.FC<{
   names: string[];
   fallback?: number;
   zero?: [string, string];
-}> = ({ param, label, count, names, fallback = 0, zero = ['Now', 'As it is now'] }) => {
+  className?: string;
+}> = ({ param, label, count, names, fallback = 0, zero = ['Now', 'As it is now'], className }) => {
   const [params, setParams] = useSearchParams();
   const [open, setOpen] = useState(false);
   const current = readVariation(params, param, fallback);
@@ -30,7 +31,7 @@ export const VariantSwitcher: React.FC<{
   };
   const name = (value: number) => (value ? names[value - 1] : zero[1]);
   return (
-    <nav className="avv" aria-label={`${label} variations`} data-open={open || undefined}>
+    <nav className={className ? `avv ${className}` : 'avv'} aria-label={`${label} variations`} data-open={open || undefined}>
       <button type="button" className="avv-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="avv-toggle-label">{label}</span> {current || zero[0]} <span aria-hidden="true">{open ? '▴' : '▾'}</span>
       </button>

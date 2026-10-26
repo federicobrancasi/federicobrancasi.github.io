@@ -287,6 +287,26 @@ html.lab-av[data-site-theme='light'] {
   border-radius: 2px;
 }
 
+.av-follower img[data-shape='wide'] {
+  width: 440px;
+  border-radius: 8px;
+  transform: rotate(-2deg);
+}
+
+/* Both CVs, a little fanned. */
+.av-follower-pages {
+  display: flex;
+}
+
+.av-follower-pages img[data-shape='page'] {
+  width: 150px;
+}
+
+.av-follower-pages img + img {
+  margin-left: -40px;
+  transform: rotate(4deg) translateY(10px);
+}
+
 /* ---------------------------------------------------------------- shared type for the CV and work pages */
 
 .av-column {

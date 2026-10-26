@@ -1,0 +1,622 @@
+/* The versions of "The CV, as text" (src/lab/av/cvtext, ?t=1…4). They share the logos (cvlogo.css), the type of
+   av.css and these parts. */
+
+/* ---------------------------------------------------------------- shared parts */
+
+.ct-title {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.ct-title em {
+  font-family: var(--av-serif);
+  font-weight: 400;
+  font-size: 1.28em;
+}
+
+.ct-title a {
+  text-decoration: underline;
+  text-decoration-color: var(--av-faint);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.2s;
+}
+
+.ct-title a:hover {
+  text-decoration-color: currentColor;
+}
+
+.ct-meta {
+  margin-top: 2px !important;
+  font-size: 13.5px;
+  color: var(--av-dim);
+}
+
+.ct-summary {
+  margin-top: 8px !important;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--av-soft);
+}
+
+.ct-bullets {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ct-bullets li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--av-soft);
+}
+
+.ct-bullets li + li {
+  margin-top: 4px;
+}
+
+.ct-bullets li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.75em;
+  width: 7px;
+  height: 1px;
+  background: currentColor;
+}
+
+/* Skills: one group per row, its items as chips. */
+.ct-skills {
+  display: grid;
+  gap: 18px;
+  margin-top: 8px;
+}
+
+.ct-skill-title {
+  margin-bottom: 8px !important;
+  font-family: var(--av-serif);
+  font-size: 21px;
+  line-height: 1.1;
+}
+
+.ct-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ct-chips li {
+  padding: 4px 11px;
+  border: 1px solid var(--av-faint);
+  border-radius: 999px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--av-soft);
+}
+
+.ct-skills--compact .ct-skill-title {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--av-dim);
+}
+
+.ct-skills--compact .ct-chips li {
+  padding: 3px 9px;
+  font-size: 12.5px;
+}
+
+/* ---------------------------------------------------------------- 1 · timeline */
+
+.ct1-chapter {
+  margin-top: 56px;
+}
+
+.ct1-chapter-title {
+  margin: 0 0 20px !important;
+  padding-left: calc(96px + 22px + var(--ct1-node) / 2 - 10px);
+}
+
+.ct1 {
+  --ct1-node: 64px;
+}
+
+.ct1-line {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The line runs through the middle of the logos. */
+.ct1-line::before {
+  content: '';
+  position: absolute;
+  left: calc(96px + 22px + var(--ct1-node) / 2);
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--av-faint);
+}
+
+.ct1-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px var(--ct1-node) minmax(0, 1fr);
+  gap: 22px;
+  padding: 10px 0 22px;
+}
+
+.ct1-years {
+  padding-top: 18px;
+  font-size: 13px;
+  text-align: right;
+  color: var(--av-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The logo sits in a disc of the page color, on the line. */
+.ct1-node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ct1-node);
+  height: var(--ct1-node);
+  border: 1px solid var(--av-faint);
+  border-radius: 50%;
+  background: var(--lab-bg);
+}
+
+.ct1-node .cvl-slot {
+  --s: 30px;
+  --cap: 46px;
+  --col: 54px;
+}
+
+.ct1-node .cvl-slot[data-count='2'] {
+  --s: 22px;
+  --cap: 24px;
+}
+
+.ct1-text {
+  padding-top: 14px;
+}
+
+.ct1 .ct-skills {
+  padding-left: calc(96px + 22px + var(--ct1-node) + 22px);
+}
+
+/* ---------------------------------------------------------------- 2 · cards */
+
+.ct2-section {
+  margin-top: 56px;
+}
+
+.ct2-section .av-h3 {
+  margin-top: 0 !important;
+}
+
+.ct2-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Experience reads better one role per row: their bullets are long. */
+.ct2-grid--experience {
+  grid-template-columns: 1fr;
+}
+
+.ct2-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px 22px;
+  border: 1px solid var(--av-faint);
+  border-radius: 20px;
+  background: var(--av-card);
+}
+
+.ct2-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ct2-card-top .cvl-slot {
+  justify-content: flex-start;
+  width: auto;
+}
+
+.ct2-years {
+  font-size: 13px;
+  color: var(--av-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- 3 · like the PDF */
+
+.ct3-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 48px;
+  margin-top: 40px;
+  padding: 36px 36px 40px;
+  border: 1px solid var(--av-faint);
+  border-radius: 20px;
+  background: var(--av-card);
+}
+
+.ct3-h {
+  margin: 0 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--av-faint);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--av-dim);
+  scroll-margin-top: 90px;
+}
+
+.ct3-section + .ct3-section {
+  margin-top: 34px;
+}
+
+.ct3-item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 16px;
+  padding: 10px 0 14px;
+}
+
+.ct3-item .cvl-slot {
+  --s: 34px;
+  --cap: 60px;
+  --col: 64px;
+  margin-top: -4px;
+}
+
+.ct3-item .cvl-slot[data-count='2'] {
+  --s: 26px;
+  --cap: 28px;
+}
+
+.ct3-item-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ct3-years {
+  flex: none;
+  font-size: 13px;
+  color: var(--av-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.ct3-side {
+  min-width: 0;
+}
+
+.ct3-contact,
+.ct3-certs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ct3-contact li {
+  font-size: 14px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+
+.ct3-contact a {
+  color: var(--av-soft);
+}
+
+.ct3-contact a:hover {
+  color: var(--lab-ink);
+}
+
+.ct3-certs li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 7px 0;
+}
+
+.ct3-certs .cvl-slot {
+  --s: 26px;
+  --cap: 44px;
+  --col: 44px;
+}
+
+.ct3-cert-title {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.ct3-certs .ct-meta {
+  display: block;
+  font-size: 12.5px;
+}
+
+/* ---------------------------------------------------------------- 4 · compact */
+
+.ct4-all {
+  margin-top: 18px;
+  padding: 8px 16px;
+  border: 1px solid var(--av-faint);
+  border-radius: 999px;
+  background: none;
+  color: var(--lab-ink);
+  font: 500 13.5px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.ct4-all:hover {
+  border-color: var(--lab-ink);
+}
+
+.ct4-section {
+  margin-top: 44px;
+}
+
+.ct4-h {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-family: var(--av-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 28px;
+  scroll-margin-top: 90px;
+}
+
+.ct4-h span {
+  font-family: Inter, system-ui, sans-serif;
+  font-style: normal;
+  font-size: 13px;
+  color: var(--av-dim);
+}
+
+.ct4-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--av-faint);
+}
+
+.ct4-list > li {
+  border-bottom: 1px solid var(--av-faint);
+}
+
+.ct4-row > summary {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto 18px;
+  gap: 16px;
+  align-items: center;
+  min-height: 60px;
+  padding: 8px 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+.ct4-row > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ct4-row .cvl-slot {
+  --s: 32px;
+  --cap: 72px;
+  --col: 76px;
+}
+
+.ct4-row .cvl-slot[data-count='2'] {
+  --s: 26px;
+  --cap: 32px;
+}
+
+.ct4-title {
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.ct4-title em {
+  font-family: var(--av-serif);
+  font-weight: 400;
+  font-size: 1.22em;
+  color: var(--av-soft);
+}
+
+.ct4-years {
+  font-size: 13px;
+  color: var(--av-dim);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ct4-chevron {
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid var(--av-dim);
+  border-bottom: 1.5px solid var(--av-dim);
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform 0.25s;
+}
+
+.ct4-row[open] .ct4-chevron {
+  transform: rotate(-135deg) translate(-2px, -2px);
+}
+
+.ct4-row > summary:hover .ct4-title {
+  text-decoration: underline;
+  text-decoration-color: var(--av-faint);
+  text-underline-offset: 0.2em;
+}
+
+.ct4-details {
+  padding: 0 0 18px calc(76px + 16px);
+}
+
+.ct4-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--av-faint);
+  text-underline-offset: 0.2em;
+}
+
+/* ---------------------------------------------------------------- tablets and phones */
+
+@media (max-width: 899px) {
+  .ct3-sheet {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding: 26px 22px 30px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Timeline: the years go above the title; the line and the logos keep the left edge. */
+  .ct1 {
+    --ct1-node: 50px;
+  }
+
+  .ct1-line::before {
+    left: calc(var(--ct1-node) / 2);
+  }
+
+  .ct1-item {
+    grid-template-columns: var(--ct1-node) minmax(0, 1fr);
+    gap: 14px;
+    padding-bottom: 18px;
+  }
+
+  .ct1-years {
+    grid-column: 2;
+    grid-row: 1;
+    padding-top: 6px;
+    text-align: left;
+  }
+
+  .ct1-node {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .ct1-text {
+    grid-column: 2;
+    padding-top: 0;
+  }
+
+  .ct1-node .cvl-slot {
+    --s: 24px;
+    --cap: 38px;
+    --col: 42px;
+  }
+
+  .ct1-node .cvl-slot[data-count='2'] {
+    --s: 18px;
+    --cap: 19px;
+  }
+
+  .ct1-chapter-title {
+    padding-left: 0;
+  }
+
+  .ct1 .ct-skills {
+    padding-left: 0;
+  }
+
+  /* Cards: one per row. */
+  .ct2-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ct2-card {
+    padding: 18px 18px 20px;
+  }
+
+  /* Like the PDF: the logo smaller, the years under the title. */
+  .ct3-item {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .ct3-item .cvl-slot {
+    --s: 30px;
+    --cap: 50px;
+    --col: 52px;
+  }
+
+  .ct3-item-head {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* Compact: the years under the title. */
+  .ct4-row > summary {
+    grid-template-columns: 60px minmax(0, 1fr) 14px;
+    gap: 12px;
+  }
+
+  .ct4-row .cvl-slot {
+    --s: 28px;
+    --cap: 58px;
+    --col: 60px;
+  }
+
+  .ct4-years {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: -4px;
+  }
+
+  .ct4-chevron {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  .ct4-details {
+    padding-left: 0;
+  }
+}
+
+/* Touch screens of any size: links are tap targets, 44 px tall, without moving the text. */
+@media (pointer: coarse) {
+  .ct-title a,
+  .ct3-contact a,
+  .ct4-link {
+    display: inline-block;
+    margin: -12px 0;
+    padding: 12px 0;
+  }
+
+  .ct4-link {
+    margin-top: 0;
+  }
+}

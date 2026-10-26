@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useSearchParams } from 'react-router-dom';
 import { FilmsScene } from '@/components/movies/FilmsScene';
 import { PERSONAL_INFO, SOCIAL_LINKS } from '@/constants';
 import {
@@ -15,6 +15,8 @@ import { useSiteTheme } from '@/lib/theme';
 import { shortPeriod, useZurichTime, yearSpan } from '../shared';
 import { CV_FILES, useAvPage, useMedia, type CvFile, type Picture } from './data';
 import { CvLogo } from './cvlogo';
+import { CV_TEXT_VARIATIONS } from './cvtext';
+import { readVariation } from './variation';
 import { logosForAward, logosForName, logosForProject } from './cvlogos';
 import '../lab.css';
 import './av.css';
@@ -95,7 +97,14 @@ export const Follower: React.FC<{ picture: Picture | null; posters: string[] }> 
   const [poster, setPoster] = useState(0);
   useEffect(() => {
     const move = (event: PointerEvent) => {
-      element.current?.style.setProperty('transform', `translate(${event.clientX + 24}px, ${event.clientY - 40}px)`);
+      const node = element.current;
+      if (!node) return;
+      // Beside the pointer, and kept on the screen: to its left near the right edge, above it near the bottom.
+      const width = node.offsetWidth || 200;
+      const height = node.offsetHeight || 200;
+      const x = event.clientX + 24 + width > window.innerWidth - 12 ? event.clientX - 24 - width : event.clientX + 24;
+      const y = Math.min(Math.max(12, event.clientY - height - 18), window.innerHeight - height - 12);
+      node.style.setProperty('transform', `translate(${x}px, ${y}px)`);
     };
     window.addEventListener('pointermove', move);
     return () => window.removeEventListener('pointermove', move);
@@ -106,11 +115,20 @@ export const Follower: React.FC<{ picture: Picture | null; posters: string[] }> 
     const timer = window.setInterval(() => setPoster((value) => (value + 1) % posters.length), 260);
     return () => window.clearInterval(timer);
   }, [cycling, posters.length]);
+  const pages = picture && 'pages' in picture ? picture.pages : null;
   const src = picture && 'src' in picture ? picture.src : posters[poster];
   const shape = picture && 'shape' in picture ? picture.shape : 'portrait';
   return (
     <div ref={element} className="av-follower" data-shown={Boolean(picture) || undefined} aria-hidden="true">
-      <img src={src} alt="" data-shape={shape} />
+      {pages ? (
+        <span className="av-follower-pages">
+          {pages.map((page) => (
+            <img key={page} src={page} alt="" data-shape="page" />
+          ))}
+        </span>
+      ) : (
+        <img src={src} alt="" data-shape={shape} />
+      )}
     </div>
   );
 };
@@ -163,6 +181,13 @@ const CvSection: React.FC<{
 
 /** The CV as text, under the PDF: readable on any screen and by search engines. On phones its sections fold. */
 export const CvText: React.FC = () => {
+  const [params] = useSearchParams();
+  const Version = CV_TEXT_VARIATIONS[readVariation(params, 't', 0, CV_TEXT_VARIATIONS.length) - 1];
+  return Version ? <Version /> : <CvTextNow />;
+};
+
+/** The CV text as it is now: the sections one under the other, folding on phones. */
+const CvTextNow: React.FC = () => {
   const phone = useMedia('(max-width: 760px)');
   const [open, setOpen] = useState<Set<string>>(() => new Set(['experience']));
   const toggle = useCallback((id: string, value: boolean) => {
