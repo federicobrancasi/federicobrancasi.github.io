@@ -105,8 +105,12 @@ const PRINT_POSES = [
   [-7, 4, 8],
 ].map(([turn, x, y]) => ({ '--turn': `${turn}deg`, '--x': `${x}px`, '--y': `${y}px` }) as React.CSSProperties);
 
-export const Follower: React.FC<{ picture: Picture | null; posters: string[] }> = ({ picture, posters }) => {
+export const Follower: React.FC<{ picture: Picture | null; posters: string[] }> = ({ picture: hovered, posters }) => {
   const element = useRef<HTMLDivElement>(null);
+  // While it fades out, the follower keeps showing the picture it had, not the posters it shows by default.
+  const [last, setLast] = useState<Picture | null>(hovered);
+  if (hovered && hovered !== last) setLast(hovered);
+  const picture = hovered ?? last;
   const [poster, setPoster] = useState(0);
   useEffect(() => {
     const move = (event: PointerEvent) => {
@@ -134,10 +138,12 @@ export const Follower: React.FC<{ picture: Picture | null; posters: string[] }> 
   const stacked = Boolean(gallery && !(picture && 'shape' in picture && picture.shape === 'wide'));
   const [slide, setSlide] = useState(0);
   const [stack, setStack] = useState<{ id: number; photo: number }[]>([]);
+  const active = Boolean(hovered);
   useEffect(() => {
+    // Each hover starts from the first photo; while it fades out, it stays as it was.
+    if (!gallery || !active) return;
     setSlide(0);
-    setStack(gallery ? [{ id: 0, photo: 0 }] : []);
-    if (!gallery) return;
+    setStack([{ id: 0, photo: 0 }]);
     let id = 0;
     const timer = window.setInterval(
       () => {
@@ -149,12 +155,12 @@ export const Follower: React.FC<{ picture: Picture | null; posters: string[] }> 
       stacked ? 1000 : 1600,
     );
     return () => window.clearInterval(timer);
-  }, [gallery, stacked]);
+  }, [gallery, stacked, active]);
   const pages = picture && 'pages' in picture ? picture.pages : null;
   const src = picture && 'src' in picture ? picture.src : posters[poster];
   const shape = picture && 'shape' in picture ? picture.shape : 'portrait';
   return (
-    <div ref={element} className="av-follower" data-shown={Boolean(picture) || undefined} aria-hidden="true">
+    <div ref={element} className="av-follower" data-shown={Boolean(hovered) || undefined} aria-hidden="true">
       {gallery && stacked ? (
         <span className="av-follower-stack">
           {stack.map((item, index) => (
