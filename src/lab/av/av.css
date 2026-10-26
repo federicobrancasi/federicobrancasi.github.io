@@ -90,6 +90,18 @@ html.lab-av[data-site-theme='light'] {
   --av-dim: color-mix(in srgb, var(--badges-ink, var(--lab-ink)) 58%, transparent);
 }
 
+/* On phones the straps hang right through the header: a soft shade of the room behind it keeps the links readable. */
+@media (max-width: 899px) {
+  .av-top[data-over]::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -24px;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--badges-room, var(--lab-bg)) 92%, transparent) 55%, transparent);
+    pointer-events: none;
+  }
+}
+
 .av-brand {
   font: 600 15px / 1 Inter, system-ui, sans-serif;
   letter-spacing: -0.01em;
@@ -602,15 +614,6 @@ html.lab-av[data-site-theme='light'] {
     display: none;
   }
 
-  /* Taps: the header's and footer's small links get a 44 px tall hit area, without moving. */
-  .av-brand,
-  .av-nav a,
-  .av-socials a {
-    display: inline-block;
-    margin: -14px 0;
-    padding: 14px 0;
-  }
-
   .av-nav {
     gap: 26px;
   }
@@ -621,11 +624,6 @@ html.lab-av[data-site-theme='light'] {
 
   .av-mode {
     font-size: 14px;
-  }
-
-  .av-mode button {
-    margin: -14px -6px;
-    padding: 14px 6px;
   }
 
   .av-foot {
@@ -651,3 +649,26 @@ html.lab-av[data-site-theme='light'] {
     gap: 18px 22px;
   }
 }
+
+/* Touch screens of any size (phones either way up, tablets): small links get a 44 px tall hit area, without moving. */
+@media (pointer: coarse) {
+  .av-brand,
+  .av-nav a,
+  .av-socials a,
+  .av .av-link,
+  .av-row-title a {
+    display: inline-block;
+    margin: -12px 0;
+    padding: 12px 0;
+  }
+
+  .av-mode button {
+    margin: -14px -6px;
+    padding: 14px 6px;
+  }
+
+  .av-socials {
+    row-gap: 18px;
+  }
+}
+

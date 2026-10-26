@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { badgeEntries } from '@/content/badges';
-import { experienceEntries, projectEntries, type ExperienceEntry, type ProjectEntry } from '@/content/profile';
+import { projectEntries, type ProjectEntry } from '@/content/profile';
 import { createFontLoader } from '@/lib/fonts';
 
 /** The design explorations' display and label faces (Inter is already on every page). */
@@ -101,10 +101,6 @@ export function projectsFor(company: string): ProjectEntry[] {
 export function logoFor(company: string): string | null {
   const badge = badgeEntries.find((entry) => entry.experience.company === company);
   return badge ? badge.backdrop.logo : null;
-}
-
-export function experienceFor(company: string): ExperienceEntry | undefined {
-  return experienceEntries.find((entry) => entry.company === company);
 }
 
 /** A handful of posters for previews, the same ones every time. */

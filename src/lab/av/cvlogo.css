@@ -1,24 +1,24 @@
-/* The logos in the CV text, in color, all the same size to the eye: each covers the same area (a square of side --s,
+/* The logos in the CV text, in color, all the same size to the eye: each covers the same area (a square of side --s, 44 px; 36 on phones;
    a little more for the thin or detailed ones, --k), so marks are taller and wordmarks lower and wider. Where its file is in color and reads on the page, the file is shown; otherwise its shape is drawn as a
    mask in the brand's color (--c on the light page, --cd on the dark one). */
 
 .cvl-slot {
   /* S: the side of the square every logo's area equals; the cap keeps long wordmarks in the column. */
-  --s: 34px;
-  --cap: 96px;
-  --col: 104px;
+  --s: 44px;
+  --cap: 124px;
+  --col: 128px;
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   width: var(--col);
   height: calc(var(--s) * 1.25);
 }
 
 .cvl-slot[data-count='2'] {
-  --s: 27px;
-  --cap: 46px;
+  --s: 35px;
+  --cap: 58px;
 }
 
 .cvl {
@@ -65,8 +65,8 @@ html.lab-av[data-site-theme='light'] .cvl[data-img='light'] img {
 .cvl-body,
 .cvl-line {
   display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 22px;
 }
 
 .cvl-body > .cvl-slot {
@@ -82,18 +82,18 @@ html.lab-av[data-site-theme='light'] .cvl[data-img='light'] img {
 @media (max-width: 640px) {
   .cvl-body,
   .cvl-line {
-    grid-template-columns: 84px minmax(0, 1fr);
+    grid-template-columns: 96px minmax(0, 1fr);
     gap: 14px;
   }
 
   .cvl-slot {
-    --s: 29px;
-    --cap: 78px;
-    --col: 84px;
+    --s: 36px;
+    --cap: 94px;
+    --col: 96px;
   }
 
   .cvl-slot[data-count='2'] {
-    --s: 23px;
-    --cap: 37px;
+    --s: 29px;
+    --cap: 44px;
   }
 }

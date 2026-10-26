@@ -1,23 +1,47 @@
-/* The lab's variation switcher: a small pill at the bottom left, over everything. */
+/* The lab's variation switcher: a small pill at the bottom left, over everything. On phones it folds into one pill
+   ("Projects 3 ▾") that opens the choices, with their names, as a list. It sits above any bar fixed at the bottom. */
 
 .avv {
+  --avv-bottom: calc(12px + env(safe-area-inset-bottom));
   position: fixed;
   z-index: 150;
-  left: 12px;
-  bottom: calc(12px + env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-  gap: 2px;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: var(--avv-bottom);
   max-width: calc(100vw - 24px);
-  padding: 4px 6px 4px 12px;
+  color: #f5f4f0;
+  font: 500 12.5px Inter, system-ui, sans-serif;
+}
+
+/* Pages with a bar fixed at the bottom: above it. */
+html:has(.cv1-bar) .avv {
+  --avv-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 899px) {
+  html:has(.cvp-bar) .avv {
+    --avv-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
+.avv-row,
+.avv-toggle {
   border: 1px solid rgb(255 255 255 / 0.14);
   border-radius: 999px;
   background: rgb(20 20 20 / 0.86);
-  color: #f5f4f0;
-  font: 500 12.5px Inter, system-ui, sans-serif;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 8px 30px rgb(0 0 0 / 0.3);
+}
+
+.avv-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px 4px 12px;
+}
+
+.avv-toggle {
+  display: none;
 }
 
 .avv-label {
@@ -25,7 +49,7 @@
   color: rgb(245 244 240 / 0.55);
 }
 
-.avv button {
+.avv-row button {
   min-width: 30px;
   height: 30px;
   padding: 0 8px;
@@ -37,9 +61,13 @@
   cursor: pointer;
 }
 
-.avv button[aria-pressed='true'] {
+.avv-row button[aria-pressed='true'] {
   background: #f5f4f0;
   color: #0a0a0a;
+}
+
+.avv-option-name {
+  display: none;
 }
 
 .avv-name {
@@ -50,26 +78,67 @@
   text-overflow: ellipsis;
 }
 
-@media (max-width: 640px) {
-  .avv {
-    left: 8px;
-    bottom: calc(84px + env(safe-area-inset-bottom));
+/* Phones either way up and tablets (touch): one pill; tapping it lists the choices above it. */
+@media (max-width: 640px), (max-height: 520px), (pointer: coarse) {
+  .avv-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    color: #f5f4f0;
+    font: inherit;
+    cursor: pointer;
   }
 
-  .avv-label {
+  .avv-toggle-label {
+    color: rgb(245 244 240 / 0.55);
+  }
+
+  .avv-row {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 8px);
     display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    max-height: min(60vh, 420px);
+    padding: 6px;
+    overflow-y: auto;
+    border-radius: 18px;
   }
 
-  .avv {
-    padding-left: 6px;
+  .avv[data-open] .avv-row {
+    display: flex;
   }
 
-  .avv button {
-    min-width: 26px;
-    padding: 0 5px;
-  }
-
+  .avv-label,
   .avv-name {
     display: none;
+  }
+
+  .avv-row button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 40px;
+    padding: 0 14px 0 8px;
+    border-radius: 12px;
+    text-align: left;
+  }
+
+  .avv-num {
+    min-width: 34px;
+    text-align: center;
+  }
+
+  .avv-option-name {
+    display: inline;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

@@ -225,11 +225,66 @@
     white-space: nowrap;
   }
 
+  /* The row scrolls sideways: it fades at the right edge instead of cutting a chip. */
+  .avw-chips {
+    padding-right: 28px;
+    -webkit-mask: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+    mask: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  }
+
   .avw-next {
     display: none;
   }
 
   .avw-inner {
     padding-top: 110px;
+  }
+}
+
+/* Phones on their side: too low for badges over text, so the role's story sits on the left and the badges hang on the
+   right, as on a desktop, at the height there is. */
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 520px) {
+  .avw-wall .badges-stage,
+  .avw-wall .badges-backdrop {
+    left: 44%;
+    bottom: 0;
+  }
+
+  .avw-role {
+    top: calc(56px + env(safe-area-inset-top));
+    bottom: 0;
+    left: max(var(--av-m), env(safe-area-inset-left));
+    right: auto;
+    width: 42%;
+    height: auto;
+    padding: 6px 0 calc(12px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+  }
+
+  .avw-role::-webkit-scrollbar {
+    display: none;
+  }
+
+  .avw-org {
+    margin-top: 4px;
+    font-size: 34px;
+  }
+
+  .avw-title {
+    font-size: 14px;
+  }
+
+  .avw-did {
+    margin-top: 8px;
+  }
+
+  .avw-did li {
+    font-size: 13.5px;
+  }
+
+  .avw-chips {
+    margin-top: 10px !important;
   }
 }

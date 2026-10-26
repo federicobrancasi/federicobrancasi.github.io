@@ -490,3 +490,17 @@
     min-height: 44px;
   }
 }
+
+/* Touch screens of any size: the links are tap targets. */
+@media (pointer: coarse) {
+  .pv-links {
+    gap: 0 20px;
+  }
+
+  .pv-links a,
+  .pv4-bar-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

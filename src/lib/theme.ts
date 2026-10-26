@@ -1,19 +1,10 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
 /** The site's two color modes. Every page starts dark until the visitor picks light, which is then remembered. */
 export type SiteTheme = 'dark' | 'light';
 
 const STORAGE_KEY = 'branca-theme';
 const listeners = new Set<() => void>();
-
-function stored(): SiteTheme | null {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY);
-    return value === 'light' || value === 'dark' ? value : null;
-  } catch {
-    return null;
-  }
-}
 
 function read(): SiteTheme {
   try {
@@ -49,29 +40,6 @@ export function setSiteTheme(theme: SiteTheme) {
   }
   apply(theme);
   listeners.forEach((listener) => listener());
-}
-
-/**
- * A page's own default, for a visitor who hasn't picked one yet: applied for now, not remembered, so other pages
- * keep theirs. A choice the visitor made always wins.
- */
-export function suggestSiteTheme(theme: SiteTheme) {
-  if (stored() || theme === current) {
-    return;
-  }
-  current = theme;
-  apply(theme);
-  // Pages may suggest while rendering; the others hear about it right after.
-  queueMicrotask(() => listeners.forEach((listener) => listener()));
-}
-
-/** A design's own default while it's up (see suggestSiteTheme); back to dark when it goes, unless the visitor chose. */
-export function useDesignTheme(theme: SiteTheme) {
-  useState(() => suggestSiteTheme(theme));
-  useEffect(() => {
-    suggestSiteTheme(theme);
-    return () => suggestSiteTheme('dark');
-  }, [theme]);
 }
 
 function subscribe(listener: () => void) {
