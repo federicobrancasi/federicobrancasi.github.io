@@ -5,10 +5,14 @@ import { CvTextExhibition } from './cvtext/CvTextExhibition';
 import { CvTextGitLog } from './cvtext/CvTextGitLog';
 import { CvTextIndex } from './cvtext/CvTextIndex';
 import { CvTextPdf } from './cvtext/CvTextPdf';
+import { CvTextShelves } from './cvtext/CvTextShelves';
+import { CvTextSpotlight } from './cvtext/CvTextSpotlight';
+import { CvTextStory } from './cvtext/CvTextStory';
 import { CvTextTimeline } from './cvtext/CvTextTimeline';
+import { CvTextWall } from './cvtext/CvTextWall';
 import { CvTextYears } from './cvtext/CvTextYears';
 
-/** The versions of "The CV, as text" (?t=1…8); without it, the sections as they are now. */
+/** The versions of "The CV, as text" (?t=1…12); without it, the sections as they are now. */
 export const CV_TEXT_VARIATIONS: React.FC[] = [
   CvTextTimeline,
   CvTextCards,
@@ -18,5 +22,9 @@ export const CV_TEXT_VARIATIONS: React.FC[] = [
   CvTextYears,
   CvTextGitLog,
   CvTextExhibition,
+  CvTextWall,
+  CvTextStory,
+  CvTextShelves,
+  CvTextSpotlight,
 ];
-export const CV_TEXT_NAMES = ['Timeline', 'Cards', 'Like the PDF', 'Compact', 'Index', 'Years', 'git log', 'Exhibition'];
+export const CV_TEXT_NAMES = ['Timeline', 'Cards', 'Like the PDF', 'Compact', 'Index', 'Years', 'git log', 'Exhibition', 'Wall', 'Story', 'Shelves', 'Spotlight'];
