@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { BadgeScene } from '@/components/badges/BadgeScene';
 import { badgeEntries, type BadgeEntry } from '@/content/badges';
-import { experienceEntries, vscodeReleaseLinks } from '@/content/profile';
-import { projectsFor, shortPeriod, yearSpan } from '../shared';
+import { vscodeReleaseLinks } from '@/content/profile';
+import { projectsFor, shortPeriod } from '../shared';
 import { useAvPage } from './data';
 import { Footer, Header } from './shell';
 import { PROJECT_NAMES, PROJECT_VARIATIONS, PROJECTS_DEFAULT } from './projects';
@@ -12,6 +12,7 @@ import { VariantSwitcher } from './Variants';
 import './work.css';
 
 const pad = (value: number) => String(value).padStart(2, '0');
+const HYDRA_URL = 'https://arxiv.org/abs/2605.17106';
 
 /** What the focused badge's role was: next to the badges on desktop, under them on phones. */
 const RoleText: React.FC<{ badge: BadgeEntry; index: number }> = ({ badge, index }) => {
@@ -33,14 +34,23 @@ const RoleText: React.FC<{ badge: BadgeEntry; index: number }> = ({ badge, index
         ))}
       </ul>
       {entry.company === 'Microsoft' ? (
-        <p className="avw-chips">
-          <span className="avw-chips-label">Shipped in</span>
-          {vscodeReleaseLinks.map((link) => (
-            <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">
-              {link.label.replace('VS Code ', 'VS Code ')}
+        <>
+          <p className="avw-chips">
+            <span className="avw-chips-label">Paper</span>
+            <a href={HYDRA_URL} target="_blank" rel="noopener noreferrer">
+              HyDRA · EMNLP 2026 ↗
             </a>
-          ))}
-        </p>
+            <a href="#hydra-llm-router">The project</a>
+          </p>
+          <p className="avw-chips">
+            <span className="avw-chips-label">Shipped in</span>
+            {vscodeReleaseLinks.map((link) => (
+              <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">
+                {link.label}
+              </a>
+            ))}
+          </p>
+        </>
       ) : (
         projects.length > 0 && (
           <p className="avw-chips">
@@ -79,7 +89,6 @@ export const AvWork: React.FC<{ variant: string; base: string; variations?: bool
     }
     window.history.replaceState(window.history.state, '', url);
   }, []);
-  const earlier = experienceEntries.filter((entry) => !badgeEntries.some((badge) => badge.experience.company === entry.company));
 
   useEffect(() => {
     const update = () => setPast((sheet.current?.getBoundingClientRect().top ?? Infinity) < 70);
@@ -113,31 +122,17 @@ export const AvWork: React.FC<{ variant: string; base: string; variations?: bool
               Things I've built
             </h2>
             <p className="av-lede">
-              Research tools, a browser extension people use every day, and a free book. Each with what it did.
+              A paper at EMNLP, research tools, a browser extension people use every day, and a free book. Each with what it did.
             </p>
           </header>
 
           <Projects />
 
-          <section className="avw-earlier" aria-label="Earlier">
-            <p className="av-kicker">Earlier</p>
-            {earlier.map((entry) => (
-              <div key={entry.company} className="av-row">
-                <p className="av-years">{yearSpan(entry.period, '—')}</p>
-                <div>
-                  <p className="av-row-title">
-                    {entry.role}, <em>{entry.company}</em>
-                  </p>
-                  <p className="av-body">{entry.summary.join(' ')}</p>
-                </div>
-              </div>
-            ))}
-            <p className="avw-cv-link">
-              <Link to={`${base}/cv`} className="av-link">
-                The full CV →
-              </Link>
-            </p>
-          </section>
+          <p className="avw-cv-link">
+            <Link to={`${base}/cv`} className="av-link">
+              The full CV →
+            </Link>
+          </p>
         </div>
         <Footer />
       </section>

@@ -20,13 +20,36 @@ export interface ProjectHeads {
   part: string;
   /** Two or three facts, value first. */
   facts: [string, string][];
-  /** Where it was built, if at a lab. */
-  at?: 'cern' | 'eth';
+  /** The title without its descriptive tail: "QuantDiff", "Deep Learning Book". */
+  name: string;
+  /** What the rest of the title said, as a subtitle. */
+  subtitle: string;
+  /** Where it was built, if not on my own. */
+  at?: 'microsoft' | 'cern' | 'eth';
 }
 
 const HEADS: Record<string, ProjectHeads> = {
+  'hydra-llm-router': {
+    short: 'HyDRA',
+    name: 'HyDRA',
+    subtitle: 'Hybrid Dynamic Routing for LLM Pools',
+    kind: 'Model router',
+    verb: 'Picks the model',
+    problem: 'Not every request needs the biggest model',
+    part: 'Co-authored it',
+    line: 'Sends each Copilot Chat request in VS Code to the cheapest model that can handle it: Claude Sonnet’s quality on SWE-Bench Verified at 54% lower cost. Deployed to all VS Code Copilot Chat users, and accepted to EMNLP 2026.',
+    result: '54% lower cost',
+    facts: [
+      ['54%', 'lower cost, same quality'],
+      ['86 ms', 'to route, on CPU'],
+      ['EMNLP', '2026'],
+    ],
+    at: 'microsoft',
+  },
   'enhanced-file-explorer-chrome-extension': {
     short: 'Enhanced',
+    name: 'Enhanced File Explorer',
+    subtitle: 'for Chrome',
     kind: 'Chrome extension',
     verb: 'Used every day',
     problem: 'Chrome’s file view is clunky',
@@ -40,6 +63,8 @@ const HEADS: Record<string, ProjectHeads> = {
   },
   'deep-learning-book-and-visual-study-guide': {
     short: 'The Book',
+    name: 'Deep Learning Book',
+    subtitle: 'and Visual Study Guide',
     kind: 'Free book',
     verb: 'Published free',
     problem: 'Too shallow, or too dense',
@@ -54,6 +79,8 @@ const HEADS: Record<string, ProjectHeads> = {
   },
   'quantdiff-mixed-precision-framework': {
     short: 'QuantDiff',
+    name: 'QuantDiff',
+    subtitle: 'Mixed-Precision Framework',
     kind: 'Framework',
     verb: 'Picks the bits',
     problem: 'The same bits everywhere lose quality',
@@ -68,6 +95,8 @@ const HEADS: Record<string, ProjectHeads> = {
   },
   'deepquant-quantization-framework': {
     short: 'DeepQuant',
+    name: 'DeepQuant',
+    subtitle: 'Neural Network Quantization Framework',
     kind: 'Model converter',
     verb: 'Runs on small chips',
     problem: 'Quantized isn’t ready for chips',
@@ -82,6 +111,8 @@ const HEADS: Record<string, ProjectHeads> = {
   },
   'neural-anomaly-metric': {
     short: 'Anomaly',
+    name: 'Neural Anomaly Metric',
+    subtitle: 'Per-image quality for quantized models',
     kind: 'Metric',
     verb: 'Scores each image',
     problem: 'Averages hide the failures',
@@ -105,7 +136,7 @@ export const PROJECTS: (ProjectEntry & { metric: string; metricLabel: string; ye
         ...project,
         metric: PROJECT_HIGHLIGHTS[slug]?.metric ?? '',
         metricLabel: PROJECT_HIGHLIGHTS[slug]?.label ?? '',
-        years: yearSpan(project.period.replace(/[A-Za-z]+ (\d{4})/g, '$1'), '–'),
+        years: /\d{4}\D+\d{4}/.test(project.period) ? yearSpan(project.period.replace(/[A-Za-z]+ (\d{4})/g, '$1'), '–') : project.period,
         heads: HEADS[slug],
       })),
 );

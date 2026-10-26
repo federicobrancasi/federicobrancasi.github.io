@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useSearchParams } from 'react-router-dom';
 import { FilmsScene } from '@/components/movies/FilmsScene';
 import { PERSONAL_INFO, SOCIAL_LINKS } from '@/constants';
 import {
@@ -14,6 +14,8 @@ import {
 import { useSiteTheme } from '@/lib/theme';
 import { shortPeriod, useZurichTime, yearSpan } from '../shared';
 import { CV_FILES, useAvPage, useMedia, type CvFile, type Picture } from './data';
+import { CvLogo } from './cvlogo';
+import { logosForAward, logosForName, logosForProject, readLogoStyle } from './cvlogos';
 import '../lab.css';
 import './av.css';
 
@@ -162,6 +164,8 @@ const CvSection: React.FC<{
 /** The CV as text, under the PDF: readable on any screen and by search engines. On phones its sections fold. */
 export const CvText: React.FC = () => {
   const phone = useMedia('(max-width: 760px)');
+  const [params] = useSearchParams();
+  const logoStyle = readLogoStyle(params);
   const [open, setOpen] = useState<Set<string>>(() => new Set(['experience']));
   const toggle = useCallback((id: string, value: boolean) => {
     setOpen((current) => {
@@ -177,7 +181,7 @@ export const CvText: React.FC = () => {
   }, []);
 
   return (
-    <section className="av-cvtext" aria-labelledby="av-cvtext-title">
+    <section className={`av-cvtext cvl-${logoStyle}`} aria-labelledby="av-cvtext-title">
       <h2 id="av-cvtext-title" className="av-h2">
         The CV, as text
       </h2>
@@ -192,71 +196,83 @@ export const CvText: React.FC = () => {
 
       <CvSection id="experience" label="Experience" phone={phone} open={open.has('experience')} onToggle={toggle}>
         {experienceEntries.map((entry) => (
-          <div key={entry.company} className="av-row">
+          <div key={entry.company} className="cvl-entry av-row">
             <p className="av-years">{yearSpan(entry.period, '—')}</p>
-            <div>
-              <p className="av-row-title">
-                {entry.role}, <em>{entry.company}</em>
-              </p>
-              <p className="av-row-sub">
-                {entry.location} · {shortPeriod(entry.period)}
-              </p>
-              <ul className="av-bullets">
-                {entry.summary.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
+            <div className="cvl-body">
+              <CvLogo ids={logosForName(entry.company)} />
+              <div>
+                <p className="av-row-title">
+                  {entry.role}, <em>{entry.company}</em>
+                </p>
+                <p className="av-row-sub">
+                  {entry.location} · {shortPeriod(entry.period)}
+                </p>
+                <ul className="av-bullets">
+                  {entry.summary.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         ))}
       </CvSection>
       <CvSection id="education" label="Education" phone={phone} open={open.has('education')} onToggle={toggle}>
         {educationEntries.map((entry) => (
-          <div key={`${entry.institution}-${entry.degree}`} className="av-row av-row--tight">
+          <div key={`${entry.institution}-${entry.degree}`} className="cvl-entry av-row av-row--tight">
             <p className="av-years">{yearSpan(entry.period, '—')}</p>
-            <div>
-              <p className="av-row-title">
-                {entry.degree}, <em>{entry.institution}</em>
-              </p>
-              <p className="av-row-sub">{entry.location}</p>
+            <div className="cvl-body">
+              <CvLogo ids={logosForName(entry.institution)} />
+              <div>
+                <p className="av-row-title">
+                  {entry.degree}, <em>{entry.institution}</em>
+                </p>
+                <p className="av-row-sub">{entry.location}</p>
+              </div>
             </div>
           </div>
         ))}
       </CvSection>
       <CvSection id="projects" label="Projects" phone={phone} open={open.has('projects')} onToggle={toggle}>
         {projectEntries.map((project) => (
-          <div key={project.slug} className="av-row av-row--tight">
+          <div key={project.slug} className="cvl-entry av-row av-row--tight">
             <p className="av-years">{yearSpan(project.period.replace(/[A-Za-z]+ (\d{4})/g, '$1'), '—')}</p>
-            <div>
-              <p className="av-row-title">
-                {project.links?.[0] ? (
-                  <a href={project.links[0].url} target="_blank" rel="noopener noreferrer">
-                    {project.title}
-                  </a>
-                ) : (
-                  project.title
-                )}
-              </p>
-              <p className="av-body">{project.summary}</p>
+            <div className="cvl-body">
+              <CvLogo ids={logosForProject(project.slug)} />
+              <div>
+                <p className="av-row-title">
+                  {project.links?.[0] ? (
+                    <a href={project.links[0].url} target="_blank" rel="noopener noreferrer">
+                      {project.title}
+                    </a>
+                  ) : (
+                    project.title
+                  )}
+                </p>
+                <p className="av-body">{project.summary}</p>
+              </div>
             </div>
           </div>
         ))}
       </CvSection>
       <CvSection id="awards" label="Awards" phone={phone} open={open.has('awards')} onToggle={toggle}>
         {achievementHighlights.map((entry) => (
-          <div key={entry.title} className="av-row av-row--tight">
+          <div key={entry.title} className="cvl-entry av-row av-row--tight">
             <p className="av-years" />
-            <div>
-              <p className="av-row-title">
-                {entry.url ? (
-                  <a href={entry.url} target="_blank" rel="noopener noreferrer">
-                    {entry.title}
-                  </a>
-                ) : (
-                  entry.title
-                )}
-              </p>
-              <p className="av-body">{entry.description}</p>
+            <div className="cvl-body">
+              <CvLogo ids={logosForAward(entry.title)} />
+              <div>
+                <p className="av-row-title">
+                  {entry.url ? (
+                    <a href={entry.url} target="_blank" rel="noopener noreferrer">
+                      {entry.title}
+                    </a>
+                  ) : (
+                    entry.title
+                  )}
+                </p>
+                <p className="av-body">{entry.description}</p>
+              </div>
             </div>
           </div>
         ))}
@@ -264,11 +280,14 @@ export const CvText: React.FC = () => {
       <CvSection id="certifications" label="Certifications" phone={phone} open={open.has('certifications')} onToggle={toggle}>
         <ul className="av-plain">
           {certificationEntries.map((entry) => (
-            <li key={entry.title}>
-              {entry.title}{' '}
-              <span className="av-dim">
-                · {entry.issuer}
-                {entry.issued ? `, ${entry.issued}` : ''}
+            <li key={entry.title} className="cvl-entry cvl-line">
+              <CvLogo ids={logosForName(entry.issuer)} />
+              <span>
+                {entry.title}{' '}
+                <span className="av-dim">
+                  · {entry.issuer}
+                  {entry.issued ? `, ${entry.issued}` : ''}
+                </span>
               </span>
             </li>
           ))}

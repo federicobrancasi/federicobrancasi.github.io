@@ -84,6 +84,7 @@ export const experienceEntries: ExperienceEntry[] = [
       'At Microsoft, I work on AI features in VS Code, including the auto model router, model evaluation workflows and testing new models for integration into the editor experience.',
       'I also build data pipelines for data collection, cleaning and evaluation workflows to support model development and product quality.',
       'I ship work across recent VS Code releases, including the latest stable releases.',
+      'Co-authored HyDRA, the router behind Copilot Chat’s auto mode in VS Code, accepted to EMNLP 2026.',
     ],
   },
   {
@@ -152,6 +153,38 @@ export const educationEntries: EducationEntry[] = [
 ];
 
 export const projectEntries: ProjectEntry[] = [
+  {
+    slug: 'hydra-llm-router',
+    title: 'HyDRA: Hybrid Dynamic Routing for LLM Pools',
+    period: '2026',
+    category: 'Research paper · EMNLP',
+    summary:
+      'Routes each Copilot Chat request in VS Code to the cheapest model that can handle it; matches Claude Sonnet’s quality on SWE-Bench Verified at 54% lower cost. Deployed to all VS Code Copilot Chat users.',
+    role: 'Equal-contribution author at Microsoft, working on the router and its evaluation.',
+    challenge:
+      'Model pools now span order-of-magnitude cost differences, and routers that only choose strong or weak, tied to specific models, have to be retrained whenever the catalog changes.',
+    build: [
+      'A ModernBERT encoder scores each query on reasoning, code generation, debugging and tool use.',
+      'Shortfall matching picks the cheapest model whose configured capabilities meet those needs, so adding or removing a model is a configuration change, with no retraining.',
+      'Runs at 86 ms median on CPU in production.',
+    ],
+    outcome: [
+      'Matches Claude Sonnet’s quality on SWE-Bench Verified at 54% lower cost, six times the savings of the previous router.',
+      'Deployed to all VS Code Copilot Chat users, after an A/B test with close to a million users per arm.',
+      'Accepted to EMNLP 2026.',
+    ],
+    stack: ['LLM routing', 'ModernBERT', 'Evaluation', 'SWE-Bench', 'Python'],
+    links: [
+      {
+        label: 'Paper',
+        url: 'https://arxiv.org/abs/2605.17106',
+      },
+      {
+        label: 'PDF',
+        url: 'https://arxiv.org/pdf/2605.17106',
+      },
+    ],
+  },
   {
     slug: 'deep-learning-book-and-visual-study-guide',
     title: 'Deep Learning Book and Visual Study Guide',

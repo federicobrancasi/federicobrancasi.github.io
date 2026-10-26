@@ -1,0 +1,165 @@
+/* The logos in the CV text. Each sits in a slot of fixed width, as big as fits in it (wordmarks lower, marks
+   taller). Its shape is drawn as a mask in --cvl-ink; where its own file is in color and reads on the page, the file
+   is shown instead.
+   Gray: the text's soft color, and the color look on hover (on devices that hover).
+   Color: the brand's color, or the file in its colors. */
+
+.cvl-slot {
+  --slot-w: 64px;
+  --slot-h: 22px;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  width: var(--slot-w);
+  height: var(--slot-h);
+}
+
+.cvl-slot[data-count='2'] {
+  --slot-h: 18px;
+}
+
+.cvl {
+  --cvl-ink: var(--av-soft);
+  position: relative;
+  display: block;
+  flex: none;
+  width: min(var(--slot-w), calc(var(--slot-h) * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  max-height: var(--slot-h);
+}
+
+.cvl-slot[data-count='2'] .cvl {
+  width: min(calc((var(--slot-w) - 6px) / 2), calc(var(--slot-h) * var(--ratio)));
+}
+
+.cvl::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--cvl-ink);
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+  transition: background-color 0.25s;
+}
+
+.cvl img {
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Color: the brand's color on each page; the file itself where it reads. */
+.cvl-color .cvl {
+  --cvl-ink: var(--cd);
+}
+
+html.lab-av[data-site-theme='light'] .cvl-color .cvl {
+  --cvl-ink: var(--c);
+}
+
+.cvl-color .cvl[data-img='both']::before,
+html.lab-av[data-site-theme='light'] .cvl-color .cvl[data-img='light']::before {
+  display: none;
+}
+
+.cvl-color .cvl[data-img='both'] img,
+html.lab-av[data-site-theme='light'] .cvl-color .cvl[data-img='light'] img {
+  display: block;
+}
+
+/* Gray, for seals: the file itself, without its colors. */
+.cvl-gray .cvl[data-gray-img]::before {
+  display: none;
+}
+
+.cvl-gray .cvl[data-gray-img] img {
+  display: block;
+  filter: grayscale(1) contrast(0.9);
+  opacity: 0.75;
+  transition:
+    filter 0.25s,
+    opacity 0.25s;
+}
+
+@media (hover: hover) {
+  .cvl-gray .cvl-entry:hover .cvl[data-gray-img] img {
+    filter: none;
+    opacity: 1;
+  }
+}
+
+/* Gray: the same color look while the pointer is on the entry. */
+@media (hover: hover) {
+  .cvl-gray .cvl-entry:hover .cvl {
+    --cvl-ink: var(--cd);
+  }
+
+  html.lab-av[data-site-theme='light'] .cvl-gray .cvl-entry:hover .cvl {
+    --cvl-ink: var(--c);
+  }
+
+  .cvl-gray .cvl-entry:hover .cvl[data-img='both']::before,
+  html.lab-av[data-site-theme='light'] .cvl-gray .cvl-entry:hover .cvl[data-img='light']::before {
+    display: none;
+  }
+
+  .cvl-gray .cvl-entry:hover .cvl[data-img='both'] img,
+  html.lab-av[data-site-theme='light'] .cvl-gray .cvl-entry:hover .cvl[data-img='light'] img {
+    display: block;
+  }
+}
+
+/* An entry: the logo's slot, then the text; the logo sits on the title's line. */
+.cvl-body {
+  display: grid;
+  grid-template-columns: var(--cvl-slot-w, 64px) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.cvl-body > .cvl-slot {
+  margin-top: 2px;
+}
+
+.cvl-line {
+  display: grid;
+  grid-template-columns: var(--cvl-slot-w, 64px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 7px 0;
+  line-height: 1.5;
+}
+
+.cvl-line > .cvl-slot {
+  --slot-h: 18px;
+  margin-top: 2px;
+}
+
+@media (max-width: 640px) {
+  .cvl-body,
+  .cvl-line {
+    --cvl-slot-w: 52px;
+    gap: 12px;
+  }
+
+  .cvl-slot {
+    --slot-w: 52px;
+    --slot-h: 20px;
+  }
+}
+
+/* The logo-style switch sits above the page's variation switch. */
+.avv.avv--logos {
+  bottom: calc(60px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 640px) {
+  .avv.avv--logos {
+    bottom: calc(132px + env(safe-area-inset-bottom));
+  }
+
+  .avv.avv--logos .avv-label {
+    display: inline;
+  }
+}

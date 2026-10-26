@@ -69,6 +69,7 @@ export const CV_FILES: CvFile[] = [
 
 /** Each project's one striking fact, shown big on its card; and the order they're shown in. */
 export const PROJECT_HIGHLIGHTS: Record<string, { metric: string; label: string }> = {
+  'hydra-llm-router': { metric: '54%', label: 'lower cost at Claude Sonnet’s quality · EMNLP 2026' },
   'enhanced-file-explorer-chrome-extension': { metric: '1,000+', label: 'daily users · 5,000+ installs' },
   'deep-learning-book-and-visual-study-guide': { metric: '200+', label: 'custom illustrations · 100+ GitHub stars' },
   'quantdiff-mixed-precision-framework': { metric: '4 · 8 · 16', label: 'bits, chosen layer by layer' },
@@ -77,6 +78,7 @@ export const PROJECT_HIGHLIGHTS: Record<string, { metric: string; label: string 
 };
 
 export const PROJECT_ORDER = [
+  'hydra-llm-router',
   'enhanced-file-explorer-chrome-extension',
   'deep-learning-book-and-visual-study-guide',
   'quantdiff-mixed-precision-framework',

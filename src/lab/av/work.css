@@ -90,7 +90,12 @@
   margin-top: 20px !important;
 }
 
+.avw-chips + .avw-chips {
+  margin-top: 10px !important;
+}
+
 .avw-chips-label {
+  min-width: 68px;
   margin-right: 2px;
   white-space: nowrap;
   font-size: 13px;
@@ -151,17 +156,8 @@
   margin: 18px auto 0;
 }
 
-.avw-earlier {
-  max-width: 880px;
-  margin: 96px auto 0;
-}
-
-.avw-earlier .av-kicker {
-  margin-bottom: 12px !important;
-}
-
 .avw-cv-link {
-  margin-top: 32px !important;
+  margin-top: 64px !important;
   text-align: center;
   font-size: 15px;
 }
