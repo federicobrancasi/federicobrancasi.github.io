@@ -92,6 +92,10 @@
 }
 
 /* Like the companies' logos, it lights up in its own colors on hover. */
+.il-org {
+  white-space: nowrap;
+}
+
 @media (hover: hover) {
   html[data-site-theme] .il-vscode:hover .il-logo img {
     filter: none;

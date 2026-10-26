@@ -11,6 +11,12 @@ export const WHEN: Record<CvFile['id'], string> = {
   standard: 'For machines: application forms and applicant tracking systems, which read plain single-column text best.',
 };
 
+/** The same, in a few words, for the small tiles on phones. */
+export const FOR: Record<CvFile['id'], string> = {
+  professional: 'For people reading it',
+  standard: 'For application systems',
+};
+
 const startYear = (period: string) => Number(period.match(/\d{4}/)?.[0] ?? 0);
 const endYear = (period: string) => (/present/i.test(period) ? new Date().getFullYear() : Number(period.match(/(\d{4})(?!.*\d{4})/)?.[1] ?? 0));
 
@@ -78,13 +84,6 @@ export function timelineEntries(): TimelineEntry[] {
   });
   return [...work, ...study, ...projects, ...awards].sort((a, b) => b.end - a.end || b.start - a.start);
 }
-
-export const KEY_FACTS = [
-  { value: '3', label: 'research labs and companies: Microsoft, CERN, ETH Zürich' },
-  { value: '4', label: 'universities in one master: ETH, Trento, Aalto, ELTE' },
-  { value: '4', label: 'hackathons and challenges won or placed' },
-  { value: '4', label: 'languages: Italian, English, German, French' },
-];
 
 /** The awards without a known year, listed under the timeline. */
 export const undatedAwards = () => achievementHighlights.filter((award) => !/\b20\d{2}\b/.test(award.description));

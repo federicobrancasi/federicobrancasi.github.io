@@ -13,7 +13,8 @@ html.lab-av {
   --lab-grain-blend: screen;
   --hello-bg: #0a0a0a;
   --hello-ink: #f5f4f0;
-  --av-m: clamp(18px, 2.8vw, 44px);
+  /* The side margin, wider than the notch when a phone is on its side. */
+  --av-m: max(clamp(18px, 2.8vw, 44px), env(safe-area-inset-left), env(safe-area-inset-right));
   --av-top: calc(var(--av-m) * 0.6 + env(safe-area-inset-top));
   --av-serif: 'Instrument Serif', 'Times New Roman', serif;
 }
@@ -436,6 +437,81 @@ html.lab-av[data-site-theme='light'] {
   scroll-margin-top: 90px;
 }
 
+/* Each section is a <details>: always open on wider screens, so it reads as plain headings. */
+.av-cvsection > summary {
+  display: block;
+  list-style: none;
+  cursor: default;
+}
+
+.av-cvsection > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* On phones the sections fold into rows: tap one to open it. */
+@media (max-width: 760px) {
+  .av-cvtext-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 15px;
+    font-size: 14.5px;
+  }
+
+  .av-cvtext-nav {
+    margin-bottom: 28px;
+  }
+
+  .av-cvsection {
+    border-top: 1px solid var(--av-faint);
+  }
+
+  .av-cvsection:last-child {
+    border-bottom: 1px solid var(--av-faint);
+  }
+
+  .av-cvsection > summary {
+    position: relative;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .av-cvsection > summary .av-h3 {
+    display: flex;
+    align-items: center;
+    min-height: 64px;
+    margin: 0;
+    padding-right: 40px;
+    font-size: 26px;
+    scroll-margin-top: 80px;
+  }
+
+  .av-cvsection > summary::after {
+    content: '';
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-right: 1.5px solid var(--av-soft);
+    border-bottom: 1.5px solid var(--av-soft);
+    transform: translateY(-70%) rotate(45deg);
+    transition: transform 0.25s;
+  }
+
+  .av-cvsection[open] > summary::after {
+    transform: translateY(-30%) rotate(-135deg);
+  }
+
+  .av-cvsection-body {
+    padding-bottom: 28px;
+  }
+
+  .av-cvsection-body > .av-row:first-child {
+    border-top: 0;
+  }
+}
+
 /* Designed · ATS-friendly */
 .av-switch {
   display: inline-flex;
@@ -513,10 +589,6 @@ html.lab-av[data-site-theme='light'] {
     width: 100%;
   }
 
-  .nocturne.av-films .av-brand {
-    display: none;
-  }
-
   .av-home-main {
     padding-top: 130px;
   }
@@ -528,5 +600,54 @@ html.lab-av[data-site-theme='light'] {
 
   .av-follower {
     display: none;
+  }
+
+  /* Taps: the header's and footer's small links get a 44 px tall hit area, without moving. */
+  .av-brand,
+  .av-nav a,
+  .av-socials a {
+    display: inline-block;
+    margin: -14px 0;
+    padding: 14px 0;
+  }
+
+  .av-nav {
+    gap: 26px;
+  }
+
+  .av-nav a {
+    font-size: 16px;
+  }
+
+  .av-mode {
+    font-size: 14px;
+  }
+
+  .av-mode button {
+    margin: -14px -6px;
+    padding: 14px 6px;
+  }
+
+  .av-foot {
+    row-gap: 18px;
+  }
+
+  /* Films: the same two-row header as the other pages, and the film's title moved under it. */
+  .nocturne.av-films .top {
+    flex-wrap: wrap;
+    gap: 12px 18px;
+  }
+
+  .nocturne.av-films .top .av-nav {
+    order: 3;
+    width: 100%;
+  }
+
+  .nocturne.av-films .info {
+    top: calc(var(--top) + 64px);
+  }
+
+  .av-socials {
+    gap: 18px 22px;
   }
 }

@@ -31,6 +31,18 @@ export const VsCode: React.FC = () => (
   </span>
 );
 
+/** A company as it's written in the sentence: its logo, and for CERN its name after it, in CERN's typeface. */
+export const OrgLogo: React.FC<{ id: 'microsoft' | 'cern' | 'eth' }> = ({ id }) => (
+  <span className="il-org">
+    <InlineLogo id={id} />
+    {id === 'cern' && (
+      <span className="il-cern-name" aria-hidden="true">
+        CERN
+      </span>
+    )}
+  </span>
+);
+
 /** A few posters in a small fan, the front one changing now and then; on its own line height. */
 export const PosterFan: React.FC<{ cycle?: boolean; className?: string }> = ({ cycle = false, className }) => {
   const [start, setStart] = useState(0);

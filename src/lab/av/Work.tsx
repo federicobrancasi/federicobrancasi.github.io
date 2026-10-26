@@ -2,11 +2,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { BadgeScene } from '@/components/badges/BadgeScene';
 import { badgeEntries, type BadgeEntry } from '@/content/badges';
-import { experienceEntries, projectEntries, vscodeReleaseLinks } from '@/content/profile';
+import { experienceEntries, vscodeReleaseLinks } from '@/content/profile';
 import { projectsFor, shortPeriod, yearSpan } from '../shared';
-import { PROJECT_HIGHLIGHTS, PROJECT_ORDER, useAvPage } from './data';
+import { useAvPage } from './data';
 import { Footer, Header } from './shell';
-import { PROJECT_NAMES, PROJECT_VARIATIONS } from './projects';
+import { PROJECT_NAMES, PROJECT_VARIATIONS, PROJECTS_DEFAULT } from './projects';
+import { readVariation } from './variation';
 import { VariantSwitcher } from './Variants';
 import './work.css';
 
@@ -57,54 +58,11 @@ const RoleText: React.FC<{ badge: BadgeEntry; index: number }> = ({ badge, index
   );
 };
 
-/** Today's project cards: a featured one, then two columns. */
-const ProjectsNow: React.FC = () => {
-  const projects = PROJECT_ORDER.flatMap((slug) => projectEntries.filter((project) => project.slug === slug));
-  return (
-    <div className="avw-grid">
-            {projects.map((project, index) => {
-              const highlight = PROJECT_HIGHLIGHTS[project.slug];
-              return (
-                <article key={project.slug} id={project.slug} className="avw-card" data-featured={index === 0 || undefined}>
-                  <p className="avw-card-top">
-                    <span>{pad(index + 1)}</span>
-                    <span>
-                      {project.category} · {yearSpan(project.period.replace(/[A-Za-z]+ (\d{4})/g, '$1'), '–')}
-                    </span>
-                  </p>
-                  {highlight && (
-                    <p className="avw-metric">
-                      <span>{highlight.metric}</span> {highlight.label}
-                    </p>
-                  )}
-                  <h3 className="avw-card-title">{project.title}</h3>
-                  <p className="av-body">{project.summary}</p>
-                  <ul className="avw-stack">
-                    {project.stack.slice(0, 4).map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                  {project.links && (
-                    <p className="avw-links">
-                      {project.links.map((link) => (
-                        <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">
-                          {link.label} ↗
-                        </a>
-                      ))}
-                    </p>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-  );
-};
-
 /** The work page: the badges with what each role was, then selected projects. */
 export const AvWork: React.FC<{ variant: string; base: string; variations?: boolean }> = ({ variant, base, variations }) => {
   const [params] = useSearchParams();
-  const pick = variations ? Number(params.get('p')) : 0;
-  const Projects = PROJECT_VARIATIONS[pick - 1];
+  const pick = variations ? readVariation(params, 'p', 0, PROJECT_VARIATIONS.length) : 0;
+  const Projects = PROJECT_VARIATIONS[pick - 1] ?? PROJECTS_DEFAULT;
   // The page opens on the badge its address names (from the home page's links), and the address follows the badge.
   const [startAt] = useState(() => Math.max(0, badgeEntries.findIndex((badge) => badge.id === params.get('badge'))));
   useAvPage(variant, 'Work | Federico Brancasi', startAt === 0);
@@ -159,7 +117,7 @@ export const AvWork: React.FC<{ variant: string; base: string; variations?: bool
             </p>
           </header>
 
-          {Projects ? <Projects /> : <ProjectsNow />}
+          <Projects />
 
           <section className="avw-earlier" aria-label="Earlier">
             <p className="av-kicker">Earlier</p>
@@ -183,7 +141,7 @@ export const AvWork: React.FC<{ variant: string; base: string; variations?: bool
         </div>
         <Footer />
       </section>
-      {variations && <VariantSwitcher param="p" label="Projects" count={PROJECT_VARIATIONS.length} names={PROJECT_NAMES} />}
+      {variations && <VariantSwitcher param="p" label="Projects" count={PROJECT_VARIATIONS.length} names={PROJECT_NAMES} zero={['Now', 'The number big']} />}
     </div>
   );
 };

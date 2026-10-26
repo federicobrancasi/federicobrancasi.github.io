@@ -14,11 +14,26 @@ const EXPLORATIONS = [
       'The sentence is centered; Microsoft, CERN and ETH Zürich are their logos, VS Code has its icon, and the film list and CV have small pictures.',
       'Work: the badges on the right and what I did in each role on the left (under the badges on phones), then project cards.',
       'CV: both pages side by side (swiped on phones), Designed / ATS-friendly, downloads, then the CV as text.',
-      'New: five CV pages and five ways to show the projects under Work. Switch between them with the pill at the bottom left.',
+      'Newest: the CV is the cover sheet (both versions as tiles to read or download; the text folds into sections on phones), and the projects under Work are a bento with ten ways to write each tile’s big line. Switch with the pill at the bottom left.',
     ],
     variations: [
-      ['CV', '/cv?v=', ['Single sheet', 'Web CV + PDF card', 'Timeline', 'Cover sheet', 'Compare the versions']],
-      ['Projects', '/work?p=', ['Big numbers', 'Carousel', 'Index + case studies', 'Bento', 'Sticky case study']],
+      ['CV', '/cv?v=', ['Single sheet', 'Web CV + PDF card', 'Timeline', 'Cover sheet (default)', 'Compare the versions']],
+      [
+        'Projects',
+        '/work?p=',
+        [
+          'Short name',
+          'Full title',
+          'What it is',
+          'What it does',
+          'Result as a pill',
+          'The problem',
+          'My part',
+          'The years',
+          'One sentence',
+          'Name + facts strip',
+        ],
+      ],
     ] as [string, string, string[]][],
     sample: (
       <p className="hub-sample hub-sample--a">

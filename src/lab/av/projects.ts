@@ -1,9 +1,41 @@
 import type React from 'react';
-import { Projects1 } from './projects/Projects1';
-import { Projects2 } from './projects/Projects2';
-import { Projects3 } from './projects/Projects3';
-import { Projects4 } from './projects/Projects4';
-import { Projects5 } from './projects/Projects5';
+import {
+  BentoKind,
+  BentoNow,
+  BentoPart,
+  BentoPill,
+  BentoProblem,
+  BentoSentence,
+  BentoShort,
+  BentoStrip,
+  BentoTitle,
+  BentoVerb,
+  BentoYears,
+} from './projects/Bento';
 
-export const PROJECT_VARIATIONS: React.FC[] = [Projects1, Projects2, Projects3, Projects4, Projects5];
-export const PROJECT_NAMES = ['Big numbers', 'Carousel', 'Index + case studies', 'Bento', 'Sticky case study'];
+/** Shown without ?p=: the bento with the number big. */
+export const PROJECTS_DEFAULT: React.FC = BentoNow;
+export const PROJECT_VARIATIONS: React.FC[] = [
+  BentoShort,
+  BentoTitle,
+  BentoKind,
+  BentoVerb,
+  BentoPill,
+  BentoProblem,
+  BentoPart,
+  BentoYears,
+  BentoSentence,
+  BentoStrip,
+];
+export const PROJECT_NAMES = [
+  'Short name',
+  'Full title',
+  'What it is',
+  'What it does',
+  'Result as a pill',
+  'The problem',
+  'My part',
+  'The years',
+  'One sentence',
+  'Name + facts strip',
+];

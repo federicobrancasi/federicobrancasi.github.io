@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { FilmsScene } from '@/components/movies/FilmsScene';
 import { PERSONAL_INFO, SOCIAL_LINKS } from '@/constants';
@@ -13,7 +13,7 @@ import {
 } from '@/content/profile';
 import { useSiteTheme } from '@/lib/theme';
 import { shortPeriod, useZurichTime, yearSpan } from '../shared';
-import { CV_FILES, useAvPage, type CvFile, type Picture } from './data';
+import { CV_FILES, useAvPage, useMedia, type CvFile, type Picture } from './data';
 import '../lab.css';
 import './av.css';
 
@@ -135,126 +135,156 @@ export const CvSwitch: React.FC<{ value: CvFile['id']; onChange: (id: CvFile['id
 
 const CV_SECTIONS = ['Experience', 'Education', 'Projects', 'Awards', 'Certifications', 'Skills'];
 
-/** The CV as text, under the PDF: readable on any screen and by search engines. */
-export const CvText: React.FC = () => (
-  <section className="av-cvtext" aria-labelledby="av-cvtext-title">
-    <h2 id="av-cvtext-title" className="av-h2">
-      The CV, as text
-    </h2>
-    <p className="av-lede">{PERSONAL_INFO.description}</p>
-    <nav className="av-cvtext-nav" aria-label="Sections">
-      {CV_SECTIONS.map((section) => (
-        <a key={section} href={`#cv-${section.toLowerCase()}`}>
-          {section}
-        </a>
-      ))}
-    </nav>
-
-    <h3 id="cv-experience" className="av-h3">
-      Experience
-    </h3>
-    {experienceEntries.map((entry) => (
-      <div key={entry.company} className="av-row">
-        <p className="av-years">{yearSpan(entry.period, '—')}</p>
-        <div>
-          <p className="av-row-title">
-            {entry.role}, <em>{entry.company}</em>
-          </p>
-          <p className="av-row-sub">
-            {entry.location} · {shortPeriod(entry.period)}
-          </p>
-          <ul className="av-bullets">
-            {entry.summary.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    ))}
-
-    <h3 id="cv-education" className="av-h3">
-      Education
-    </h3>
-    {educationEntries.map((entry) => (
-      <div key={`${entry.institution}-${entry.degree}`} className="av-row av-row--tight">
-        <p className="av-years">{yearSpan(entry.period, '—')}</p>
-        <div>
-          <p className="av-row-title">
-            {entry.degree}, <em>{entry.institution}</em>
-          </p>
-          <p className="av-row-sub">{entry.location}</p>
-        </div>
-      </div>
-    ))}
-
-    <h3 id="cv-projects" className="av-h3">
-      Projects
-    </h3>
-    {projectEntries.map((project) => (
-      <div key={project.slug} className="av-row av-row--tight">
-        <p className="av-years">{yearSpan(project.period.replace(/[A-Za-z]+ (\d{4})/g, '$1'), '—')}</p>
-        <div>
-          <p className="av-row-title">
-            {project.links?.[0] ? (
-              <a href={project.links[0].url} target="_blank" rel="noopener noreferrer">
-                {project.title}
-              </a>
-            ) : (
-              project.title
-            )}
-          </p>
-          <p className="av-body">{project.summary}</p>
-        </div>
-      </div>
-    ))}
-
-    <h3 id="cv-awards" className="av-h3">
-      Awards
-    </h3>
-    {achievementHighlights.map((entry) => (
-      <div key={entry.title} className="av-row av-row--tight">
-        <p className="av-years" />
-        <div>
-          <p className="av-row-title">
-            {entry.url ? (
-              <a href={entry.url} target="_blank" rel="noopener noreferrer">
-                {entry.title}
-              </a>
-            ) : (
-              entry.title
-            )}
-          </p>
-          <p className="av-body">{entry.description}</p>
-        </div>
-      </div>
-    ))}
-
-    <h3 id="cv-certifications" className="av-h3">
-      Certifications
-    </h3>
-    <ul className="av-plain">
-      {certificationEntries.map((entry) => (
-        <li key={entry.title}>
-          {entry.title}{' '}
-          <span className="av-dim">
-            · {entry.issuer}
-            {entry.issued ? `, ${entry.issued}` : ''}
-          </span>
-        </li>
-      ))}
-    </ul>
-
-    <h3 id="cv-skills" className="av-h3">
-      Skills
-    </h3>
-    {resumeSkillGroups.map((group) => (
-      <p key={group.title} className="av-body">
-        <em className="av-em">{group.title}.</em> {group.items.join(', ')}.
-      </p>
-    ))}
-    <p className="av-body">
-      <em className="av-em">Languages.</em>{' '}
-      {languageEntries.map((entry) => `${entry.language} (${entry.level.toLowerCase()})`).join(', ')}.
-    </p>
-  </section>
+/** One section of the CV text: always open on wider screens; on phones a row that opens on tap. */
+const CvSection: React.FC<{
+  id: string;
+  label: string;
+  phone: boolean;
+  open: boolean;
+  onToggle: (id: string, open: boolean) => void;
+  children: React.ReactNode;
+}> = ({ id, label, phone, open, onToggle, children }) => (
+  <details className="av-cvsection" open={!phone || open} onToggle={(event) => phone && onToggle(id, event.currentTarget.open)}>
+    <summary
+      tabIndex={phone ? undefined : -1}
+      onClick={(event) => {
+        if (!phone) event.preventDefault();
+      }}
+    >
+      <h3 id={`cv-${id}`} className="av-h3">
+        {label}
+      </h3>
+    </summary>
+    <div className="av-cvsection-body">{children}</div>
+  </details>
 );
+
+/** The CV as text, under the PDF: readable on any screen and by search engines. On phones its sections fold. */
+export const CvText: React.FC = () => {
+  const phone = useMedia('(max-width: 760px)');
+  const [open, setOpen] = useState<Set<string>>(() => new Set(['experience']));
+  const toggle = useCallback((id: string, value: boolean) => {
+    setOpen((current) => {
+      if (current.has(id) === value) return current;
+      const next = new Set(current);
+      if (value) {
+        next.add(id);
+      } else {
+        next.delete(id);
+      }
+      return next;
+    });
+  }, []);
+
+  return (
+    <section className="av-cvtext" aria-labelledby="av-cvtext-title">
+      <h2 id="av-cvtext-title" className="av-h2">
+        The CV, as text
+      </h2>
+      <p className="av-lede">{PERSONAL_INFO.description}</p>
+      <nav className="av-cvtext-nav" aria-label="Sections">
+        {CV_SECTIONS.map((section) => (
+          <a key={section} href={`#cv-${section.toLowerCase()}`} onClick={() => toggle(section.toLowerCase(), true)}>
+            {section}
+          </a>
+        ))}
+      </nav>
+
+      <CvSection id="experience" label="Experience" phone={phone} open={open.has('experience')} onToggle={toggle}>
+        {experienceEntries.map((entry) => (
+          <div key={entry.company} className="av-row">
+            <p className="av-years">{yearSpan(entry.period, '—')}</p>
+            <div>
+              <p className="av-row-title">
+                {entry.role}, <em>{entry.company}</em>
+              </p>
+              <p className="av-row-sub">
+                {entry.location} · {shortPeriod(entry.period)}
+              </p>
+              <ul className="av-bullets">
+                {entry.summary.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ))}
+      </CvSection>
+      <CvSection id="education" label="Education" phone={phone} open={open.has('education')} onToggle={toggle}>
+        {educationEntries.map((entry) => (
+          <div key={`${entry.institution}-${entry.degree}`} className="av-row av-row--tight">
+            <p className="av-years">{yearSpan(entry.period, '—')}</p>
+            <div>
+              <p className="av-row-title">
+                {entry.degree}, <em>{entry.institution}</em>
+              </p>
+              <p className="av-row-sub">{entry.location}</p>
+            </div>
+          </div>
+        ))}
+      </CvSection>
+      <CvSection id="projects" label="Projects" phone={phone} open={open.has('projects')} onToggle={toggle}>
+        {projectEntries.map((project) => (
+          <div key={project.slug} className="av-row av-row--tight">
+            <p className="av-years">{yearSpan(project.period.replace(/[A-Za-z]+ (\d{4})/g, '$1'), '—')}</p>
+            <div>
+              <p className="av-row-title">
+                {project.links?.[0] ? (
+                  <a href={project.links[0].url} target="_blank" rel="noopener noreferrer">
+                    {project.title}
+                  </a>
+                ) : (
+                  project.title
+                )}
+              </p>
+              <p className="av-body">{project.summary}</p>
+            </div>
+          </div>
+        ))}
+      </CvSection>
+      <CvSection id="awards" label="Awards" phone={phone} open={open.has('awards')} onToggle={toggle}>
+        {achievementHighlights.map((entry) => (
+          <div key={entry.title} className="av-row av-row--tight">
+            <p className="av-years" />
+            <div>
+              <p className="av-row-title">
+                {entry.url ? (
+                  <a href={entry.url} target="_blank" rel="noopener noreferrer">
+                    {entry.title}
+                  </a>
+                ) : (
+                  entry.title
+                )}
+              </p>
+              <p className="av-body">{entry.description}</p>
+            </div>
+          </div>
+        ))}
+      </CvSection>
+      <CvSection id="certifications" label="Certifications" phone={phone} open={open.has('certifications')} onToggle={toggle}>
+        <ul className="av-plain">
+          {certificationEntries.map((entry) => (
+            <li key={entry.title}>
+              {entry.title}{' '}
+              <span className="av-dim">
+                · {entry.issuer}
+                {entry.issued ? `, ${entry.issued}` : ''}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </CvSection>
+      <CvSection id="skills" label="Skills" phone={phone} open={open.has('skills')} onToggle={toggle}>
+        {resumeSkillGroups.map((group) => (
+          <p key={group.title} className="av-body">
+            <em className="av-em">{group.title}.</em> {group.items.join(', ')}.
+          </p>
+        ))}
+        <p className="av-body">
+          <em className="av-em">Languages.</em>{' '}
+          {languageEntries.map((entry) => `${entry.language} (${entry.level.toLowerCase()})`).join(', ')}.
+        </p>
+      </CvSection>
+    </section>
+  );
+};

@@ -4,7 +4,8 @@ import { PERSONAL_INFO, SOCIAL_LINKS } from '@/constants';
 import { CV_FILES, useAvPage, type CvFile } from './data';
 import { CvText, Footer, Header } from './shell';
 import { Reader } from './Reader';
-import { CV_NAMES, CV_VARIATIONS } from './cv';
+import { CV_DEFAULT, CV_NAMES, CV_VARIATIONS } from './cv';
+import { readVariation } from './variation';
 import { VariantSwitcher } from './Variants';
 import './cvpages.css';
 
@@ -41,12 +42,21 @@ const GLANCE = [
 /** The CV page as it is now, or one of its variations (?v=1…5 in the lab). */
 export const AvCv: React.FC<{ variant: string; base: string; variations?: boolean }> = ({ variant, base, variations }) => {
   const [params] = useSearchParams();
-  const pick = variations ? Number(params.get('v')) : 0;
+  const pick = variations ? readVariation(params, 'v', CV_DEFAULT, CV_VARIATIONS.length) : CV_DEFAULT;
   const Variation = CV_VARIATIONS[pick - 1];
   return (
     <>
       {Variation ? <Variation variant={variant} base={base} /> : <CvNow variant={variant} base={base} />}
-      {variations && <VariantSwitcher param="v" label="CV" count={CV_VARIATIONS.length} names={CV_NAMES} />}
+      {variations && (
+        <VariantSwitcher
+          param="v"
+          label="CV"
+          count={CV_VARIATIONS.length}
+          names={CV_NAMES}
+          fallback={CV_DEFAULT}
+          zero={['Before', 'The CV page before']}
+        />
+      )}
     </>
   );
 };

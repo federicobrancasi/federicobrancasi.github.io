@@ -56,6 +56,19 @@
     bottom: calc(84px + env(safe-area-inset-bottom));
   }
 
+  .avv-label {
+    display: none;
+  }
+
+  .avv {
+    padding-left: 6px;
+  }
+
+  .avv button {
+    min-width: 26px;
+    padding: 0 5px;
+  }
+
   .avv-name {
     display: none;
   }

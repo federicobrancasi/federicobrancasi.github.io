@@ -548,6 +548,10 @@
   color: var(--av-soft);
 }
 
+.cv4-role > span + span::before {
+  content: '· ';
+}
+
 .cv4-role .il-logo {
   --h: 0.9em;
 }
@@ -587,8 +591,14 @@
 
 .cv4-fan {
   position: relative;
+  display: block;
+  width: 100%;
   height: clamp(220px, 26vw, 320px);
+  padding: 0;
   overflow: hidden;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
 }
 
 .cv4-fan img {
@@ -606,6 +616,7 @@
 
 .cv4-tile-text {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 6px;
   padding: 20px 24px 22px;
@@ -613,7 +624,9 @@
 }
 
 .cv4-tile-title {
+  margin: 0;
   font-family: var(--av-serif);
+  font-weight: 400;
   font-size: 34px;
   line-height: 1;
 }
@@ -624,33 +637,54 @@
   color: var(--av-soft);
 }
 
-.cv4-tile-cta {
-  margin-top: 8px;
-  font-size: 14px;
+.cv4-tile-for {
+  display: none;
+}
+
+.cv4-tile-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto !important;
+  padding-top: 14px;
+}
+
+.cv4-download,
+.cv4-read {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14.5px;
   font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    opacity 0.2s,
+    background-color 0.2s;
 }
 
-.cv4-facts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
-  margin: 56px 0 0;
-  padding: 28px 0;
-  border-top: 1px solid var(--av-faint);
-  border-bottom: 1px solid var(--av-faint);
+.cv4 .cv4-download {
+  background: var(--lab-ink);
+  color: var(--lab-bg);
 }
 
-.cv4-facts dt {
-  font-family: var(--av-serif);
-  font-size: 56px;
-  line-height: 1;
+.cv4-download:hover {
+  opacity: 0.86;
 }
 
-.cv4-facts dd {
-  margin: 8px 0 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--av-soft);
+.cv4-read {
+  border: 1px solid var(--av-faint);
+  background: none;
+  color: var(--lab-ink);
+}
+
+.cv4-read:hover {
+  background: var(--av-faint);
 }
 
 .cv4-contact {
@@ -903,16 +937,72 @@
     left: -26px;
   }
 
+  /* Phones: the role in two lines; the two versions side by side, small, with Download and Read. */
+  .cv4-main {
+    padding-top: 104px;
+  }
+
+  .cv4-role {
+    line-height: 1.7;
+  }
+
+  .cv4-role > span {
+    display: block;
+  }
+
+  .cv4-role > span + span::before {
+    content: none;
+  }
+
   .cv4-tiles {
-    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 36px;
   }
 
-  .cv4-facts {
-    grid-template-columns: 1fr 1fr;
+  .cv4-tile {
+    border-radius: 18px;
   }
 
-  .cv4-facts dt {
-    font-size: 44px;
+  .cv4-fan {
+    height: 150px;
+  }
+
+  .cv4-fan img {
+    top: 12%;
+    width: 52%;
+  }
+
+  .cv4-tile-text {
+    gap: 4px;
+    padding: 14px 12px 12px;
+  }
+
+  .cv4-tile-title {
+    font-size: 25px;
+  }
+
+  .cv4-tile-note,
+  .cv4-size {
+    display: none;
+  }
+
+  .cv4-tile-for {
+    display: block;
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: var(--av-soft);
+  }
+
+  .cv4-tile-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding-top: 12px;
+  }
+
+  .cv4-download,
+  .cv4-read {
+    padding: 0 12px;
   }
 
   .cv4-contact {
