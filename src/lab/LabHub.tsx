@@ -14,7 +14,12 @@ const EXPLORATIONS = [
       'The sentence is centered; Microsoft, CERN and ETH Zürich are their logos, VS Code has its icon, and the film list and CV have small pictures.',
       'Work: the badges on the right and what I did in each role on the left (under the badges on phones), then project cards.',
       'CV: both pages side by side (swiped on phones), Designed / ATS-friendly, downloads, then the CV as text.',
+      'New: five CV pages and five ways to show the projects under Work. Switch between them with the pill at the bottom left.',
     ],
+    variations: [
+      ['CV', '/cv?v=', ['Single sheet', 'Web CV + PDF card', 'Timeline', 'Cover sheet', 'Compare the versions']],
+      ['Projects', '/work?p=', ['Big numbers', 'Carousel', 'Index + case studies', 'Bento', 'Sticky case study']],
+    ] as [string, string, string[]][],
     sample: (
       <p className="hub-sample hub-sample--a">
         at <em>Microsoft</em>, <em>CERN</em>
@@ -219,6 +224,17 @@ const LabHub: React.FC = () => {
                   </Link>
                 ))}
               </p>
+              {'variations' in exploration &&
+                exploration.variations?.map(([label, path, names]) => (
+                  <p key={label} className="hub-pages">
+                    <span>{label}:</span>
+                    {names.map((name, index) => (
+                      <Link key={name} to={`/lab/${exploration.id}${path}${index + 1}`}>
+                        {index + 1} · {name}
+                      </Link>
+                    ))}
+                  </p>
+                ))}
             </div>
           </li>
         ))}

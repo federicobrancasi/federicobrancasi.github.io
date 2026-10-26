@@ -1,0 +1,62 @@
+/* The lab's variation switcher: a small pill at the bottom left, over everything. */
+
+.avv {
+  position: fixed;
+  z-index: 150;
+  left: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100vw - 24px);
+  padding: 4px 6px 4px 12px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 999px;
+  background: rgb(20 20 20 / 0.86);
+  color: #f5f4f0;
+  font: 500 12.5px Inter, system-ui, sans-serif;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.3);
+}
+
+.avv-label {
+  margin-right: 6px;
+  color: rgb(245 244 240 / 0.55);
+}
+
+.avv button {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: rgb(245 244 240 / 0.7);
+  font: inherit;
+  cursor: pointer;
+}
+
+.avv button[aria-pressed='true'] {
+  background: #f5f4f0;
+  color: #0a0a0a;
+}
+
+.avv-name {
+  margin: 0 6px 0 8px;
+  color: rgb(245 244 240 / 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .avv {
+    left: 8px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  .avv-name {
+    display: none;
+  }
+}

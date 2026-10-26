@@ -36,9 +36,9 @@ const Home: React.FC = () => {
 const VariationA1: React.FC = () => (
   <Routes>
     <Route index element={<Home />} />
-    <Route path="work" element={<AvWork variant={VARIANT} base={BASE} />} />
+    <Route path="work" element={<AvWork variant={VARIANT} base={BASE} variations />} />
     <Route path="films" element={<AvFilms variant={VARIANT} base={BASE} />} />
-    <Route path="cv" element={<AvCv variant={VARIANT} base={BASE} />} />
+    <Route path="cv" element={<AvCv variant={VARIANT} base={BASE} variations />} />
   </Routes>
 );
 

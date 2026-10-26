@@ -250,3 +250,14 @@ html.lab-hub[data-site-theme='light'] {
     border-bottom: 1px solid var(--hub-line);
   }
 }
+
+.hub-pages + .hub-pages {
+  margin-top: 10px;
+  align-items: center;
+}
+
+.hub-pages > span {
+  min-width: 64px;
+  font-size: 13px;
+  opacity: 0.6;
+}
