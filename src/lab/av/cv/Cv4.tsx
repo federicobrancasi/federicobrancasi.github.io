@@ -1,18 +1,15 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { PERSONAL_INFO, SOCIAL_LINKS } from '@/constants';
-import { CV_FILES, useAvPage, type CvFile } from '../data';
+import { CV_FILES, useAvPage } from '../data';
 import { OrgLogo } from '../inline';
-import { Reader } from '../Reader';
 import { CvText, Footer, Header } from '../shell';
 import { FOR, WHEN } from './data';
 import './cv.css';
 
-/** 4 · Cover sheet: the name big, the two PDFs as tiles with their pages fanned (tap to read, or download), then the text. */
+/** 4 · Cover sheet: the name big, the two PDFs as tiles with their pages fanned, to download, then the text. */
 export const Cv4: React.FC<{ variant: string; base: string }> = ({ variant, base }) => {
   useAvPage(variant, 'CV | Federico Brancasi');
   const linkedin = SOCIAL_LINKS.find((link) => link.name === 'LinkedIn');
-  const [reading, setReading] = useState<{ id: CvFile['id']; page: number } | null>(null);
-  const readFile = CV_FILES.find((file) => file.id === reading?.id) ?? CV_FILES[0];
 
   return (
     <div className="av cv4">
@@ -35,12 +32,7 @@ export const Cv4: React.FC<{ variant: string; base: string }> = ({ variant, base
         <div className="cv4-tiles">
           {CV_FILES.map((file) => (
             <article key={file.id} className="cv4-tile">
-              <button
-                type="button"
-                className="cv4-fan"
-                onClick={() => setReading({ id: file.id, page: 0 })}
-                aria-label={`Read the ${file.label} CV`}
-              >
+              <a className="cv4-fan" href={file.pdf} download tabIndex={-1} aria-hidden="true">
                 {file.pages.map((src, index) => (
                   <img
                     key={src}
@@ -52,7 +44,7 @@ export const Cv4: React.FC<{ variant: string; base: string }> = ({ variant, base
                     style={{ '--i': index } as React.CSSProperties}
                   />
                 ))}
-              </button>
+              </a>
               <div className="cv4-tile-text">
                 <h2 className="cv4-tile-title">{file.label}</h2>
                 <p className="cv4-tile-note">{WHEN[file.id]}</p>
@@ -61,9 +53,6 @@ export const Cv4: React.FC<{ variant: string; base: string }> = ({ variant, base
                   <a className="cv4-download" href={file.pdf} download>
                     Download <span className="cv4-size">· {file.size}</span> <span aria-hidden="true">↓</span>
                   </a>
-                  <button type="button" className="cv4-read" onClick={() => setReading({ id: file.id, page: 0 })}>
-                    Read
-                  </button>
                 </p>
               </div>
             </article>
@@ -85,14 +74,6 @@ export const Cv4: React.FC<{ variant: string; base: string }> = ({ variant, base
         <CvText />
       </div>
       <Footer />
-      {reading && (
-        <Reader
-          file={readFile}
-          page={reading.page}
-          onPage={(page) => setReading({ id: readFile.id, page: Math.max(0, Math.min(readFile.pages.length - 1, page)) })}
-          onClose={() => setReading(null)}
-        />
-      )}
     </div>
   );
 };

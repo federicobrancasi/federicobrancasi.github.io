@@ -52,7 +52,7 @@
   padding: 0;
   border: 0;
   background: none;
-  cursor: zoom-in;
+  cursor: pointer;
 }
 
 .cv1-page img {
@@ -649,8 +649,7 @@
   padding-top: 14px;
 }
 
-.cv4-download,
-.cv4-read {
+.cv4-download {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -677,15 +676,6 @@
   opacity: 0.86;
 }
 
-.cv4-read {
-  border: 1px solid var(--av-faint);
-  background: none;
-  color: var(--lab-ink);
-}
-
-.cv4-read:hover {
-  background: var(--av-faint);
-}
 
 .cv4-contact {
   display: flex;
@@ -1000,8 +990,7 @@
     padding-top: 12px;
   }
 
-  .cv4-download,
-  .cv4-read {
+  .cv4-download {
     padding: 0 12px;
   }
 
