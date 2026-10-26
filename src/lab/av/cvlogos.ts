@@ -76,7 +76,7 @@ const AWARDS: Record<string, CvLogoId[]> = {
   'Anthropic Claude 4 Hackathon London': ['anthropic'],
   'AI Hackathon Munich': ['openai', 'aws'],
   'Startup Lab': ['trento'],
-  'Industrial AI Challenge': ['blm', 'trento'],
+  'Industrial AI Challenge': ['trento'],
 };
 
 /** Where each project was built; my own are on GitHub (the Chrome extension with Chrome's icon too). */

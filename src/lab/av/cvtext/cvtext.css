@@ -3201,6 +3201,170 @@ button.ct21-head {
   }
 }
 
+/* ── ct21 · round 12: watermark modes, phone blooms, the Try bar ── */
+
+/* Watermark "whole": the full logo, large and faint, inside the row's right side (no crop, a soft fade to the left). */
+.ct21[data-wm='whole'] .ct21-wm {
+  right: 190px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%);
+  mask-image: linear-gradient(90deg, transparent, #000 35%);
+}
+
+.ct21[data-wm='whole'] .ct21-wm .cvl-slot {
+  --s: 92px;
+  --cap: 230px;
+  --col: 240px;
+  height: 120px;
+}
+
+/* "crop": off the right edge as before, but bigger and less cut, so its shape still reads. */
+.ct21[data-wm='crop'] .ct21-wm {
+  right: -6%;
+}
+
+.ct21[data-wm='crop'] .ct21-wm .cvl-slot {
+  --s: 150px;
+  --cap: 300px;
+  --col: 320px;
+  height: 200px;
+}
+
+.ct21[data-wm='none'] .ct21-wm {
+  display: none;
+}
+
+/* Phones (or the preview on a desktop): "line", the row crossing the middle of the screen blooms; "stay", each row
+   blooms once as it arrives, then keeps a light tint. A tapped-open row is always on. */
+.ct21[data-mob='line'] .ct21-row[data-lit] {
+  --ct21-on: 1;
+}
+
+.ct21[data-mob='line'] .ct21-row {
+  transition: opacity 0.5s var(--ct21-ease);
+}
+
+.ct21[data-mob='stay'] .ct21-row[data-seen] {
+  --ct21-on: 0.45;
+  animation: ct21-arrive 1.4s var(--ct21-ease) both;
+}
+
+.ct21[data-mob='stay'] .ct21-row[data-seen].is-open {
+  --ct21-on: 1;
+  animation: none;
+}
+
+@keyframes ct21-arrive {
+  0% {
+    --ct21-on: 0;
+  }
+
+  45% {
+    --ct21-on: 1;
+  }
+
+  100% {
+    --ct21-on: 0.45;
+  }
+}
+
+/* --ct21-on is animated above, so it must be a registered number. */
+@property --ct21-on {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* With the preview on a desktop, the pointer doesn't bloom rows: the phone behaviour does. */
+@media (hover: hover) and (pointer: fine) {
+  .ct21[data-mob] .ct21-row:hover:not([data-lit]):not(.is-open) {
+    --ct21-on: 0;
+  }
+
+  .ct21[data-mob='stay'] .ct21-row[data-seen]:hover:not(.is-open) {
+    --ct21-on: 0.45;
+  }
+
+  .ct21[data-mob] .ct21-list:hover .ct21-row:not(:hover):not(.is-open) .ct21-head {
+    opacity: 1;
+  }
+}
+
+/* The lab's Try bar. */
+.ct21-try {
+  display: grid;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 14px 16px;
+  border: 1px dashed var(--av-faint);
+  border-radius: 14px;
+  font-size: 13px;
+}
+
+.ct21-try-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ct21-try-label {
+  min-width: 110px;
+  color: var(--av-dim);
+}
+
+.ct21-try button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--av-faint);
+  border-radius: 999px;
+  background: none;
+  color: var(--av-soft);
+  font: 500 13px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.ct21-try button[aria-pressed='true'] {
+  border-color: var(--lab-ink);
+  background: var(--lab-ink);
+  color: var(--lab-bg);
+}
+
+@media (max-width: 640px) {
+  .ct21[data-wm='whole'] .ct21-wm {
+    right: 120px;
+  }
+
+  .ct21[data-wm='whole'] .ct21-wm .cvl-slot {
+    --s: 64px;
+    --cap: 150px;
+    --col: 160px;
+    height: 84px;
+  }
+
+  .ct21[data-wm='crop'] .ct21-wm .cvl-slot {
+    --s: 110px;
+    --cap: 220px;
+    --col: 230px;
+    height: 150px;
+  }
+
+  .ct21-try-label {
+    min-width: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  .ct21-try button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct21[data-mob='stay'] .ct21-row[data-seen] {
+    animation: none;
+  }
+}
+
 /* ---------------------------------------------------------------- ct14 · CvTextBigType */
 /* The idea: each entry is one row of very large Instrument Serif type, with small meta on the right and hairlines between rows. When you hover a row on desktop, every other row fades to a faint outline. The row's logo, in color, then floats next to the pointer. It trails the pointer slightly and tilts */
 
