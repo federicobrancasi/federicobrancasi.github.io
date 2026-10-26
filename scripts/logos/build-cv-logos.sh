@@ -15,7 +15,8 @@
 #   Google                 Wikimedia Commons, File:Google_"G"_logo.svg
 #   Chrome                 Wikimedia Commons, File:Google_Chrome_icon_(February_2022).svg
 #   Anthropic, NVIDIA, Kaggle, GitHub   Simple Icons 16.36.0 (CC0), one color; their brand colors are in data.ts
-# Microsoft's mark is cropped from microsoft.svg, which build-inline-logos.sh saves; run that first.
+# Microsoft's mark and "ETH" (without "zürich") are cropped from microsoft.svg and eth.svg, which
+# build-inline-logos.sh saves; run that first.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -65,10 +66,11 @@ logo kaggle "$si/kaggle.svg" 05e4c3da8dafa5c88f83f825387206e458a7c570c38bd0da8ea
 logo github "$si/github.svg" 3bf8cceead820aec50d4ee825a3fd02c5a1cd6665cc9cf4cbf3d9c8861a204bb
 
 python3 scripts/logos/crop-svg.py "$out/microsoft.svg" "$out/microsoft-mark.svg" 0 0 0.24 1
+python3 scripts/logos/crop-svg.py "$out/eth.svg" "$out/eth-mark.svg" 0 0 0.44 1
 
 # Smaller files: svgo for all; the Trento seal, still 145 KB as an SVG, as a 256 px WebP instead, on a white disc as
 # it's printed (its white parts are holes in the file, which go dark on the black page).
-names=(trento aalto elte imperial ielts blm aws openai google chrome anthropic nvidia kaggle github microsoft-mark)
+names=(trento aalto elte imperial ielts blm aws openai google chrome anthropic nvidia kaggle github microsoft-mark eth-mark)
 for name in "${names[@]}"; do
 	npx -y svgo@3.3.2 -q "$out/$name.svg"
 done

@@ -1,38 +1,38 @@
-/* The logos in the CV text, in color. Each sits in a slot of fixed width, as big as fits in it (wordmarks lower,
-   marks taller). Where its file is in color and reads on the page, the file is shown; otherwise its shape is drawn as a
+/* The logos in the CV text, in color, all the same size to the eye: each covers the same area (a square of side --s,
+   a little more for the thin or detailed ones, --k), so marks are taller and wordmarks lower and wider. Where its file is in color and reads on the page, the file is shown; otherwise its shape is drawn as a
    mask in the brand's color (--c on the light page, --cd on the dark one). */
 
 .cvl-slot {
-  --slot-w: 104px;
-  --slot-h: 38px;
+  /* S: the side of the square every logo's area equals; the cap keeps long wordmarks in the column. */
+  --s: 34px;
+  --cap: 96px;
+  --col: 104px;
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 10px;
-  width: var(--slot-w);
-  height: var(--slot-h);
+  justify-content: center;
+  gap: 8px;
+  width: var(--col);
+  height: calc(var(--s) * 1.25);
 }
 
 .cvl-slot[data-count='2'] {
-  --slot-h: 32px;
+  --s: 27px;
+  --cap: 46px;
 }
 
 .cvl {
   --cvl-ink: var(--cd);
+  --w: min(var(--cap), calc(var(--s) * var(--k) * var(--sqrt-ratio)));
   position: relative;
   display: block;
   flex: none;
-  width: min(var(--slot-w), calc(var(--slot-h) * var(--ratio)));
-  aspect-ratio: var(--ratio);
-  max-height: var(--slot-h);
+  width: var(--w);
+  height: calc(var(--w) / var(--ratio));
 }
 
 html.lab-av[data-site-theme='light'] .cvl {
   --cvl-ink: var(--c);
-}
-
-.cvl-slot[data-count='2'] .cvl {
-  width: min(calc((var(--slot-w) - 10px) / 2), calc(var(--slot-h) * var(--ratio)));
 }
 
 .cvl::before {
@@ -61,49 +61,39 @@ html.lab-av[data-site-theme='light'] .cvl[data-img='light'] img {
   display: block;
 }
 
-/* An entry: the logo's slot, then the text; the logo sits by the title. */
-.cvl-body {
+/* An entry: the logos' column, then the text; the logo is level with the title's line. */
+.cvl-body,
+.cvl-line {
   display: grid;
-  grid-template-columns: var(--slot-col) minmax(0, 1fr);
+  grid-template-columns: 104px minmax(0, 1fr);
   gap: 20px;
-  --slot-col: 104px;
 }
 
 .cvl-body > .cvl-slot {
-  margin-top: -6px;
+  margin-top: calc((1.45em - var(--s) * 1.25) / 2);
 }
 
 .cvl-line {
-  --slot-col: 104px;
-  display: grid;
-  grid-template-columns: var(--slot-col) minmax(0, 1fr);
-  gap: 20px;
   align-items: center;
   padding: 8px 0;
   line-height: 1.5;
 }
 
-.cvl-line > .cvl-slot {
-  --slot-h: 30px;
-}
-
 @media (max-width: 640px) {
   .cvl-body,
   .cvl-line {
-    --slot-col: 76px;
+    grid-template-columns: 84px minmax(0, 1fr);
     gap: 14px;
   }
 
   .cvl-slot {
-    --slot-w: 76px;
-    --slot-h: 32px;
+    --s: 29px;
+    --cap: 78px;
+    --col: 84px;
   }
 
   .cvl-slot[data-count='2'] {
-    --slot-h: 28px;
-  }
-
-  .cvl-line > .cvl-slot {
-    --slot-h: 26px;
+    --s: 23px;
+    --cap: 37px;
   }
 }

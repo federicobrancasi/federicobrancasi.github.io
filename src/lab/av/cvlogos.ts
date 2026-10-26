@@ -30,13 +30,15 @@ export interface CvLogoInfo {
   c: string;
   cd: string;
   img: 'both' | 'light' | 'none';
+  /** Extra size for logos that look smaller than they are (thin lines, fine detail). */
+  boost?: number;
 }
 
 export const CV_LOGOS: Record<CvLogoId, CvLogoInfo> = {
   microsoft: { src: '/logos/microsoft-mark.svg', name: 'Microsoft', ratio: 1, c: '#737373', cd: '#f5f4f0', img: 'both' },
-  cern: { src: '/logos/cern.svg', name: 'CERN', ratio: 280.628 / 277.474, c: '#0033a0', cd: '#a9c4ff', img: 'light' },
-  eth: { src: '/logos/eth.svg', name: 'ETH Zürich', ratio: 6, c: '#1f1f1f', cd: '#8db0e6', img: 'light' },
-  trento: { src: '/logos/trento.webp', name: 'University of Trento', ratio: 1, c: '#c8102e', cd: '#ef5468', img: 'both' },
+  cern: { src: '/logos/cern.svg', name: 'CERN', ratio: 280.628 / 277.474, c: '#0033a0', cd: '#a9c4ff', img: 'light', boost: 1.12 },
+  eth: { src: '/logos/eth-mark.svg', name: 'ETH Zürich', ratio: 52.9 / 19.75, c: '#1f1f1f', cd: '#f5f4f0', img: 'light' },
+  trento: { src: '/logos/trento.webp', name: 'University of Trento', ratio: 1, c: '#c8102e', cd: '#ef5468', img: 'both', boost: 1.12 },
   aalto: { src: '/logos/aalto.svg', name: 'Aalto University', ratio: 170 / 127.1, c: '#000000', cd: '#ffcd00', img: 'light' },
   elte: { src: '/logos/elte.svg', name: 'Eötvös Loránd University', ratio: 330.188 / 101.102, c: '#1f3c71', cd: '#8aa8dc', img: 'light' },
   imperial: { src: '/logos/imperial.svg', name: 'Imperial College London', ratio: 394.333 / 108.667, c: '#003e74', cd: '#6fa6df', img: 'light' },
