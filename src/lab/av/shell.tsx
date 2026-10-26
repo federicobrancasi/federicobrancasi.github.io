@@ -92,6 +92,19 @@ export const Footer: React.FC<{ children?: React.ReactNode }> = ({ children }) =
 // ------------------------------------------------------------------ pictures for the home page
 
 /** The picture that follows the pointer while a linked word is hovered (desktop only). */
+/** How each print lands on the stack: a small turn and shift, never the same twice in a row. */
+const PRINT_POSES = [
+  [-6, -10, 4],
+  [5, 12, -6],
+  [-2, -4, -10],
+  [8, 16, 6],
+  [-9, -14, -2],
+  [3, 6, 10],
+  [-4, 10, -8],
+  [7, -12, 2],
+  [-7, 4, 8],
+].map(([turn, x, y]) => ({ '--turn': `${turn}deg`, '--x': `${x}px`, '--y': `${y}px` }) as React.CSSProperties);
+
 export const Follower: React.FC<{ picture: Picture | null; posters: string[] }> = ({ picture, posters }) => {
   const element = useRef<HTMLDivElement>(null);
   const [poster, setPoster] = useState(0);
@@ -115,21 +128,46 @@ export const Follower: React.FC<{ picture: Picture | null; posters: string[] }> 
     const timer = window.setInterval(() => setPoster((value) => (value + 1) % posters.length), 260);
     return () => window.clearInterval(timer);
   }, [cycling, posters.length]);
-  // A gallery (Zürich) moves on more slowly, each photo fading into the next, starting from the first each time.
+  // A gallery: screenshots (VS Code) fade into each other; photos (Zürich) land on top of each other like prints, each
+  // a little askew, at most three at a time, the oldest fading as the next one lands. It starts from the first each time.
   const gallery = picture && 'gallery' in picture ? picture.gallery : null;
+  const stacked = Boolean(gallery && !(picture && 'shape' in picture && picture.shape === 'wide'));
   const [slide, setSlide] = useState(0);
+  const [stack, setStack] = useState<{ id: number; photo: number }[]>([]);
   useEffect(() => {
     setSlide(0);
+    setStack(gallery ? [{ id: 0, photo: 0 }] : []);
     if (!gallery) return;
-    const timer = window.setInterval(() => setSlide((value) => (value + 1) % gallery.length), gallery.length > 2 ? 900 : 1600);
+    let id = 0;
+    const timer = window.setInterval(
+      () => {
+        id += 1;
+        setSlide((value) => (value + 1) % gallery.length);
+        // Four kept: three showing, and the oldest on its way out.
+        setStack((current) => [...current, { id, photo: id % gallery.length }].slice(-4));
+      },
+      stacked ? 1000 : 1600,
+    );
     return () => window.clearInterval(timer);
-  }, [gallery]);
+  }, [gallery, stacked]);
   const pages = picture && 'pages' in picture ? picture.pages : null;
   const src = picture && 'src' in picture ? picture.src : posters[poster];
   const shape = picture && 'shape' in picture ? picture.shape : 'portrait';
   return (
     <div ref={element} className="av-follower" data-shown={Boolean(picture) || undefined} aria-hidden="true">
-      {gallery ? (
+      {gallery && stacked ? (
+        <span className="av-follower-stack">
+          {stack.map((item, index) => (
+            <img
+              key={item.id}
+              src={gallery[item.photo]}
+              alt=""
+              data-leaving={(stack.length > 3 && index === 0) || undefined}
+              style={PRINT_POSES[item.id % PRINT_POSES.length]}
+            />
+          ))}
+        </span>
+      ) : gallery ? (
         <span className="av-follower-gallery" data-shape={picture && 'shape' in picture ? picture.shape : undefined}>
           {gallery.map((photo, index) => (
             <img key={photo} src={photo} alt="" data-on={index === slide || undefined} />

@@ -328,6 +328,49 @@ html.lab-av[data-site-theme='light'] {
   opacity: 1;
 }
 
+/* Photos landing on a stack like prints: a white border, each turned and shifted a little (--turn, --x, --y); a new
+   one drops on from above, the oldest of four fades away. */
+.av-follower-stack {
+  position: relative;
+  display: block;
+  width: 300px;
+  aspect-ratio: 3 / 2;
+}
+
+.av-follower-stack img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  box-sizing: border-box;
+  border: 7px solid #f7f6f2;
+  border-bottom-width: 9px;
+  border-radius: 3px;
+  background: #f7f6f2;
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.42);
+  transform: translate(var(--x), var(--y)) rotate(var(--turn));
+  animation: av-print-in 0.55s cubic-bezier(0.2, 0.75, 0.15, 1) both;
+  transition: opacity 0.5s ease;
+}
+
+.av-follower-stack img[data-leaving] {
+  opacity: 0;
+}
+
+@keyframes av-print-in {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--x) + 14px), calc(var(--y) - 46px)) rotate(calc(var(--turn) * 2.2)) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .av-follower-stack img {
+    animation: none;
+  }
+}
+
 /* Both CVs, a little fanned. */
 .av-follower-pages {
   display: flex;
