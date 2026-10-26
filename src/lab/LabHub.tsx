@@ -14,7 +14,7 @@ const EXPLORATIONS = [
       'The sentence is centered; Microsoft, CERN and ETH Zürich are their logos, VS Code has its icon, and the film list and CV have small pictures.',
       'Work: the badges on the right and what I did in each role on the left (under the badges on phones), then project cards.',
       'CV: both pages side by side (swiped on phones), Designed / ATS-friendly, downloads, then the CV as text.',
-      'Newest: logos next to every entry in the CV text (Logos: Gray · Color to compare), HyDRA (EMNLP 2026) across the top of the projects, and seven ways to show each project with the problem it answers. Switch with the pills at the bottom left.',
+      'Newest: logos, in color, next to every entry in the CV text, HyDRA (EMNLP 2026) across the top of the projects, and seven ways to show each project with the problem it answers. Switch with the pill at the bottom left.',
     ],
     variations: [
       ['CV', '/cv?v=', ['Single sheet', 'Web CV + PDF card', 'Timeline', 'Cover sheet (default)', 'Compare the versions']],

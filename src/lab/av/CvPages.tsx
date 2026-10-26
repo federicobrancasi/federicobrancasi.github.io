@@ -7,7 +7,6 @@ import { Reader } from './Reader';
 import { CV_DEFAULT, CV_NAMES, CV_VARIATIONS } from './cv';
 import { readVariation } from './variation';
 import { VariantSwitcher } from './Variants';
-import { LogoStyleSwitch } from './cvlogo';
 import './cvpages.css';
 
 /** The two versions as cards to choose between, each with its own download. */
@@ -48,7 +47,6 @@ export const AvCv: React.FC<{ variant: string; base: string; variations?: boolea
   return (
     <>
       {Variation ? <Variation variant={variant} base={base} /> : <CvNow variant={variant} base={base} />}
-      {variations && <LogoStyleSwitch />}
       {variations && (
         <VariantSwitcher
           param="v"

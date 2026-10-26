@@ -1,7 +1,8 @@
 /**
- * The logos next to the entries in the CV text. Each has its drawing's ratio, its color on a light page (`c`) and a
- * color that reads on the dark page (`cd`), and whether the file itself is in color (`img`): on both themes, only on
- * the light one (its colors are too dark for the black page), or never (Simple Icons files are one shape, colored here).
+ * The logos next to the entries in the CV text, in color. Each has its drawing's ratio, its color on a light page
+ * (`c`) and a color that reads on the dark page (`cd`), and where the file itself is shown in its own colors (`img`):
+ * on both themes, only on the light one (its colors are too dark for the black page; the shape is drawn in `cd`
+ * there), or never (Simple Icons files are one shape, drawn in the brand's color).
  */
 export type CvLogoId =
   | 'microsoft'
@@ -16,6 +17,7 @@ export type CvLogoId =
   | 'aws'
   | 'openai'
   | 'google'
+  | 'chrome'
   | 'anthropic'
   | 'nvidia'
   | 'kaggle'
@@ -28,22 +30,21 @@ export interface CvLogoInfo {
   c: string;
   cd: string;
   img: 'both' | 'light' | 'none';
-  /** Drawn from the file, desaturated, in the gray look (a detailed seal would be a blot as a shape). */
-  grayImg?: boolean;
 }
 
 export const CV_LOGOS: Record<CvLogoId, CvLogoInfo> = {
   microsoft: { src: '/logos/microsoft-mark.svg', name: 'Microsoft', ratio: 1, c: '#737373', cd: '#f5f4f0', img: 'both' },
-  cern: { src: '/logos/cern.svg', name: 'CERN', ratio: 280.628 / 277.474, c: '#0033a0', cd: '#7ea4f0', img: 'light' },
+  cern: { src: '/logos/cern.svg', name: 'CERN', ratio: 280.628 / 277.474, c: '#0033a0', cd: '#a9c4ff', img: 'light' },
   eth: { src: '/logos/eth.svg', name: 'ETH Zürich', ratio: 6, c: '#1f1f1f', cd: '#8db0e6', img: 'light' },
-  trento: { src: '/logos/trento.webp', name: 'University of Trento', ratio: 45.235 / 46.175, c: '#c8102e', cd: '#ef5468', img: 'both', grayImg: true },
+  trento: { src: '/logos/trento.webp', name: 'University of Trento', ratio: 1, c: '#c8102e', cd: '#ef5468', img: 'both' },
   aalto: { src: '/logos/aalto.svg', name: 'Aalto University', ratio: 170 / 127.1, c: '#000000', cd: '#ffcd00', img: 'light' },
   elte: { src: '/logos/elte.svg', name: 'Eötvös Loránd University', ratio: 330.188 / 101.102, c: '#1f3c71', cd: '#8aa8dc', img: 'light' },
   imperial: { src: '/logos/imperial.svg', name: 'Imperial College London', ratio: 394.333 / 108.667, c: '#003e74', cd: '#6fa6df', img: 'light' },
   ielts: { src: '/logos/ielts.svg', name: 'IELTS', ratio: 778.447 / 228.802, c: '#c8102e', cd: '#ef5468', img: 'light' },
-  blm: { src: '/logos/blm.svg', name: 'BLM Group', ratio: 1, c: '#004237', cd: '#4cb894', img: 'light' },
+  blm: { src: '/logos/blm.svg', name: 'BLM Group', ratio: 425.554 / 331.302, c: '#004237', cd: '#4cb894', img: 'light' },
   aws: { src: '/logos/aws.svg', name: 'Amazon Web Services', ratio: 300.96 / 180.247, c: '#232f3e', cd: '#ff9900', img: 'light' },
   openai: { src: '/logos/openai.svg', name: 'OpenAI', ratio: 16.664 / 16.511, c: '#000000', cd: '#f5f4f0', img: 'light' },
+  chrome: { src: '/logos/chrome.svg', name: 'Google Chrome', ratio: 1, c: '#4285f4', cd: '#4285f4', img: 'both' },
   google: { src: '/logos/google.svg', name: 'Google', ratio: 21.58 / 22.02, c: '#4285f4', cd: '#4285f4', img: 'both' },
   anthropic: { src: '/logos/anthropic.svg', name: 'Anthropic', ratio: 24.02 / 16.94, c: '#191919', cd: '#f0eee6', img: 'none' },
   nvidia: { src: '/logos/nvidia.svg', name: 'NVIDIA', ratio: 24.02 / 15.9, c: '#76b900', cd: '#76b900', img: 'none' },
@@ -73,21 +74,18 @@ const AWARDS: Record<string, CvLogoId[]> = {
   'Anthropic Claude 4 Hackathon London': ['anthropic'],
   'AI Hackathon Munich': ['openai', 'aws'],
   'Startup Lab': ['trento'],
-  'Industrial AI Challenge': ['blm'],
+  'Industrial AI Challenge': ['blm', 'trento'],
 };
 
-/** Where each project was built; my own are on GitHub. */
-const PROJECTS: Record<string, CvLogoId> = {
-  'hydra-llm-router': 'microsoft',
-  'quantdiff-mixed-precision-framework': 'cern',
-  'neural-anomaly-metric': 'cern',
-  'deepquant-quantization-framework': 'eth',
+/** Where each project was built; my own are on GitHub (the Chrome extension with Chrome's icon too). */
+const PROJECTS: Record<string, CvLogoId[]> = {
+  'hydra-llm-router': ['microsoft'],
+  'quantdiff-mixed-precision-framework': ['cern'],
+  'neural-anomaly-metric': ['cern'],
+  'deepquant-quantization-framework': ['eth'],
+  'enhanced-file-explorer-chrome-extension': ['github', 'chrome'],
 };
 
 export const logosForName = (name: string): CvLogoId[] => (BY_NAME[name] ? [BY_NAME[name]] : []);
 export const logosForAward = (title: string): CvLogoId[] => AWARDS[title] ?? [];
-export const logosForProject = (slug: string): CvLogoId[] => [PROJECTS[slug] ?? 'github'];
-
-/** Gray (in the text's color, real colors on hover) or color. In the address as ?logos=color. */
-export type CvLogoStyle = 'gray' | 'color';
-export const readLogoStyle = (params: URLSearchParams): CvLogoStyle => (params.get('logos') === 'color' ? 'color' : 'gray');
+export const logosForProject = (slug: string): CvLogoId[] => PROJECTS[slug] ?? ['github'];

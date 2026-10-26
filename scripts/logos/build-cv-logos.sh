@@ -9,10 +9,11 @@
 #   ELTE                   Wikimedia Commons, File:ELTE_logo_new.svg ("ELTE", without the seal and the name)
 #   Imperial College       Wikimedia Commons, File:Imperial_logo.svg ("Imperial", the name it has used since 2024)
 #   IELTS                  Wikimedia Commons, File:IELTS_logo.svg (without the tagline)
-#   BLM Group              blmgroup.com, the logo in the site's header
+#   BLM Group              blmgroup.com, the logo in the site's header (its mark, without the name)
 #   AWS                    Wikimedia Commons, File:Amazon_Web_Services_Logo.svg
 #   OpenAI                 Wikimedia Commons, File:OpenAI_logo_2025_(symbol).svg
 #   Google                 Wikimedia Commons, File:Google_"G"_logo.svg
+#   Chrome                 Wikimedia Commons, File:Google_Chrome_icon_(February_2022).svg
 #   Anthropic, NVIDIA, Kaggle, GitHub   Simple Icons 16.36.0 (CC0), one color; their brand colors are in data.ts
 # Microsoft's mark is cropped from microsoft.svg, which build-inline-logos.sh saves; run that first.
 set -euo pipefail
@@ -49,13 +50,15 @@ logo imperial "$commons/d/de/Imperial_logo.svg" \
 logo ielts "$commons/7/7f/IELTS_logo.svg" \
 	2eb6f218b894c6200cf4fe497b52875d1cfe7a9b779e2c2577fe619288b3d88c 0 0 1 0.78
 logo blm https://www.blmgroup.com/hubfs/LogoBLM-1.svg \
-	7a95bba0e4f9c9f832cd0a6b5a616d00f81d66a191ca8a7431bf95b47258bbfc
+	7a95bba0e4f9c9f832cd0a6b5a616d00f81d66a191ca8a7431bf95b47258bbfc 0 0 1 0.8
 logo aws "$commons/9/93/Amazon_Web_Services_Logo.svg" \
 	1f52a1d5f3c11d1452aac763e53ca9e74d6635298feb077059903595ca408206
 logo openai "$commons/6/66/OpenAI_logo_2025_%28symbol%29.svg" \
 	ca35a5723163b6a766b8b37de9bedd24c2b3ae81d3caa4b9429ccb91ef873cc7
 logo google "$commons/c/c1/Google_%22G%22_logo.svg" \
 	ed9087d76cdc6d1c53698f6068f79872e77e87c8d012c0cfdad13b05b6ccb37c
+logo chrome "$commons/e/e1/Google_Chrome_icon_%28February_2022%29.svg" \
+	2bb1a2c9b9ae4d36f62ea53811554636cf3c5b74d9845e1dbacca0ce62dc7880
 logo anthropic "$si/anthropic.svg" 1cc599f6ebce2016dc388cf84e54a52c6b13487655c7e243554d654c7bce1882
 logo nvidia "$si/nvidia.svg" b0e4cfc12712c840d4d630c9a717200fbd09aeeadbd3faeac13bda2e2ed050b0
 logo kaggle "$si/kaggle.svg" 05e4c3da8dafa5c88f83f825387206e458a7c570c38bd0da8ea60c62b5c43cd1
@@ -63,12 +66,13 @@ logo github "$si/github.svg" 3bf8cceead820aec50d4ee825a3fd02c5a1cd6665cc9cf4cbf3
 
 python3 scripts/logos/crop-svg.py "$out/microsoft.svg" "$out/microsoft-mark.svg" 0 0 0.24 1
 
-# Smaller files: svgo for all; the Trento seal, still 145 KB as an SVG, as a 192 px tall WebP instead.
-names=(trento aalto elte imperial ielts blm aws openai google anthropic nvidia kaggle github microsoft-mark)
+# Smaller files: svgo for all; the Trento seal, still 145 KB as an SVG, as a 256 px WebP instead, on a white disc as
+# it's printed (its white parts are holes in the file, which go dark on the black page).
+names=(trento aalto elte imperial ielts blm aws openai google chrome anthropic nvidia kaggle github microsoft-mark)
 for name in "${names[@]}"; do
 	npx -y svgo@3.3.2 -q "$out/$name.svg"
 done
-inkscape "$out/trento.svg" --export-type=png --export-height=192 --export-filename="$tmp/trento.png" > /dev/null 2>&1
-magick "$tmp/trento.png" -quality 90 "$out/trento.webp"
+inkscape "$out/trento.svg" --export-type=png --export-width=256 --export-height=256 --export-filename="$tmp/trento.png" > /dev/null 2>&1
+magick -size 256x256 xc:none -fill white -draw 'circle 127.5,127.5 127.5,1' "$tmp/trento.png" -composite -quality 90 "$out/trento.webp"
 rm "$out/trento.svg"
 ls -la "$out"

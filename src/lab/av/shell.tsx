@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useSearchParams } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { FilmsScene } from '@/components/movies/FilmsScene';
 import { PERSONAL_INFO, SOCIAL_LINKS } from '@/constants';
 import {
@@ -15,7 +15,7 @@ import { useSiteTheme } from '@/lib/theme';
 import { shortPeriod, useZurichTime, yearSpan } from '../shared';
 import { CV_FILES, useAvPage, useMedia, type CvFile, type Picture } from './data';
 import { CvLogo } from './cvlogo';
-import { logosForAward, logosForName, logosForProject, readLogoStyle } from './cvlogos';
+import { logosForAward, logosForName, logosForProject } from './cvlogos';
 import '../lab.css';
 import './av.css';
 
@@ -164,8 +164,6 @@ const CvSection: React.FC<{
 /** The CV as text, under the PDF: readable on any screen and by search engines. On phones its sections fold. */
 export const CvText: React.FC = () => {
   const phone = useMedia('(max-width: 760px)');
-  const [params] = useSearchParams();
-  const logoStyle = readLogoStyle(params);
   const [open, setOpen] = useState<Set<string>>(() => new Set(['experience']));
   const toggle = useCallback((id: string, value: boolean) => {
     setOpen((current) => {
@@ -181,7 +179,7 @@ export const CvText: React.FC = () => {
   }, []);
 
   return (
-    <section className={`av-cvtext cvl-${logoStyle}`} aria-labelledby="av-cvtext-title">
+    <section className="av-cvtext" aria-labelledby="av-cvtext-title">
       <h2 id="av-cvtext-title" className="av-h2">
         The CV, as text
       </h2>
