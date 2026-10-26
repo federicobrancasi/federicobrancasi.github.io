@@ -115,12 +115,27 @@ export const Follower: React.FC<{ picture: Picture | null; posters: string[] }> 
     const timer = window.setInterval(() => setPoster((value) => (value + 1) % posters.length), 260);
     return () => window.clearInterval(timer);
   }, [cycling, posters.length]);
+  // A gallery (Zürich) moves on more slowly, each photo fading into the next, starting from the first each time.
+  const gallery = picture && 'gallery' in picture ? picture.gallery : null;
+  const [slide, setSlide] = useState(0);
+  useEffect(() => {
+    setSlide(0);
+    if (!gallery) return;
+    const timer = window.setInterval(() => setSlide((value) => (value + 1) % gallery.length), gallery.length > 2 ? 900 : 1600);
+    return () => window.clearInterval(timer);
+  }, [gallery]);
   const pages = picture && 'pages' in picture ? picture.pages : null;
   const src = picture && 'src' in picture ? picture.src : posters[poster];
   const shape = picture && 'shape' in picture ? picture.shape : 'portrait';
   return (
     <div ref={element} className="av-follower" data-shown={Boolean(picture) || undefined} aria-hidden="true">
-      {pages ? (
+      {gallery ? (
+        <span className="av-follower-gallery" data-shape={picture && 'shape' in picture ? picture.shape : undefined}>
+          {gallery.map((photo, index) => (
+            <img key={photo} src={photo} alt="" data-on={index === slide || undefined} />
+          ))}
+        </span>
+      ) : pages ? (
         <span className="av-follower-pages">
           {pages.map((page) => (
             <img key={page} src={page} alt="" data-shape="page" />
