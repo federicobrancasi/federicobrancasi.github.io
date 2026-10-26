@@ -1,0 +1,79 @@
+import { badgeEntries, type BadgeEntry } from '@/content/badges';
+
+export type Picture =
+  | { src: string; shape: 'portrait' | 'landscape' | 'page' | 'wide' }
+  | { posters: true }
+  | { pages: string[] }
+  | { gallery: string[]; shape?: 'photo' | 'wide' };
+
+export function badgePicture(id: BadgeEntry['id']): Picture {
+  const badge = badgeEntries.find((entry) => entry.id === id);
+  return badge?.artwork.kind === 'photo'
+    ? { src: badge.artwork.front, shape: badge.orientation === 'landscape' ? 'landscape' : 'portrait' }
+    : { posters: true };
+}
+
+export const POSTERS: Picture = { posters: true };
+/** Both CVs' first pages, side by side. */
+export const CV_PICTURE: Picture = { pages: ['/cv/professional-1-700w.webp', '/cv/standard-1-700w.webp'] };
+/** Nine photos of Zürich, its lake and its lights, landing like prints (scripts/pictures/build-pictures.sh lists their authors). */
+export const ZURICH_PICTURE: Picture = { gallery: Array.from({ length: 9 }, (_, index) => `/pictures/zurich-${index + 1}.webp`) };
+/** VS Code Insiders: Copilot Chat answering about this site's code, then the Agents window (scripts/pictures/vscode-shot.mjs). */
+export const VSCODE_PICTURE: Picture = { gallery: ['/pictures/vscode-chat.webp', '/pictures/vscode-agents.webp'], shape: 'wide' };
+
+export interface CvFile {
+  id: 'professional' | 'standard';
+  label: string;
+  note: string;
+  pdf: string;
+  pages: string[];
+  /** Width / height of a page. */
+  ratio: number;
+  size: string;
+}
+
+export const CV_FILES: CvFile[] = [
+  {
+    id: 'professional',
+    label: 'Designed',
+    note: 'Laid out to be read, with links',
+    pdf: '/Federico_Brancasi_Resume_Professional.pdf',
+    pages: ['/cv/professional-1.webp', '/cv/professional-2.webp'],
+    ratio: 1400 / 1980,
+    size: '176 KB',
+  },
+  {
+    id: 'standard',
+    label: 'ATS-friendly',
+    note: 'Plain single column, for application forms and ATS',
+    pdf: '/Federico_Brancasi_Resume_Standard.pdf',
+    pages: ['/cv/standard-1.webp', '/cv/standard-2.webp'],
+    ratio: 1400 / 1812,
+    size: '112 KB',
+  },
+];
+
+/** When each version is the one to send. */
+export const WHEN: Record<CvFile['id'], string> = {
+  professional: 'For people: recruiters, hiring managers, anyone reading it. Two columns, links, a little design.',
+  standard: 'For machines: application forms and applicant tracking systems, which read plain single-column text best.',
+};
+
+/** The same, in a few words, for the small tiles on phones. */
+export const FOR: Record<CvFile['id'], string> = {
+  professional: 'For people reading it',
+  standard: 'For application systems',
+};
+
+/** The work page's address for a badge: it opens with that badge hanging, in view. */
+export function workPath(id?: BadgeEntry['id']): string {
+  return id && id !== badgeEntries[0].id ? `/work?badge=${id}` : '/work';
+}
+
+/** The organizations as their official logos (public/logos, from scripts/logos/build-inline-logos.sh). */
+export const LOGOS = {
+  microsoft: { src: '/logos/microsoft.svg', name: 'Microsoft', ratio: 107.87 / 23 },
+  cern: { src: '/logos/cern.svg', name: 'CERN', ratio: 280.628 / 277.474 },
+  eth: { src: '/logos/eth.svg', name: 'ETH Zürich', ratio: 120 / 20 },
+  vscode: { src: '/logos/vscode.svg', name: 'Visual Studio Code', ratio: 1 },
+} as const;

@@ -1,8 +1,5 @@
 import React, { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ROUTES } from '@/constants';
 import { getSiteTheme, useSiteTheme } from '@/lib/theme';
-import { ClassicMovies } from './ClassicMovies';
 import { FILMS, N, TRAILER_COUNT, YEARS, slug } from './engine/films';
 import { mountNocturne, type NocturneHandle, type Theme } from './engine/nocturne';
 import { loadNocturneFonts } from './fonts';
@@ -90,28 +87,13 @@ function TrailerControls() {
  * The page's markup, which the engine fills in and drives (see engine/orbit.ts). It's rendered once: React must not
  * redo what the engine changes, such as the pressed mode or the film's text.
  */
-const NocturneMarkup = memo(function NocturneMarkup({ theme, header }: { theme: Theme; header?: React.ReactNode }) {
+const NocturneMarkup = memo(function NocturneMarkup({ header }: { header: React.ReactNode }) {
   return (
     <>
       <div className="spot" aria-hidden="true" />
       <div className="stage" aria-hidden="true" />
       <header className="top ui">
-        {header ?? (
-          <>
-            <Link to={ROUTES.HOME} className="brand">
-              Federico Brancasi <small>Films</small>
-            </Link>
-            <div className="mode" role="group" aria-label="Color mode">
-              <button type="button" data-mode="dark" aria-pressed={theme === 'dark'}>
-                Dark
-              </button>
-              <span aria-hidden="true">·</span>
-              <button type="button" data-mode="light" aria-pressed={theme === 'light'}>
-                Light
-              </button>
-            </div>
-          </>
-        )}
+        {header}
       </header>
       <section className="info ui">
         <p className="kicker" />
@@ -208,19 +190,21 @@ const NocturneMarkup = memo(function NocturneMarkup({ theme, header }: { theme: 
 
 export interface FilmsSceneProps {
   /**
-   * Replaces the films page's own header (name and Dark · Light). Buttons with `.mode button[data-mode]` inside it
-   * are wired to the site theme by the engine; any other theme switch should call setSiteTheme itself.
+   * The page's header (name, pages, Dark · Light). Buttons with `.mode button[data-mode]` inside it are wired to the
+   * site theme by the engine; any other theme switch should call setSiteTheme itself.
    */
-  header?: React.ReactNode;
+  header: React.ReactNode;
+  /** The page without WebGL 2, or if the engine can't start. */
+  fallback: React.ReactNode;
   /** Extra classes on the page's root, for a design that restyles its text layer. */
   className?: string;
 }
 
 /**
  * The 3D films page (13B Nocturne): mounts the engine once the fonts it paints with are in, in the site's dark or
- * light. Without WebGL 2, or if the engine can't start, it's the 2D page.
+ * light. Without WebGL 2, or if the engine can't start, it's the fallback.
  */
-export const FilmsScene: React.FC<FilmsSceneProps> = ({ header, className }) => {
+export const FilmsScene: React.FC<FilmsSceneProps> = ({ header, fallback, className }) => {
   const [webgl] = useState(supportsWebGL2);
   const [theme, setTheme] = useSiteTheme();
   // The engine takes the theme it starts in, and is told about changes after (with a cross-fade).
@@ -244,7 +228,7 @@ export const FilmsScene: React.FC<FilmsSceneProps> = ({ header, className }) => 
         // The theme may have changed while the fonts loaded.
         handle.current.setTheme(getSiteTheme());
       } catch (error) {
-        console.error('The films page could not start; showing the 2D page instead.', error);
+        console.error('The films page could not start; showing the list instead.', error);
         setFailed(true);
       }
     });
@@ -260,11 +244,11 @@ export const FilmsScene: React.FC<FilmsSceneProps> = ({ header, className }) => 
   }, [theme]);
 
   if (failed) {
-    return <ClassicMovies />;
+    return <>{fallback}</>;
   }
   return (
     <div ref={root} className={className ? `nocturne ${className}` : 'nocturne'} data-theme={initialTheme}>
-      <NocturneMarkup theme={initialTheme} header={header} />
+      <NocturneMarkup header={header} />
     </div>
   );
 };

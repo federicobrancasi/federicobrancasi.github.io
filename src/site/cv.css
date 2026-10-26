@@ -1,0 +1,236 @@
+/* The CV page (pages/Cv.tsx): the name big, then the two PDFs as tiles with their pages fanned, to download. */
+
+.cv4-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 130px var(--av-m) 0;
+}
+
+.cv4-hero {
+  text-align: center;
+}
+
+.cv4-name {
+  margin: 14px 0 0;
+  font-family: var(--av-serif);
+  font-weight: 400;
+  font-size: clamp(56px, 10vw, 150px);
+  line-height: 0.88;
+  letter-spacing: -0.025em;
+}
+
+.cv4-role {
+  margin-top: 20px !important;
+  font-size: clamp(16px, 1.8vw, 21px);
+  color: var(--av-soft);
+}
+
+.cv4-role > span + span::before {
+  content: '· ';
+}
+
+.cv4-role .il-logo {
+  --h: 0.9em;
+}
+
+.cv4-role .il-logo--microsoft {
+  --h: 0.95em;
+}
+
+.cv4-role .il-logo--cern {
+  --h: 1.25em;
+}
+
+.cv4-role .il-logo--eth {
+  --h: 0.7em;
+}
+
+.cv4-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 56px;
+}
+
+.cv4-tile {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--av-faint);
+  border-radius: 22px;
+  background: var(--av-card);
+  transition: border-color 0.25s;
+}
+
+.cv4-tile:hover {
+  border-color: color-mix(in srgb, var(--site-ink) 34%, transparent);
+}
+
+.cv4-fan {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(220px, 26vw, 320px);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+}
+
+.cv4-fan img {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  width: 46%;
+  transform: translateX(calc(-50% + (var(--i) - 0.5) * 30%)) rotate(calc((var(--i) - 0.5) * 8deg));
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+.cv4-tile:hover .cv4-fan img {
+  transform: translateX(calc(-50% + (var(--i) - 0.5) * 58%)) translateY(-6%) rotate(calc((var(--i) - 0.5) * 12deg));
+}
+
+.cv4-tile-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 24px 22px;
+  border-top: 1px solid var(--av-faint);
+}
+
+.cv4-tile-title {
+  margin: 0;
+  font-family: var(--av-serif);
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1;
+}
+
+.cv4-tile-note {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--av-soft);
+}
+
+.cv4-tile-for {
+  display: none;
+}
+
+.cv4-tile-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto !important;
+  padding-top: 14px;
+}
+
+.cv4-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    opacity 0.2s,
+    background-color 0.2s;
+}
+
+.cv4 .cv4-download {
+  background: var(--site-ink);
+  color: var(--site-bg);
+}
+
+.cv4-download:hover {
+  opacity: 0.86;
+}
+
+.cv4-contact {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 28px !important;
+  font-size: 14.5px;
+}
+
+/* Phones: the role in two lines; the two versions side by side, small, each with its download. */
+@media (max-width: 760px) {
+  .cv4-main {
+    padding-top: 104px;
+  }
+
+  .cv4-role {
+    line-height: 1.7;
+  }
+
+  .cv4-role > span {
+    display: block;
+  }
+
+  .cv4-role > span + span::before {
+    content: none;
+  }
+
+  .cv4-tiles {
+    gap: 10px;
+    margin-top: 36px;
+  }
+
+  .cv4-tile {
+    border-radius: 18px;
+  }
+
+  .cv4-fan {
+    height: 150px;
+  }
+
+  .cv4-fan img {
+    top: 12%;
+    width: 52%;
+  }
+
+  .cv4-tile-text {
+    gap: 4px;
+    padding: 14px 12px 12px;
+  }
+
+  .cv4-tile-title {
+    font-size: 25px;
+  }
+
+  .cv4-tile-note,
+  .cv4-size {
+    display: none;
+  }
+
+  .cv4-tile-for {
+    display: block;
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: var(--av-soft);
+  }
+
+  .cv4-tile-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding-top: 12px;
+  }
+
+  .cv4-download {
+    padding: 0 12px;
+  }
+
+  .cv4-contact {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+}

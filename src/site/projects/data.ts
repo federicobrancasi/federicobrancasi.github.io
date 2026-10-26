@@ -1,0 +1,64 @@
+import { projectEntries, type ProjectEntry } from '@/content/profile';
+import { yearSpan } from '../page';
+
+/** The projects, in the order they're shown. */
+const PROJECT_ORDER = [
+  'hydra-llm-router',
+  'enhanced-file-explorer-chrome-extension',
+  'deep-learning-book-and-visual-study-guide',
+  'quantdiff-mixed-precision-framework',
+  'deepquant-quantization-framework',
+  'neural-anomaly-metric',
+];
+
+/** What a project's tile says, besides its title. Written from the facts in the profile only. */
+export interface ProjectTile {
+  /** The problem it answers, in a few words. */
+  problem: string;
+  /** One sentence with the numbers in it: what it did. */
+  line: string;
+  /** Where it was built, if not on my own. */
+  at?: 'microsoft' | 'cern' | 'eth';
+}
+
+const TILES: Record<string, ProjectTile> = {
+  'hydra-llm-router': {
+    problem: 'Not every request needs the biggest model',
+    line: 'Sends each Copilot Chat request in VS Code to the cheapest model that can handle it: Claude Sonnet’s quality on SWE-Bench Verified at 54% lower cost. Deployed to all VS Code Copilot Chat users, and accepted to EMNLP 2026.',
+    at: 'microsoft',
+  },
+  'enhanced-file-explorer-chrome-extension': {
+    problem: 'Chrome’s file view is clunky',
+    line: 'A better way to browse the files on your computer in Chrome. More than 1,000 people use it every day, and it has passed 5,000 installs.',
+  },
+  'deep-learning-book-and-visual-study-guide': {
+    problem: 'Too shallow, or too dense',
+    line: 'A free 100+ page guide to deep learning, written with a classmate, from the basics to transformers, with 200+ illustrations and 100+ stars on GitHub.',
+  },
+  'quantdiff-mixed-precision-framework': {
+    problem: 'The same bits everywhere lose quality',
+    line: 'Gives each layer of a network 4, 8 or 16 bits, so a model meets a size budget and keeps its precision where it matters.',
+    at: 'cern',
+  },
+  'deepquant-quantization-framework': {
+    problem: 'Quantized isn’t ready for chips',
+    line: 'Turns quantized models into integer-only ones that run on embedded chips without floating point, from ResNets to Vision Transformers.',
+    at: 'eth',
+  },
+  'neural-anomaly-metric': {
+    problem: 'Averages hide the failures',
+    line: 'Measures what quantization does to each image, catching quality losses that averages like FID and CLIP miss.',
+    at: 'cern',
+  },
+};
+
+/** The projects in the order they're shown, with their years and what their tiles say. */
+export const PROJECTS: (ProjectEntry & ProjectTile & { years: string })[] = PROJECT_ORDER.flatMap((slug) =>
+  projectEntries
+    .filter((project) => project.slug === slug)
+    .map((project) => ({
+      ...project,
+      ...TILES[slug],
+      years: /\d{4}\D+\d{4}/.test(project.period) ? yearSpan(project.period.replace(/[A-Za-z]+ (\d{4})/g, '$1'), '–') : project.period,
+    })),
+);

@@ -9,7 +9,6 @@
 #   ELTE                   Wikimedia Commons, File:ELTE_logo_new.svg ("ELTE", without the seal and the name)
 #   Imperial College       Wikimedia Commons, File:Imperial_logo.svg ("Imperial", the name it has used since 2024)
 #   IELTS                  Wikimedia Commons, File:IELTS_logo.svg (without the tagline)
-#   BLM Group              blmgroup.com, the logo in the site's header (its mark, without the name)
 #   AWS                    Wikimedia Commons, File:Amazon_Web_Services_Logo.svg
 #   OpenAI                 Wikimedia Commons, File:OpenAI_logo_2025_(symbol).svg
 #   Google                 Wikimedia Commons, File:Google_"G"_logo.svg
@@ -50,8 +49,6 @@ logo imperial "$commons/d/de/Imperial_logo.svg" \
 	bb4d6111f2208e1d5a89e414be19693a4227fad72de2e07ddcc6115d6d6f3658 0 0 0.525 0.52
 logo ielts "$commons/7/7f/IELTS_logo.svg" \
 	2eb6f218b894c6200cf4fe497b52875d1cfe7a9b779e2c2577fe619288b3d88c 0 0 1 0.78
-logo blm https://www.blmgroup.com/hubfs/LogoBLM-1.svg \
-	7a95bba0e4f9c9f832cd0a6b5a616d00f81d66a191ca8a7431bf95b47258bbfc 0 0 1 0.8
 logo aws "$commons/9/93/Amazon_Web_Services_Logo.svg" \
 	1f52a1d5f3c11d1452aac763e53ca9e74d6635298feb077059903595ca408206
 logo openai "$commons/6/66/OpenAI_logo_2025_%28symbol%29.svg" \
@@ -70,7 +67,7 @@ python3 scripts/logos/crop-svg.py "$out/eth.svg" "$out/eth-mark.svg" 0 0 0.44 1
 
 # Smaller files: svgo for all; the Trento seal, still 145 KB as an SVG, as a 256 px WebP instead, on a white disc as
 # it's printed (its white parts are holes in the file, which go dark on the black page).
-names=(trento aalto elte imperial ielts blm aws openai google chrome anthropic nvidia kaggle github microsoft-mark eth-mark)
+names=(trento aalto elte imperial ielts aws openai google chrome anthropic nvidia kaggle github microsoft-mark eth-mark)
 for name in "${names[@]}"; do
 	npx -y svgo@3.3.2 -q "$out/$name.svg"
 done

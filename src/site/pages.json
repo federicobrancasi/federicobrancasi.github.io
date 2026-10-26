@@ -1,0 +1,18 @@
+{
+  "/": {
+    "title": "Federico Brancasi | Research Engineer in Zürich",
+    "description": "Federico Brancasi is a research engineer at Microsoft in Zürich, working on AI in VS Code. Before that, machine learning research at CERN and ETH Zürich."
+  },
+  "/work": {
+    "title": "Work | Federico Brancasi",
+    "description": "What Federico Brancasi has worked on: AI in VS Code at Microsoft, machine learning research at CERN and ETH Zürich, and selected projects, from a paper at EMNLP to a browser extension and a free book."
+  },
+  "/films": {
+    "title": "Films | Federico Brancasi",
+    "description": "The films Federico Brancasi loves, on a shelf you can browse: pick one to read about it and watch its trailer."
+  },
+  "/cv": {
+    "title": "CV | Federico Brancasi",
+    "description": "The CV of Federico Brancasi, research engineer at Microsoft in Zürich: experience at Microsoft, CERN and ETH Zürich, education, projects, awards and skills. Two PDFs to download."
+  }
+}

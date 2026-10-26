@@ -1,0 +1,250 @@
+/* The projects under Work: a bento of tiles (Projects.tsx). HyDRA runs across the top; each tile opens with the
+   problem the project answers. */
+
+.pv-meta {
+  font-size: 13px;
+  color: var(--av-dim);
+}
+
+.pv-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 14px !important;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.pv-links a {
+  text-decoration: underline;
+  text-decoration-color: var(--av-faint);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.2s;
+}
+
+.pv-links a:hover {
+  text-decoration-color: currentColor;
+}
+
+.pv-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-stack li {
+  padding: 3px 10px;
+  border: 1px solid var(--av-faint);
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: var(--av-dim);
+}
+
+/* ---------------------------------------------------------------- bento */
+
+.pv4 {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pv4-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  grid-column: span 2;
+  min-height: 300px;
+  padding: 26px;
+  overflow: hidden;
+  border: 1px solid var(--av-faint);
+  border-radius: 22px;
+  background: var(--av-card);
+  scroll-margin-top: 100px;
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.7, 0.1, 1),
+    border-color 0.3s;
+}
+
+.pv4-tile[data-size='large'] {
+  grid-column: span 3;
+  min-height: 420px;
+}
+
+.pv4-tile[data-size='feature'] {
+  grid-column: 1 / -1;
+  min-height: 340px;
+}
+
+.pv4-tile[data-size='feature'] .pv4-text,
+.pv4-tile[data-size='feature'] > .av-body {
+  max-width: 720px;
+}
+
+.pv4-tile:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--site-ink) 26%, transparent);
+}
+
+.pv4-tile:target {
+  border-color: var(--site-ink);
+}
+
+.pv4-tile h3 {
+  position: relative;
+  margin: auto 0 0;
+  padding-top: 24px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.pv4-links {
+  position: relative;
+}
+
+/* The project's main tool, huge and faint, as a texture in the corner. */
+.pv4-word {
+  position: absolute;
+  right: -0.06em;
+  top: 0.1em;
+  font-family: var(--av-serif);
+  font-style: italic;
+  font-size: 120px;
+  line-height: 1;
+  color: var(--site-ink);
+  opacity: 0.05;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.pv4-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+
+.pv4-at {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--av-dim);
+}
+
+.pv4-at .il-org {
+  font-size: 19px;
+  color: var(--site-ink);
+}
+
+.pv4-kicker {
+  position: relative;
+  margin-top: 22px !important;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--av-dim);
+}
+
+/* The problem, as a quote. */
+.pv4-tile .pv4-big {
+  position: relative;
+  margin: 22px 0 0 !important;
+  font-family: var(--av-serif);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.pv4-kicker + .pv4-big {
+  margin-top: 8px !important;
+}
+
+.pv4-tile .pv4-big--quote {
+  font-size: clamp(32px, 2.9vw, 42px);
+}
+
+.pv4-tile:is([data-size='large'], [data-size='feature']) .pv4-big--quote {
+  font-size: clamp(44px, 4.6vw, 68px);
+}
+
+.pv4-big--quote::before {
+  content: '“';
+}
+
+.pv4-big--quote::after {
+  content: '”';
+}
+
+.pv4-text {
+  position: relative;
+  margin-top: 10px !important;
+}
+
+/* ---------------------------------------------------------------- phones and tablets */
+
+@media (max-width: 899px) {
+  .pv4 {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .pv4-tile,
+  .pv4-tile[data-size='large'],
+  .pv4-tile[data-size='feature'] {
+    grid-column: auto;
+    min-height: 0;
+    padding: 22px 20px 20px;
+    border-radius: 20px;
+  }
+
+  .pv4-tile:hover {
+    transform: none;
+  }
+
+  .pv4-tile h3 {
+    margin-top: 0;
+    padding-top: 18px;
+  }
+
+  .pv4-word {
+    font-size: 96px;
+  }
+
+  .pv4-tile .pv4-big--quote,
+  .pv4-tile:is([data-size='large'], [data-size='feature']) .pv4-big--quote {
+    font-size: clamp(32px, 9.4vw, 40px);
+  }
+
+  .pv4-kicker + .pv4-big {
+    margin-top: 6px !important;
+  }
+
+  /* Links are tap targets. */
+  .pv4-links {
+    gap: 0 20px;
+  }
+
+  .pv4-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Touch screens of any size: the links are tap targets. */
+@media (pointer: coarse) {
+  .pv-links {
+    gap: 0 20px;
+  }
+
+  .pv-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

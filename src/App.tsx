@@ -1,84 +1,51 @@
 import React, { Suspense, lazy } from 'react';
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { ROUTES } from '@/constants';
-import { getSiteTheme } from '@/lib/theme';
-import Index from "./pages/Index";
-import About from "./pages/About";
-import Resume from "./pages/Resume";
-import Projects from "./pages/Projects";
-import Movies from "./pages/Movies";
-import NotFound from "./pages/NotFound";
-import SimpleTest from "./pages/SimpleTest";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import Home from './site/pages/Home';
+import NotFound from './site/pages/NotFound';
 
-// Lazy so the 3D stack (three.js + Rapier physics) only loads on the experimental badges page.
-const Badges = lazy(() => import('./pages/Badges'));
-// Lazy for the same reason: three.js and the films' engine only load on the unlisted 3D films page.
-const MoviesPreview = lazy(() => import('./pages/MoviesPreview'));
+// The 3D badges and films (three.js, Rapier physics) only load on the pages that show them.
+const Work = lazy(() => import('./site/pages/Work'));
+const Films = lazy(() => import('./site/pages/Films'));
+const Cv = lazy(() => import('./site/pages/Cv'));
 
-/** The 3D films page's own dark or light, while its code loads. */
-const MoviesPreviewLoading: React.FC = () => {
-  const light = getSiteTheme() === 'light';
-  return <div className={light ? 'min-h-screen bg-[#f5f4f0]' : 'min-h-screen bg-[#0a0a0a]'} />;
+/** The page's colors while its code loads. */
+const Loading: React.FC = () => <div className="av" />;
+
+/** An old address, sent on to where its page is now, with its query (?badge=…) kept. */
+const Moved: React.FC<{ to: string; hash?: string }> = ({ to, hash }) => {
+  const { search, hash: current } = useLocation();
+  return <Navigate replace to={{ pathname: to, search, hash: hash ?? current }} />;
 };
 
-// Design explorations for the redesign, unlisted: each is a small site of its own (see src/lab).
-const LabHub = lazy(() => import('./lab/LabHub'));
-const LabA1 = lazy(() => import('./lab/a1'));
-
-const LabLoading: React.FC = () => (
-  <div className={getSiteTheme() === 'light' ? 'min-h-screen bg-[#f5f4f0]' : 'min-h-screen bg-[#0a0a0a]'} />
-);
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      retry: 1,
-    },
-  },
-});
+const MOVED: [string, string, string?][] = [
+  ['/about', '/'],
+  ['/resume', '/cv'],
+  ['/projects', '/work', '#projects'],
+  ['/badges', '/work'],
+  ['/movies', '/films'],
+  ['/movies-preview', '/films'],
+  ['/lab', '/'],
+  ['/lab/a1', '/'],
+  ['/lab/a1/work', '/work'],
+  ['/lab/a1/films', '/films'],
+  ['/lab/a1/cv', '/cv'],
+];
 
 const App: React.FC = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path={ROUTES.HOME} element={<Index />} />
-          <Route path={ROUTES.ABOUT} element={<About />} />
-          <Route path={ROUTES.RESUME} element={<Resume />} />
-          <Route path={ROUTES.PROJECTS} element={<Projects />} />
-          <Route path={ROUTES.MOVIES} element={<Movies />} />
-          <Route
-            path={ROUTES.BADGES}
-            element={
-              <Suspense fallback={<div className="min-h-screen bg-[#BFBEB8]" />}>
-                <Badges />
-              </Suspense>
-            }
-          />
-          <Route
-            path={ROUTES.MOVIES_PREVIEW}
-            element={
-              <Suspense fallback={<MoviesPreviewLoading />}>
-                <MoviesPreview />
-              </Suspense>
-            }
-          />
-          <Route path="/lab" element={<Suspense fallback={<LabLoading />}><LabHub /></Suspense>} />
-          <Route path="/lab/a1/*" element={<Suspense fallback={<LabLoading />}><LabA1 /></Suspense>} />
-          <Route path="/simple" element={<SimpleTest />} />
-          <Route path="/test" element={<NotFound />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+  <BrowserRouter>
+    <Suspense fallback={<Loading />}>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/work" element={<Work />} />
+        <Route path="/films" element={<Films />} />
+        <Route path="/cv" element={<Cv />} />
+        {MOVED.map(([from, to, hash]) => (
+          <Route key={from} path={from} element={<Moved to={to} hash={hash} />} />
+        ))}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
+  </BrowserRouter>
 );
 
 export default App;

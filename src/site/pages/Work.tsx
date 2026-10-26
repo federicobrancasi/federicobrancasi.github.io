@@ -1,0 +1,149 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { BadgeScene } from '@/components/badges/BadgeScene';
+import { badgeEntries, type BadgeEntry } from '@/content/badges';
+import { vscodeReleaseLinks } from '@/content/profile';
+import { PAGES, projectsFor, shortPeriod, useSitePage } from '../page';
+import { Projects } from '../projects/Projects';
+import { Footer, Header } from '../shell';
+import '../work.css';
+
+const pad = (value: number) => String(value).padStart(2, '0');
+const HYDRA_URL = 'https://arxiv.org/abs/2605.17106';
+
+/** What the focused badge's role was: next to the badges on desktop, under them on phones. */
+const RoleText: React.FC<{ badge: BadgeEntry; index: number }> = ({ badge, index }) => {
+  const entry = badge.experience;
+  const projects = projectsFor(entry.company);
+  const last = index === badgeEntries.length - 1;
+  return (
+    <div className="avw-role" key={badge.id}>
+      <p className="avw-count">
+        {pad(index + 1)} / {pad(badgeEntries.length)} <span>·</span> {shortPeriod(entry.period)}
+      </p>
+      <h2 className="avw-org">{badge.org}</h2>
+      <p className="avw-title">
+        {entry.role}, {entry.location.split(',')[0]}
+      </p>
+      <ul className="avw-did">
+        {entry.summary.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      {entry.company === 'Microsoft' ? (
+        <>
+          <p className="avw-chips">
+            <span className="avw-chips-label">Paper</span>
+            <a href={HYDRA_URL} target="_blank" rel="noopener noreferrer">
+              HyDRA · EMNLP 2026 ↗
+            </a>
+            <a href="#hydra-llm-router">The project</a>
+          </p>
+          <p className="avw-chips">
+            <span className="avw-chips-label">Shipped in</span>
+            {vscodeReleaseLinks.map((link) => (
+              <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">
+                {link.label}
+              </a>
+            ))}
+          </p>
+        </>
+      ) : (
+        projects.length > 0 && (
+          <p className="avw-chips">
+            <span className="avw-chips-label">Projects</span>
+            {projects.map((project) => (
+              <a key={project.slug} href={`#${project.slug}`}>
+                {project.title.replace(/ (Mixed-Precision|Neural Network Quantization) Framework$/, '')}
+              </a>
+            ))}
+          </p>
+        )
+      )}
+      <p className="avw-next">{last ? 'Scroll for projects ↓' : 'Scroll for the next badge ↓'}</p>
+    </div>
+  );
+};
+
+/** The work page: the badges with what each role was, then selected projects. */
+const Work: React.FC = () => {
+  const [params] = useSearchParams();
+  // The page opens on the badge its address names (from the home page's links), and the address follows the badge.
+  const [startAt] = useState(() => Math.max(0, badgeEntries.findIndex((badge) => badge.id === params.get('badge'))));
+  useSitePage(
+    PAGES['/work'],
+    startAt === 0 && !window.location.hash,
+  );
+  const [focus, setFocus] = useState<{ badge: BadgeEntry; index: number }>({ badge: badgeEntries[startAt], index: startAt });
+  const [past, setPast] = useState(false);
+  const sheet = useRef<HTMLElement>(null);
+  const onFocusChange = useCallback((badge: BadgeEntry, index: number) => setFocus({ badge, index }), []);
+  const onStageChange = useCallback((badge: BadgeEntry, index: number) => {
+    const url = new URL(window.location.href);
+    if (index === 0) {
+      url.searchParams.delete('badge');
+    } else {
+      url.searchParams.set('badge', badge.id);
+    }
+    window.history.replaceState(window.history.state, '', url);
+  }, []);
+
+  // Opened at #projects (or a project): there once the badges above have their height.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return;
+    const timer = window.setTimeout(() => document.getElementById(id)?.scrollIntoView(), 120);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const update = () => setPast((sheet.current?.getBoundingClientRect().top ?? Infinity) < 70);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+
+  return (
+    <div className="av avw">
+      <Header solid={past} over={!past} />
+      <BadgeScene
+        className="avw-wall"
+        layout="scroll"
+        overlay="none"
+        name={null}
+        continueBelow
+        startAt={startAt}
+        onStageChange={onStageChange}
+        onFocusChange={onFocusChange}
+      >
+        <RoleText badge={focus.badge} index={focus.index} />
+      </BadgeScene>
+
+      <section ref={sheet} id="projects" className="avw-sheet" aria-labelledby="avw-projects">
+        <div className="site-grain" />
+        <div className="avw-inner">
+          <header className="avw-head">
+            <p className="av-kicker">Selected projects</p>
+            <h2 id="avw-projects" className="av-h1">
+              Things I've built
+            </h2>
+            <p className="av-lede">
+              A paper at EMNLP, research tools, a browser extension people use every day, and a free book. Each with what it did.
+            </p>
+          </header>
+
+          <Projects />
+
+          <p className="avw-cv-link">
+            <Link to="/cv" className="av-link">
+              The full CV →
+            </Link>
+          </p>
+        </div>
+        <Footer />
+      </section>
+    </div>
+  );
+};
+
+export default Work;
