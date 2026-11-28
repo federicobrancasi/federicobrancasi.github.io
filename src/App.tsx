@@ -1,12 +1,12 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Home from './site/pages/Home';
-import NotFound from './site/pages/NotFound';
 
 // The 3D badges and films (three.js, Rapier physics) only load on the pages that show them.
 const Work = lazy(() => import('./site/pages/Work'));
 const Films = lazy(() => import('./site/pages/Films'));
 const Cv = lazy(() => import('./site/pages/Cv'));
+const NotFound = lazy(() => import('./site/pages/NotFound'));
 
 /** The page's colors while its code loads. */
 const Loading: React.FC = () => <div className="av" />;

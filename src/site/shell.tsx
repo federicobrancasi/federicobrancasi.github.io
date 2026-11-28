@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { SOCIAL_LINKS } from '@/constants';
 import { useSiteTheme } from '@/lib/theme';
 import { useZurichTime } from './page';
-import type { Picture } from './data';
+import { PRINT_POSES, type Picture } from './data';
 import './site.css';
 
 export const ThemeSwitch: React.FC = () => {
@@ -85,18 +85,6 @@ export const Footer: React.FC<{ children?: React.ReactNode }> = ({ children }) =
 
 // ------------------------------------------------------------------ the home page's hover picture
 
-/** How each print lands on the stack: a small turn and shift, never the same twice in a row. */
-const PRINT_POSES = [
-  [-6, -10, 4],
-  [5, 12, -6],
-  [-2, -4, -10],
-  [8, 16, 6],
-  [-9, -14, -2],
-  [3, 6, 10],
-  [-4, 10, -8],
-  [7, -12, 2],
-  [-7, 4, 8],
-].map(([turn, x, y]) => ({ '--turn': `${turn}deg`, '--x': `${x}px`, '--y': `${y}px` }) as React.CSSProperties);
 
 /** The picture that follows the pointer while a linked word is hovered (desktop only). */
 export const Follower: React.FC<{ picture: Picture | null; posters: string[] }> = ({ picture: hovered, posters }) => {

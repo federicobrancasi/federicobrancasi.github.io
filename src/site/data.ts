@@ -1,3 +1,4 @@
+import type React from 'react';
 import { badgeEntries, type BadgeEntry } from '@/content/badges';
 
 export type Picture =
@@ -77,3 +78,16 @@ export const LOGOS = {
   eth: { src: '/logos/eth.svg', name: 'ETH Zürich', ratio: 120 / 20 },
   vscode: { src: '/logos/vscode.svg', name: 'Visual Studio Code', ratio: 1 },
 } as const;
+
+/** How each print lands on the stack: a small turn and shift, never the same twice in a row. */
+export const PRINT_POSES = [
+  [-6, -10, 4],
+  [5, 12, -6],
+  [-2, -4, -10],
+  [8, 16, 6],
+  [-9, -14, -2],
+  [3, 6, 10],
+  [-4, 10, -8],
+  [7, -12, 2],
+  [-7, 4, 8],
+].map(([turn, x, y]) => ({ '--turn': `${turn}deg`, '--x': `${x}px`, '--y': `${y}px` }) as React.CSSProperties);
