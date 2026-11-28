@@ -1,6 +1,6 @@
 import { experienceEntries, type ExperienceEntry } from './profile';
 
-export type BadgeId = 'microsoft' | 'cern' | 'eth';
+export type BadgeId = 'microsoft' | 'cern' | 'eth' | 'visitor';
 
 /** ID-1 cards come in both orientations; landscape ones hang in a landscape sleeve. */
 export type BadgeOrientation = 'portrait' | 'landscape';
@@ -11,7 +11,9 @@ export type BadgeOrientation = 'portrait' | 'landscape';
  */
 export type BadgeArtwork =
   | { kind: 'photo'; front: string; back?: string }
-  | { kind: 'placeholder' };
+  | { kind: 'placeholder' }
+  /** The not-found page's badge: a grey visitor card for a page that doesn't exist (drawn at runtime). */
+  | { kind: 'visitor' };
 
 /** The page's two color modes; it starts in dark mode. */
 export type BadgeTheme = 'dark' | 'light';
@@ -63,6 +65,8 @@ export interface BadgeEntry {
   /** The big logo and room behind the badges while it's this badge's room (see roomIndex in src/components/badges/BadgeScene.tsx). */
   backdrop: BadgeBackdrop;
   artwork: BadgeArtwork;
+  /** Whose badge it is, on its back; Federico's unless it says otherwise. */
+  holder?: string;
 }
 
 function findExperience(company: string): ExperienceEntry {
@@ -166,3 +170,28 @@ export function formatBadgePeriod(period: string): string {
     .map((part) => part.replace(/^[A-Za-z]+/, (month) => MONTHS[month] ?? month).toUpperCase())
     .join(' — ');
 }
+
+/** The not-found page's badge: it opens nothing, because the page it's for doesn't exist. */
+export const visitorBadge: BadgeEntry = {
+  id: 'visitor',
+  code: 'VSTR—404',
+  title: 'VISITOR PASS',
+  org: 'Visitor',
+  city: 'Nowhere',
+  material: 'PVC ID-1 / CLEAR SLEEVE',
+  orientation: 'portrait',
+  experience: { company: '', role: 'Visitor', location: 'Nowhere', period: 'Never', summary: [] },
+  accent: '#8A8984',
+  lanyard: { color: '#3A3A38', textColor: '#E8E7E2', text: 'VISITOR · 404' },
+  backdrop: {
+    // No logo behind it: an empty image.
+    logo: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E",
+    size: { width: 1, height: 1 },
+    rooms: {
+      dark: { wall: '#1E1E1E' },
+      light: { wall: '#ECEBE6' },
+    },
+  },
+  artwork: { kind: 'visitor' },
+  holder: 'NOBODY',
+};

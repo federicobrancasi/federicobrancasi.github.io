@@ -59,7 +59,7 @@ function addGrain(context: CanvasRenderingContext2D) {
   context.restore();
 }
 
-function drawSpecimenStamp(context: CanvasRenderingContext2D, color: string, x: number, y: number) {
+function drawSpecimenStamp(context: CanvasRenderingContext2D, color: string, x: number, y: number, text = 'SPECIMEN') {
   context.save();
   context.translate(x, y);
   context.rotate(-0.16);
@@ -67,12 +67,60 @@ function drawSpecimenStamp(context: CanvasRenderingContext2D, color: string, x: 
   context.strokeStyle = color;
   context.fillStyle = color;
   context.lineWidth = 8;
-  context.strokeRect(-215, -60, 430, 120);
   context.font = `600 62px ${BADGE_FONTS.mono}`;
+  const half = Math.max(215, context.measureText(text).width / 2 + 44);
+  context.strokeRect(-half, -60, half * 2, 120);
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  context.fillText('SPECIMEN', 0, 4);
+  context.fillText(text, 0, 4);
   context.restore();
+}
+
+/** Front of the not-found page's badge: a grey visitor card, no one's photo, its access denied. */
+export function createVisitorFront(badge: BadgeEntry, dimensions: BadgeDimensions): THREE.CanvasTexture {
+  const { width, height } = cardCanvasSize(dimensions);
+  const context = createContext(width, height);
+  const bandHeight = Math.round(height * 0.5);
+
+  context.fillStyle = PAPER;
+  context.fillRect(0, 0, width, height);
+  context.fillStyle = badge.accent;
+  context.fillRect(0, 0, width, bandHeight);
+
+  context.fillStyle = '#FFFFFF';
+  context.font = `700 104px ${BADGE_FONTS.sans}`;
+  context.fillText('VISITOR', 88, 190);
+
+  // An empty silhouette: nobody's photo.
+  const centerX = width / 2;
+  const centerY = bandHeight * 0.64;
+  const radius = Math.min(210, bandHeight * 0.34);
+  context.save();
+  context.beginPath();
+  context.arc(centerX, centerY, radius, 0, Math.PI * 2);
+  context.clip();
+  context.fillStyle = '#D9D8D3';
+  context.fillRect(centerX - radius, centerY - radius, radius * 2, radius * 2);
+  context.fillStyle = '#B7B6B0';
+  context.beginPath();
+  context.arc(centerX, centerY - 36, 84, 0, Math.PI * 2);
+  context.fill();
+  context.beginPath();
+  context.ellipse(centerX, centerY + 196, 176, 130, 0, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
+
+  context.fillStyle = '#151515';
+  context.font = `600 240px ${BADGE_FONTS.sans}`;
+  context.fillText('404', 80, bandHeight + 250);
+  context.fillStyle = '#4A4A47';
+  context.font = `500 40px ${BADGE_FONTS.mono}`;
+  context.fillText('PAGE NOT FOUND', 88, bandHeight + 330);
+  context.fillText('VALID: NEVER', 88, bandHeight + 390);
+
+  drawSpecimenStamp(context, '#C8372C', width * 0.58, height * 0.88, 'ACCESS DENIED');
+  addGrain(context);
+  return toTexture(context);
 }
 
 /** Front of a badge we don't have a photo of yet: same proportions as a real card, clearly marked. */
@@ -141,7 +189,7 @@ export function createSpecBack(badge: BadgeEntry, dimensions: BadgeDimensions, s
   context.fillRect(88, 266, width - 176, 3);
 
   const rows: Array<[string, string]> = [
-    ['HOLDER', PERSONAL_INFO.name],
+    ['HOLDER', badge.holder ?? PERSONAL_INFO.name],
     ['ROLE', badge.experience.role.toUpperCase()],
     ['PERIOD', formatBadgePeriod(badge.experience.period)],
     ['LOCATION', badge.experience.location.toUpperCase()],

@@ -6,7 +6,7 @@ import type { BadgeEntry, BadgeOrientation } from '@/content/badges';
 import { BADGE_DIMENSIONS } from './dimensions';
 import { FOV, computeLayout, placeBadges, type Arrangement } from './layout';
 import { Lanyard, ON_TOP_LAYER, PHYSICS_STEP, type BadgeTelemetry, type LanyardTextures } from './Lanyard';
-import { createHolderTexture, createLanyardTexture, createPlaceholderFront, createSpecBack } from './textures';
+import { createHolderTexture, createLanyardTexture, createPlaceholderFront, createSpecBack, createVisitorFront } from './textures';
 
 export interface BadgeWallProps {
   badges: BadgeEntry[];
@@ -61,11 +61,12 @@ function useBadgeTextures(badges: BadgeEntry[]): LanyardTextures[] {
       const dimensions = BADGE_DIMENSIONS[badge.orientation];
       const { artwork } = badge;
       const placeholder = artwork.kind === 'placeholder';
+      const drawn = artwork.kind !== 'photo';
       return {
         band: badge.lanyard.print ? null : createLanyardTexture(badge),
         holder: holderFor(badge.orientation),
-        front: placeholder ? createPlaceholderFront(badge, dimensions) : null,
-        back: placeholder || !artwork.back ? createSpecBack(badge, dimensions, placeholder) : null,
+        front: artwork.kind === 'visitor' ? createVisitorFront(badge, dimensions) : placeholder ? createPlaceholderFront(badge, dimensions) : null,
+        back: drawn || !artwork.back ? createSpecBack(badge, dimensions, placeholder) : null,
       };
     });
     return { holders: [...holders.values()], perBadge };

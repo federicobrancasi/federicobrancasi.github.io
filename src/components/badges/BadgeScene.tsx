@@ -193,6 +193,8 @@ export interface BadgeSceneProps {
   paintPage?: boolean;
   /** The badges' big logos on the wall (on by default). */
   logos?: boolean;
+  /** The badges to hang, in order (every role's by default). */
+  badges?: BadgeEntry[];
   /** Extra content over the wall, inside its viewport (a design's own labels). */
   children?: React.ReactNode;
   className?: string;
@@ -200,6 +202,7 @@ export interface BadgeSceneProps {
 
 /** The badges on their lanyards, in the room of the newest one (or the one touched last), in the site's theme. */
 export const BadgeScene: React.FC<BadgeSceneProps> = ({
+  badges = badgeEntries,
   layout = 'scroll',
   overlay = 'technical',
   themeSwitch = true,
@@ -218,12 +221,12 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
   className,
 }) => {
   const scrolling = layout === 'scroll';
-  const firstStage = scrolling ? Math.min(Math.max(startAt, 0), badgeEntries.length - 1) : 0;
+  const firstStage = scrolling ? Math.min(Math.max(startAt, 0), badges.length - 1) : 0;
   const reducedMotion = useReducedMotion() ?? false;
   const [webgl] = useState(supportsWebGL);
   const [coarsePointer] = useState(() => window.matchMedia('(pointer: coarse)').matches);
   const [fontsReady, setFontsReady] = useState(false);
-  const [stage, setStage] = useState(scrolling ? firstStage : badgeEntries.length - 1);
+  const [stage, setStage] = useState(scrolling ? firstStage : badges.length - 1);
   const [activeCount, setActiveCount] = useState(firstStage + 1);
   const [focusIndex, setFocusIndex] = useState(firstStage);
   const [theme, setTheme] = useSiteTheme();
@@ -233,14 +236,14 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
   const [touched, setTouched] = useState<number | null>(null);
   // How touches have arranged the hanging badges, since the last one dropped in or left (see layout.ts).
   const [arrangement, setArrangement] = useState<Arrangement>(null);
-  const telemetry = useRef<BadgeTelemetry>({ yaw: badgeEntries.map(() => 0), dragging: null });
+  const telemetry = useRef<BadgeTelemetry>({ yaw: badges.map(() => 0), dragging: null });
   const firstStep = useRef<HTMLDivElement>(null);
   const lastStep = useRef({ at: -Infinity, direction: 0 });
-  useWheelStepper(badgeEntries.length, firstStep, scrolling, continueBelow, continueAbove);
+  useWheelStepper(badges.length, firstStep, scrolling, continueBelow, continueAbove);
   // The room is the newest hanging badge's, so it changes as each badge drops in; when it follows the badges, it's
   // the one touched last instead, until the next one drops in or leaves.
   const roomIndex = (roomMode === 'follow' ? touched : null) ?? activeCount - 1;
-  const wall = wallOverride?.[theme] ?? badgeEntries[roomIndex].backdrop.rooms[theme].wall;
+  const wall = wallOverride?.[theme] ?? badges[roomIndex].backdrop.rooms[theme].wall;
   useRoomChrome(theme, wall, !scrolling ? 'none' : continueBelow || continueAbove ? 'loose' : 'strict', paintPage);
   // A badge touched before the mode changed doesn't bring up its room afterwards.
   const changeRoomMode = useCallback((mode: BadgeRoomMode) => {
@@ -275,7 +278,7 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
     }
     const update = () => {
       const next = Math.round((window.scrollY - stagesTop(firstStep)) / stageHeight(firstStep));
-      setStage(Math.min(badgeEntries.length - 1, Math.max(0, next)));
+      setStage(Math.min(badges.length - 1, Math.max(0, next)));
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
@@ -284,7 +287,7 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };
-  }, [scrolling]);
+  }, [scrolling, badges.length]);
 
   useEffect(() => {
     const goal = stage + 1;
@@ -313,25 +316,25 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
   // The newest badge takes the labels; hovering or grabbing another one moves them there.
   useEffect(() => {
     setFocusIndex(activeCount - 1);
-    onStageChange?.(badgeEntries[activeCount - 1], activeCount - 1);
-  }, [activeCount, onStageChange]);
+    onStageChange?.(badges[activeCount - 1], activeCount - 1);
+  }, [activeCount, onStageChange, badges]);
 
   const shownFocus = Math.min(focusIndex, activeCount - 1);
   useEffect(() => {
-    onFocusChange?.(badgeEntries[shownFocus], shownFocus);
-  }, [shownFocus, onFocusChange]);
+    onFocusChange?.(badges[shownFocus], shownFocus);
+  }, [shownFocus, onFocusChange, badges]);
 
   const onFocus = useCallback((index: number) => setFocusIndex(index), []);
   const onTouch = useCallback(
     (index: number) => {
       setTouched(index);
       setArrangement((current) => touchBadge(activeCount, current, index));
-      onTouchProp?.(badgeEntries[index], index);
+      onTouchProp?.(badges[index], index);
     },
-    [activeCount, onTouchProp],
+    [activeCount, onTouchProp, badges],
   );
-  const fallback = <BadgeFallback badges={badgeEntries} activeCount={activeCount} />;
-  const steps = scrolling ? badgeEntries.length : 1;
+  const fallback = <BadgeFallback badges={badges} activeCount={activeCount} />;
+  const steps = scrolling ? badges.length : 1;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -341,7 +344,7 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
       >
         <div className="badges-track" style={{ '--steps': steps } as React.CSSProperties}>
           <div className="badges-viewport">
-            <Backdrop badges={badgeEntries} roomIndex={logos ? roomIndex : -1} theme={theme} />
+            <Backdrop badges={badges} roomIndex={logos ? roomIndex : -1} theme={theme} />
             {name && <Name className="badges-name">{name}</Name>}
             <div className="badges-stage">
               {!webgl ? (
@@ -349,7 +352,7 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
               ) : fontsReady ? (
                 <SceneBoundary fallback={fallback}>
                   <BadgeWall
-                    badges={badgeEntries}
+                    badges={badges}
                     activeCount={activeCount}
                     reducedMotion={reducedMotion}
                     telemetry={telemetry}
@@ -364,7 +367,7 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
             </div>
             {overlay === 'technical' && (
               <BadgeOverlay
-                badges={badgeEntries}
+                badges={badges}
                 focusIndex={shownFocus}
                 activeCount={activeCount}
                 scrolling={scrolling}
@@ -379,7 +382,7 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
             {children}
           </div>
           {scrolling &&
-            badgeEntries.map((badge, index) => (
+            badges.map((badge, index) => (
               <div
                 key={badge.id}
                 ref={index === 0 ? firstStep : undefined}
@@ -390,7 +393,7 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
             ))}
         </div>
         <ul className="sr-only">
-          {badgeEntries.map((badge) => (
+          {badges.map((badge) => (
             <li key={badge.id}>
               {`${badge.org}: ${badge.experience.role}, ${badge.experience.location}, ${badge.experience.period}`}
             </li>

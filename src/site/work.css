@@ -328,3 +328,30 @@
     padding-block: 8px;
   }
 }
+
+/* ---------------------------------------------------------------- the not-found page (pages/NotFound.tsx) */
+
+.nf .nf-title {
+  font-size: clamp(42px, 4.4vw, 68px);
+  text-wrap: balance;
+}
+
+@media (max-width: 899px) {
+  .nf .nf-title {
+    font-size: 34px;
+  }
+
+  /* One line under the title is enough on phones; the doors matter more. */
+  .nf .avw-did {
+    display: none;
+  }
+
+  /* Four doors: they wrap rather than scroll. */
+  .nf .avw-chips {
+    flex-wrap: wrap;
+    overflow: visible;
+    padding-right: 0;
+    -webkit-mask: none;
+    mask: none;
+  }
+}
