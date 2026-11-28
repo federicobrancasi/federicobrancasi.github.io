@@ -32,13 +32,15 @@ const RoleText: React.FC<{ badge: BadgeEntry; index: number }> = ({ badge, index
       </ul>
       {entry.company === 'Microsoft' ? (
         <>
-          <p className="avw-chips">
-            <span className="avw-chips-label">Shipped in</span>
-            {vscodeReleaseLinks.map((link) => (
-              <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">
-                {link.label}
-              </a>
-            ))}
+          <p className="avw-chips avw-chips--grid">
+            <span className="avw-chips-label">Shipped</span>
+            <span className="avw-chips-set">
+              {vscodeReleaseLinks.map((link) => (
+                <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">
+                  {link.label}
+                </a>
+              ))}
+            </span>
           </p>
           <p className="avw-chips">
             <span className="avw-chips-label">Paper</span>

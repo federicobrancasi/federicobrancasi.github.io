@@ -102,17 +102,19 @@
   color: var(--badges-muted);
 }
 
-/* Beside the badges, chips that wrap line up under the first one, not under the label. */
-@media (min-width: 900px) {
-  .avw-chips {
-    padding-left: 78px;
-  }
+/* The releases, two above and two below, with the label level with the first row. */
+.avw-chips--grid {
+  align-items: flex-start;
+}
 
-  .avw-chips-label {
-    width: 76px;
-    min-width: 0;
-    margin: 0 0 0 -78px;
-  }
+.avw-chips--grid .avw-chips-label {
+  padding-top: 6px;
+}
+
+.avw-chips-set {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 8px;
 }
 
 .avw-chips a {
@@ -232,6 +234,14 @@
 
   .avw-chips a {
     white-space: nowrap;
+  }
+
+  /* Two rows of releases fit a phone, so that row doesn't scroll. */
+  .avw-chips--grid {
+    overflow: visible;
+    padding-right: 0;
+    -webkit-mask: none;
+    mask: none;
   }
 
   /* The row scrolls sideways: it fades at the right edge instead of cutting a chip. */

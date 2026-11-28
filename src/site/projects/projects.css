@@ -94,7 +94,7 @@
 
 .pv4-tile h3 {
   position: relative;
-  margin: auto 0 0;
+  margin: 0;
   padding-top: 24px;
   font-size: 18px;
   font-weight: 600;
@@ -103,6 +103,12 @@
 
 .pv4-links {
   position: relative;
+}
+
+/* The title follows the problem; the stack and links sit at the bottom of the tile. */
+.pv4-tile .pv-stack {
+  margin-top: auto;
+  padding-top: 14px;
 }
 
 /* The project's main tool, huge and faint, as a texture in the corner. */
