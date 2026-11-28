@@ -26,6 +26,7 @@
 "25":{"file":"Ex Machina.mp4","label":"Trailer","start":5.006,"duration":119,"size":[854,480],"crop":[0,60,854,360],"seekable":true},
 "26":{"file":"The Lighthouse.mp4","label":"Trailer","start":0,"duration":86,"size":[854,480],"crop":[138,0,578,480],"seekable":true},
 "27":{"file":"Snowpiercer.mp4","label":"Trailer","start":5.006,"duration":124,"size":[854,480],"crop":[0,8,854,462],"seekable":true},
+"28":{"file":"Heat.mp4","label":"Re-release trailer","start":0,"duration":120,"size":[854,480],"crop":[0,0,854,480],"seekable":true},
 "29":{"file":"Whiplash.mp4","label":"Re-release trailer","start":0,"duration":95,"size":[854,480],"crop":[0,62,854,356],"seekable":true},
 "30":{"file":"The Revenant.mp4","label":"Trailer","start":0.5,"duration":150,"size":[854,480],"crop":[0,62,854,356],"seekable":true},
 "31":{"file":"Prisoners.mp4","label":"UK trailer","start":0,"duration":114,"size":[854,480],"crop":[0,8,854,462],"seekable":true},

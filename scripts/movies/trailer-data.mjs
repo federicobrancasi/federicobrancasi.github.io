@@ -21,8 +21,9 @@ const run = promisify(execFile);
 const folder = process.argv[2] ?? 'public/trailers';
 const OUTPUT = 'src/content/movie-trailers.json';
 
-// Heat's file is IMDb's list video "25 Movies That Make Us Love L.A.", not the film's trailer: it gets no trailer.
-const WRONG = new Set([28]);
+// Files that aren't the film's trailer (a list video, a featurette) get none. (Heat's was IMDb's "25 Movies That Make
+// Us Love L.A." until it was replaced with the Coral Gables Art Cinema re-release trailer.)
+const WRONG = new Set([]);
 // The brightest luma that still counts as black bar. Some old transfers lift their bars to ~30 (The Big Lebowski,
 // Reservoir Dogs, The Mule) or have dusty film black (Planet of the Apes), so those use the higher limit. Checked by eye:
 // the higher limit everywhere would crop into dark films like The Lighthouse.
