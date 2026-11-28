@@ -627,7 +627,7 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
       .filter(([, value]) => value)
       .map(([key, value]) => `<div><dt>${key}</dt><dd>${esc(value)}</dd></div>`)
       .join('');
-    timeline.label.textContent = !film.trailer ? 'No trailer on file yet — showing the poster' : film.trailer.kind === 'file' ? film.trailer.title : `Trailer — ${film.trailer.title}`;
+    timeline.label.textContent = film.trailer ? 'Trailer' : 'No trailer on file yet — showing the poster';
     root.style.setProperty('--nocturne-film', options.glow(film));
     renderStatus();
     if (reduced) {

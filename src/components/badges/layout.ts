@@ -78,7 +78,9 @@ function carouselOrder(count: number): number[] {
  */
 export function computeLayout(width: number, height: number, badges: BadgeEntry[]): WallLayout {
   const aspect = width / Math.max(height, 1);
-  const overlapping = aspect < 0.9;
+  // Phones always overlap, whatever their height: otherwise a browser's toolbar showing or hiding crosses the line and
+  // the badges change size as the page scrolls.
+  const overlapping = aspect < 0.9 || width < 600;
   const gap = overlapping ? OVERLAP_GAP : ROW_GAP;
   const margin = overlapping ? 0.45 : 1.6;
   const widths = badges.map((badge) => BADGE_DIMENSIONS[badge.orientation].holderWidth);

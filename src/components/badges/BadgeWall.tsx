@@ -19,6 +19,10 @@ export interface BadgeWallProps {
   onTouch: (index: number) => void;
   /** How touches have arranged the hanging badges (see layout.ts). */
   arrangement: Arrangement;
+  /** Whether the wall is on screen: off screen it doesn't draw or simulate. */
+  active?: boolean;
+  /** Called once the wall is drawn, with its textures in. */
+  onReady?: () => void;
 }
 
 /** Relief of the lanyard fabric's ribs, one strap width square; lights every printed strap. */
@@ -195,7 +199,8 @@ function useLayeredRender(layered: boolean) {
   }, 1);
 }
 
-const Wall: React.FC<BadgeWallProps> = ({ badges, activeCount, reducedMotion, telemetry, onFocus, onTouch, arrangement }) => {
+const Wall: React.FC<BadgeWallProps> = ({ badges, activeCount, reducedMotion, telemetry, onFocus, onTouch, arrangement, onReady }) => {
+  useEffect(() => onReady?.(), [onReady]);
   const camera = useThree((state) => state.camera);
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
@@ -262,6 +267,7 @@ const BadgeWall: React.FC<BadgeWallProps> = (props) => (
     gl={{ antialias: true, alpha: true }}
     camera={{ position: [0, 0, 16], fov: FOV }}
     events={pointerEvents}
+    frameloop={props.active === false ? 'never' : 'always'}
     style={{ touchAction: 'pan-y' }}
     aria-hidden="true"
   >
@@ -288,7 +294,14 @@ const BadgeWall: React.FC<BadgeWallProps> = (props) => (
     </mesh>
     <Suspense fallback={null}>
       {/* Stepping before the default frame priority lets each Lanyard pose its strap from this frame's physics. */}
-      <Physics gravity={[0, -40, 0]} timeStep={PHYSICS_STEP} interpolate updatePriority={-1} numSolverIterations={8}>
+      <Physics
+        gravity={[0, -40, 0]}
+        timeStep={PHYSICS_STEP}
+        interpolate
+        updatePriority={-1}
+        numSolverIterations={8}
+        paused={props.active === false}
+      >
         <Wall {...props} />
       </Physics>
     </Suspense>

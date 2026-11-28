@@ -48,7 +48,7 @@ class SceneBoundary extends React.Component<SceneBoundaryProps, { failed: boolea
  * The color mode and the room's wall color go on the html element: the labels' backings and the page around the
  * wall (seen when overscrolling) use them too. Set before paint, so the page never shows another color first.
  */
-function useRoomChrome(theme: BadgeTheme, wall: string, snap: 'none' | 'strict' | 'loose', paintPage: boolean) {
+function useRoomChrome(theme: BadgeTheme, wall: string, paintPage: boolean) {
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.dataset.badgesTheme = theme;
@@ -57,24 +57,15 @@ function useRoomChrome(theme: BadgeTheme, wall: string, snap: 'none' | 'strict' 
 
   useLayoutEffect(() => {
     const root = document.documentElement;
-    const classes = paintPage ? ['badges-room'] : [];
-    if (snap !== 'none') {
-      classes.push('badges-snap');
-    }
-    if (snap === 'loose') {
-      classes.push('badges-snap--loose');
-    }
-    if (classes.length) {
-      root.classList.add(...classes);
+    if (paintPage) {
+      root.classList.add('badges-room');
     }
     return () => {
-      if (classes.length) {
-        root.classList.remove(...classes);
-      }
+      root.classList.remove('badges-room');
       delete root.dataset.badgesTheme;
       root.style.removeProperty('--badges-room');
     };
-  }, [snap, paintPage]);
+  }, [paintPage]);
 }
 
 /** Height of one scroll stage, fractional so it matches the CSS snap positions exactly. */
@@ -89,13 +80,15 @@ function stagesTop(firstStep: React.RefObject<HTMLElement>): number {
 }
 
 /**
- * Snap scrolling alone can skip a stage on a fast trackpad flick, so the wheel moves exactly one stage per
- * scroll intent, immediately, including a new swipe while the previous one's momentum is still coming in
- * (see wheelIntent.ts). It jumps straight to the stage's position: everything visible is in a sticky
- * viewport, so a smooth scroll would only delay the badges. Keyboard, scrollbar and touch stay native.
+ * The wheel (mouse or trackpad) moves exactly one stage per deliberate swipe (see wheelIntent.ts) while the badges are
+ * pinned on screen; it jumps straight to the stage's position, as everything visible is in a sticky viewport. There is
+ * no CSS scroll snapping: snapping fought this stepper and the page's own scrolling, pulling the page back up.
+ * Keyboard, scrollbar and touch are the browser's own.
  *
- * With `continueBelow`, scrolling down from the last badge carries on into the page under the wall, and once
- * there the wheel is the browser's own until the page is back at the last badge.
+ * With `continueBelow`, a swipe down from the last badge glides to the top of what follows; the rest of that swipe's
+ * momentum is held for a moment so it can't stop the glide halfway, but scrolling the other way always wins. Going up
+ * from there (or from the top of what follows) glides back to the last badge the same way; further down, the wheel is
+ * the browser's own.
  */
 function useWheelStepper(
   stepCount: number,
@@ -109,28 +102,41 @@ function useWheelStepper(
       return;
     }
     const intent = createWheelIntent();
+    // A glide in progress: its direction, where it goes, and when it gives up.
+    let glide: { direction: number; target: number; until: number } | null = null;
 
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
         return;
       }
+      if (glide) {
+        const arrived = Math.abs(window.scrollY - glide.target) < 2;
+        if (event.timeStamp < glide.until && !arrived && Math.sign(event.deltaY) === glide.direction) {
+          event.preventDefault();
+          // Still seen as part of the swipe, so its momentum doesn't count as a new one once the glide ends.
+          intent(event);
+          return;
+        }
+        glide = null;
+      }
       const height = stageHeight(firstStep);
       const top = stagesTop(firstStep);
       const y = window.scrollY - top;
       const last = stepCount - 1;
-      // Below the last badge: the page's own scrolling, except that scrolling up from the top of what follows (within a
-      // screen of the last badge) goes back to that badge; proximity snapping would otherwise hold the page there.
-      if (continueBelow && y > last * height + 1) {
-        if (event.deltaY >= 0 || y > (last + 1) * height + 1) {
-          return;
-        }
+      const glideTo = (direction: number, target: number) => {
+        glide = { direction, target, until: event.timeStamp + 900 };
+        window.scrollTo({ top: target, behavior: 'smooth' });
+      };
+      // Between the last badge and the top of what follows, going up glides back to the last badge.
+      if (continueBelow && y > last * height + 1 && y <= stepCount * height + 1 && event.deltaY < 0) {
         event.preventDefault();
         if (intent(event) < 0) {
-          window.scrollTo({ top: top + last * height, behavior: 'smooth' });
+          glideTo(-1, top + last * height);
         }
         return;
       }
-      if (continueAbove && y < -1) {
+      // Past the pinned badges (they're scrolling away, or gone): the page's own scrolling.
+      if ((continueBelow && y > last * height + 1) || (continueAbove && y < -1)) {
         return;
       }
       event.preventDefault();
@@ -139,12 +145,13 @@ function useWheelStepper(
         return;
       }
       const current = Math.round(y / height);
+      const leave = (target: number) => glideTo(direction, target);
       if (continueBelow && current >= last && direction > 0) {
-        window.scrollTo({ top: top + last * height + height * 0.6, behavior: 'smooth' });
+        leave(top + stepCount * height);
         return;
       }
       if (continueAbove && current <= 0 && direction < 0) {
-        window.scrollTo({ top: top - height * 0.6, behavior: 'smooth' });
+        leave(Math.max(0, top - height));
         return;
       }
       const target = Math.min(last, Math.max(0, current + direction));
@@ -156,6 +163,48 @@ function useWheelStepper(
     window.addEventListener('wheel', onWheel, { passive: false });
     return () => window.removeEventListener('wheel', onWheel);
   }, [stepCount, firstStep, enabled, continueBelow, continueAbove]);
+}
+
+/**
+ * On touch screens, the wall's height in pixels, taken when the page opens and again only when the width changes (the
+ * phone turned): a browser's toolbar showing and hiding as the page scrolls changes the height, and with it the badges'
+ * size, which should stay put. Elsewhere the CSS's 100svh.
+ */
+function useSteadyHeight(): string | undefined {
+  const [height, setHeight] = useState<string | undefined>(() =>
+    window.matchMedia('(pointer: coarse)').matches ? `${window.innerHeight}px` : undefined,
+  );
+  useEffect(() => {
+    if (height === undefined) {
+      return;
+    }
+    let width = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth !== width) {
+        width = window.innerWidth;
+        setHeight(`${window.innerHeight}px`);
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [height === undefined]); // eslint-disable-line react-hooks/exhaustive-deps
+  return height;
+}
+
+/** Whether an element is on screen at all (rendering stops while it isn't). */
+function useOnScreen(element: React.RefObject<HTMLElement>): boolean {
+  const [onScreen, setOnScreen] = useState(true);
+  useEffect(() => {
+    const node = element.current;
+    if (!node || !('IntersectionObserver' in window)) {
+      return;
+    }
+    // A margin, so drawing resumes just before the badges come back into view.
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), { rootMargin: '200px 0px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [element]);
+  return onScreen;
 }
 
 export interface BadgeSceneProps {
@@ -238,13 +287,19 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
   const [arrangement, setArrangement] = useState<Arrangement>(null);
   const telemetry = useRef<BadgeTelemetry>({ yaw: badges.map(() => 0), dragging: null });
   const firstStep = useRef<HTMLDivElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
+  const onScreen = useOnScreen(viewport);
+  const steadyHeight = useSteadyHeight();
+  // The 3D wall shows nothing until its textures are in: until then, the loading line.
+  const [wallReady, setWallReady] = useState(false);
+  const onWallReady = useCallback(() => setWallReady(true), []);
   const lastStep = useRef({ at: -Infinity, direction: 0 });
   useWheelStepper(badges.length, firstStep, scrolling, continueBelow, continueAbove);
   // The room is the newest hanging badge's, so it changes as each badge drops in; when it follows the badges, it's
   // the one touched last instead, until the next one drops in or leaves.
   const roomIndex = (roomMode === 'follow' ? touched : null) ?? activeCount - 1;
   const wall = wallOverride?.[theme] ?? badges[roomIndex].backdrop.rooms[theme].wall;
-  useRoomChrome(theme, wall, !scrolling ? 'none' : continueBelow || continueAbove ? 'loose' : 'strict', paintPage);
+  useRoomChrome(theme, wall, paintPage);
   // A badge touched before the mode changed doesn't bring up its room afterwards.
   const changeRoomMode = useCallback((mode: BadgeRoomMode) => {
     setRoomMode(mode);
@@ -340,10 +395,10 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
     <MotionConfig reducedMotion="user">
       <div
         className={className ? `badges-page ${className}` : 'badges-page'}
-        style={{ '--badges-room': wall } as React.CSSProperties}
+        style={{ '--badges-room': wall, '--badges-vh': steadyHeight } as React.CSSProperties}
       >
         <div className="badges-track" style={{ '--steps': steps } as React.CSSProperties}>
-          <div className="badges-viewport">
+          <div ref={viewport} className="badges-viewport">
             <Backdrop badges={badges} roomIndex={logos ? roomIndex : -1} theme={theme} />
             {name && <Name className="badges-name">{name}</Name>}
             <div className="badges-stage">
@@ -351,7 +406,10 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
                 fallback
               ) : fontsReady ? (
                 <SceneBoundary fallback={fallback}>
+                  {!wallReady && <p className="badges-loading">LOADING ASSEMBLY…</p>}
                   <BadgeWall
+                    active={onScreen}
+                    onReady={onWallReady}
                     badges={badges}
                     activeCount={activeCount}
                     reducedMotion={reducedMotion}

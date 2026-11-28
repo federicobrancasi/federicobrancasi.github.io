@@ -1,6 +1,6 @@
 /*
  * The badge wall (BadgeScene.tsx). Everything is scoped to .badges-page or the html classes it toggles: badges-room
- * while it's up, and badges-snap while it scrolls one badge at a time. It also sets data-badges-theme (dark or light)
+ * while it's up. It also sets data-badges-theme (dark or light)
  * and --badges-room (the room's wall color) on html.
  */
 
@@ -29,15 +29,6 @@ html.badges-room body::before {
   display: none;
 }
 
-html.badges-snap {
-  scroll-snap-type: y mandatory;
-}
-
-/* When the page goes on below the wall, snapping only helps near the badges' stages instead of holding on to them. */
-html.badges-snap.badges-snap--loose {
-  scroll-snap-type: y proximity;
-}
-
 .badges-page {
   --badges-ink: #23221f;
   --badges-muted: #5e5d58;
@@ -60,28 +51,26 @@ html[data-badges-theme='dark'] .badges-page {
 .badges-track {
   position: relative;
   height: calc(var(--steps) * 100vh);
-  height: calc(var(--steps) * 100svh);
+  height: calc(var(--steps) * var(--badges-vh, 100svh));
 }
 
 .badges-viewport {
   position: sticky;
   top: 0;
   height: 100vh;
-  height: 100svh;
+  height: var(--badges-vh, 100svh);
   overflow: hidden;
 }
 
-/* One invisible snap target per badge; scroll-snap-stop makes every gesture advance exactly one badge. */
+/* One invisible marker per badge's stage (its height is the stage's, see stageHeight in BadgeScene.tsx). */
 .badges-step {
   position: absolute;
   left: 0;
   top: calc(var(--step) * 100vh);
-  top: calc(var(--step) * 100svh);
+  top: calc(var(--step) * var(--badges-vh, 100svh));
   width: 1px;
   height: 100vh;
-  height: 100svh;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+  height: var(--badges-vh, 100svh);
   pointer-events: none;
 }
 
