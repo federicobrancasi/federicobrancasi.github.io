@@ -40,7 +40,9 @@ const total = files.reduce((sum, file) => sum + statSync(join(folder, file)).siz
 console.log(`${files.length} trailers, ${(total / 1e9).toFixed(2)} GB, to r2://${bucket}/${prefix}${dryRun ? ' (dry run)' : ''}`);
 
 let done = 0;
+const failed = [];
 async function upload(file) {
+  // Cloudflare's firewall rejects some addresses outright (a key with "..." in it): use plain file names.
   const args = [
     '--yes',
     'wrangler',
@@ -57,8 +59,17 @@ async function upload(file) {
     'public, max-age=604800',
     '--remote',
   ];
-  if (!dryRun) {
-    await run('npx', args, { maxBuffer: 1 << 24 });
+  for (let attempt = 1; !dryRun; attempt += 1) {
+    try {
+      await run('npx', args, { maxBuffer: 1 << 24 });
+      break;
+    } catch (error) {
+      if (attempt === 3) {
+        failed.push(file);
+        console.log(`  failed  ${file}: ${String(error.stderr ?? error.message).split('\n').find((line) => line.trim()) ?? ''}`);
+        return;
+      }
+    }
   }
   done += 1;
   console.log(`${String(done).padStart(3)}/${files.length}  ${file}`);
@@ -72,4 +83,8 @@ await Promise.all(
     }
   }),
 );
+if (failed.length) {
+  console.log(`${failed.length} failed. Send them again with --only "${failed.join(',')}"`);
+  process.exit(1);
+}
 console.log(dryRun ? 'Dry run: nothing was sent.' : 'Done.');
