@@ -624,7 +624,7 @@ export const MOVIE_DETAILS: Record<number, MovieDetails> = {
     countries: ['USA'],
     youtube: null,
   },
-  // New Paradise Cinema
+  // Cinema Paradiso
   78: {
     color: '#F5E2A1',
     directors: ['Giuseppe Tornatore'],

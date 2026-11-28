@@ -59,7 +59,7 @@ const BY_NAME: Record<string, CvLogoId> = {
   'ETH Zurich': 'eth',
   'University of Trento': 'trento',
   'Aalto University': 'aalto',
-  'Eotvos Lorand University': 'elte',
+  'Eötvös Loránd University': 'elte',
   'Imperial College London': 'imperial',
   'IELTS Official': 'ielts',
   'Amazon Web Services': 'aws',

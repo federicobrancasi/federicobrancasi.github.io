@@ -190,7 +190,9 @@
     width: auto;
     height: 40%;
     padding: 18px var(--av-m) calc(16px + env(safe-area-inset-bottom));
-    overflow: hidden;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
     transform: none;
     animation-name: avw-in-phone;
   }
@@ -236,19 +238,19 @@
     white-space: nowrap;
   }
 
-  /* Two rows of releases fit a phone, so that row doesn't scroll. */
-  .avw-chips--grid {
-    overflow: visible;
-    padding-right: 0;
-    -webkit-mask: none;
-    mask: none;
-  }
-
   /* The row scrolls sideways: it fades at the right edge instead of cutting a chip. */
   .avw-chips {
     padding-right: 28px;
     -webkit-mask: linear-gradient(to right, #000 calc(100% - 36px), transparent);
     mask: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  }
+
+  /* Two rows of releases fit a phone, so that row doesn't scroll. */
+  .avw-chips.avw-chips--grid {
+    overflow: visible;
+    padding-right: 0;
+    -webkit-mask: none;
+    mask: none;
   }
 
   .avw-next {
@@ -305,5 +307,24 @@
 
   .avw-chips {
     margin-top: 10px !important;
+  }
+}
+
+/* The narrowest phones: the releases' label goes above them, so two chips fit side by side. */
+@media (max-width: 370px) {
+  .avw-chips.avw-chips--grid {
+    flex-wrap: wrap;
+  }
+
+  .avw-chips--grid .avw-chips-label {
+    width: 100%;
+    padding-top: 0;
+  }
+}
+
+/* Touch screens: taller chips, easier to hit. */
+@media (pointer: coarse) {
+  .avw-chips a {
+    padding-block: 8px;
   }
 }

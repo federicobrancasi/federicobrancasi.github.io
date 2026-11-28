@@ -71,18 +71,25 @@ const RoleText: React.FC<{ badge: BadgeEntry; index: number }> = ({ badge, index
 const Work: React.FC = () => {
   const [params] = useSearchParams();
   // The page opens on the badge its address names (from the home page's links), and the address follows the badge.
-  const [startAt] = useState(() => Math.max(0, badgeEntries.findIndex((badge) => badge.id === params.get('badge'))));
-  useSitePage(
-    PAGES['/work'],
-    startAt === 0 && !window.location.hash,
+  const [startAt] = useState(() =>
+    Math.max(
+      0,
+      badgeEntries.findIndex((badge) => badge.id === params.get('badge')),
+    ),
   );
-  const [focus, setFocus] = useState<{ badge: BadgeEntry; index: number }>({ badge: badgeEntries[startAt], index: startAt });
+  useSitePage(PAGES['/work'], startAt === 0 && !window.location.hash);
+  const [focus, setFocus] = useState<{ badge: BadgeEntry; index: number }>({
+    badge: badgeEntries[startAt],
+    index: startAt,
+  });
   const [past, setPast] = useState(false);
   const sheet = useRef<HTMLElement>(null);
   const onFocusChange = useCallback((badge: BadgeEntry, index: number) => setFocus({ badge, index }), []);
   const onStageChange = useCallback((badge: BadgeEntry, index: number) => {
     const url = new URL(window.location.href);
-    if (index === 0) {
+    // Down at the projects, the address names no badge (the page opened at #projects stays /work#projects).
+    const atProjects = (sheet.current?.getBoundingClientRect().top ?? Infinity) < window.innerHeight / 2;
+    if (index === 0 || atProjects) {
       url.searchParams.delete('badge');
     } else {
       url.searchParams.set('badge', badge.id);
@@ -108,42 +115,46 @@ const Work: React.FC = () => {
   return (
     <div className="av avw">
       <Header solid={past} over={!past} />
-      <BadgeScene
-        className="avw-wall"
-        layout="scroll"
-        overlay="none"
-        name={null}
-        continueBelow
-        startAt={startAt}
-        onStageChange={onStageChange}
-        onFocusChange={onFocusChange}
-      >
-        <RoleText badge={focus.badge} index={focus.index} />
-      </BadgeScene>
+      <main>
+        <h1 className="sr-only">Work</h1>
+        <BadgeScene
+          className="avw-wall"
+          layout="scroll"
+          overlay="none"
+          name={null}
+          continueBelow
+          startAt={startAt}
+          onStageChange={onStageChange}
+          onFocusChange={onFocusChange}
+        >
+          <RoleText badge={focus.badge} index={focus.index} />
+        </BadgeScene>
 
-      <section ref={sheet} id="projects" className="avw-sheet" aria-labelledby="avw-projects">
-        <div className="site-grain" />
-        <div className="avw-inner">
-          <header className="avw-head">
-            <p className="av-kicker">Selected projects</p>
-            <h2 id="avw-projects" className="av-h1">
-              Things I've built
-            </h2>
-            <p className="av-lede">
-              A paper at EMNLP, research tools, a browser extension people use every day, a free book, and agents that make videos and slides. Each with what it did.
+        <section ref={sheet} id="projects" className="avw-sheet" aria-labelledby="avw-projects">
+          <div className="site-grain" />
+          <div className="avw-inner">
+            <header className="avw-head">
+              <p className="av-kicker">Selected projects</p>
+              <h2 id="avw-projects" className="av-h1">
+                Things I've built
+              </h2>
+              <p className="av-lede">
+                A paper at EMNLP, research tools, a browser extension people use every day, a free book, and agents that
+                make videos and slides. Each with what it did.
+              </p>
+            </header>
+
+            <Projects />
+
+            <p className="avw-cv-link">
+              <Link to="/cv" className="av-link">
+                The full CV →
+              </Link>
             </p>
-          </header>
-
-          <Projects />
-
-          <p className="avw-cv-link">
-            <Link to="/cv" className="av-link">
-              The full CV →
-            </Link>
-          </p>
-        </div>
-        <Footer />
-      </section>
+          </div>
+          <Footer />
+        </section>
+      </main>
     </div>
   );
 };

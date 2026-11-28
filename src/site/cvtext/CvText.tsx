@@ -38,7 +38,7 @@ const Row: React.FC<RowProps> = ({ id, item, open, onToggle }) => {
   const hasMore = Boolean(
     meta || item.summary || item.bullets.length || tags.length || item.url
   );
-  const pid = `ct21-p-${id}`;
+  const pid = `ct21-p-${id.replace(/[^\w-]+/g, '-')}`;
   const head = (
     <>
       <span className="ct21-logo">

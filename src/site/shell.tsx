@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { SOCIAL_LINKS } from '@/constants';
 import { useSiteTheme } from '@/lib/theme';
 import { useZurichTime } from './page';
@@ -23,25 +23,34 @@ export const ThemeSwitch: React.FC = () => {
 };
 
 /** Name, the three pages and Dark · Light, as on the films page. */
-export const HeaderItems: React.FC = () => (
-  <>
-    <Link to="/" className="av-brand">
-      Federico Brancasi
-    </Link>
-    <nav className="av-nav" aria-label="Pages">
-      {[
-        ['work', 'Work'],
-        ['films', 'Films'],
-        ['cv', 'CV'],
-      ].map(([path, label]) => (
-        <NavLink key={path} to={`/${path}`} className={({ isActive }) => (isActive ? 'is-active' : undefined)}>
-          {label}
-        </NavLink>
-      ))}
-    </nav>
-    <ThemeSwitch />
-  </>
-);
+export const HeaderItems: React.FC = () => {
+  const { pathname } = useLocation();
+  return (
+    <>
+      <Link to="/" className="av-brand">
+        Federico Brancasi
+      </Link>
+      <nav className="av-nav" aria-label="Pages">
+        {[
+          ['work', 'Work'],
+          ['films', 'Films'],
+          ['cv', 'CV'],
+        ].map(([path, label]) => (
+          <NavLink
+            key={path}
+            to={`/${path}`}
+            className={({ isActive }) => (isActive ? 'is-active' : undefined)}
+            // Already on that page (scrolled down, say): back to its top.
+            onClick={() => pathname === `/${path}` && window.scrollTo({ top: 0, behavior: 'instant' })}
+          >
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+      <ThemeSwitch />
+    </>
+  );
+};
 
 export const Header: React.FC<{ solid?: boolean; over?: boolean }> = ({ solid, over }) => (
   <header className="av-top" data-solid={solid || undefined} data-over={over || undefined}>

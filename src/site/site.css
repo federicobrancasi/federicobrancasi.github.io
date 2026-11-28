@@ -211,7 +211,7 @@ html.site {
   --site-bg: #0a0a0a;
   --site-ink: #f5f4f0;
   --av-soft: rgb(245 244 240 / 0.7);
-  --av-dim: rgb(245 244 240 / 0.46);
+  --av-dim: rgb(245 244 240 / 0.54);
   --av-faint: rgb(245 244 240 / 0.12);
   --av-card: rgb(245 244 240 / 0.04);
   --av-logo: brightness(0) invert(0.96);
@@ -229,7 +229,7 @@ html.site[data-site-theme='light'] {
   --site-bg: #f5f4f0;
   --site-ink: #0a0a0a;
   --av-soft: rgb(10 10 10 / 0.72);
-  --av-dim: rgb(10 10 10 / 0.5);
+  --av-dim: rgb(10 10 10 / 0.6);
   --av-faint: rgb(10 10 10 / 0.1);
   --av-card: rgb(10 10 10 / 0.035);
   --av-logo: brightness(0);
@@ -339,8 +339,11 @@ html.site[data-site-theme='light'] {
   gap: 8px;
   margin-left: auto;
   font: 500 13px / 1 Inter, system-ui, sans-serif;
-  color: var(--av-dim);
   pointer-events: auto;
+}
+
+.av-mode > span {
+  color: var(--av-dim);
 }
 
 .av-mode button {
@@ -650,7 +653,8 @@ html.site[data-site-theme='light'] {
 }
 
 .av-row-title a,
-.av-link {
+.av-link,
+.av .av-link {
   text-decoration: underline;
   text-decoration-color: var(--av-faint);
   text-underline-offset: 0.2em;
@@ -775,13 +779,21 @@ html.site[data-site-theme='light'] {
   .av .av-link,
   .av-row-title a {
     display: inline-block;
-    margin: -12px 0;
-    padding: 12px 0;
+    margin: -13px 0;
+    padding: 13px 0;
+  }
+
+  .av-nav a,
+  .av-socials a {
+    min-width: 44px;
+    margin-inline: -10px;
+    padding-inline: 10px;
+    text-align: center;
   }
 
   .av-mode button {
-    margin: -14px -6px;
-    padding: 14px 6px;
+    margin: -15px -6px;
+    padding: 15px 6px;
   }
 
   .av-socials {

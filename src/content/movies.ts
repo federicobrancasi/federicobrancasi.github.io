@@ -100,6 +100,12 @@ export const MOVIES: Movie[] = [
     description: "Neill Blomkamp's sci-fi tale about artificial intelligence and the nature of consciousness in a robot.",
   },
   {
+    id: 78,
+    title: 'Cinema Paradiso',
+    poster: '/movies/New Paradise Cinema.webp',
+    description: "Giuseppe Tornatore's nostalgic masterpiece about cinema's power to shape our lives and memories.",
+  },
+  {
     id: 49,
     title: 'Citizen Kane',
     poster: '/movies/Citizen Kane.webp',
@@ -368,12 +374,6 @@ export const MOVIES: Movie[] = [
     title: 'Mulholland Drive',
     poster: '/movies/Mulholland Drive.webp',
     description: "Lynch's surreal Hollywood nightmare that challenges perception and reality in the most beautiful and disturbing ways.",
-  },
-  {
-    id: 78,
-    title: 'New Paradise Cinema',
-    poster: '/movies/New Paradise Cinema.webp',
-    description: "Giuseppe Tornatore's nostalgic masterpiece about cinema's power to shape our lives and memories.",
   },
   {
     id: 19,

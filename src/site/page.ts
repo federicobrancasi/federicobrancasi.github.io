@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { MOVIES } from '@/content/movies';
 import { projectEntries, type ProjectEntry } from '@/content/profile';
 import pages from './pages.json';
 
@@ -45,16 +46,17 @@ export const PAGES = Object.fromEntries(
  */
 export function useSitePage({ title, description, path, noindex = false }: PageMeta, scrollToTop = true) {
   useEffect(() => {
-    const url = new URL(path, SITE_URL).toString();
+    // GitHub Pages serves /cv/ (from cv/index.html) and redirects /cv there, so that's the page's address.
+    const url = new URL(path === '/' || path.endsWith('/') ? path : `${path}/`, SITE_URL).toString();
     document.title = title;
-    setCanonical(url);
+    if (!noindex) setCanonical(url);
     setMeta('name', 'description', description);
     setMeta('property', 'og:title', title);
     setMeta('property', 'og:description', description);
     setMeta('property', 'og:type', 'website');
     setMeta('property', 'og:url', url);
     setMeta('property', 'og:image', IMAGE);
-    setMeta('name', 'twitter:card', 'summary_large_image');
+    setMeta('name', 'twitter:card', 'summary');
     setMeta('name', 'twitter:title', title);
     setMeta('name', 'twitter:description', description);
     setMeta('name', 'twitter:image', IMAGE);
@@ -137,6 +139,11 @@ export function projectsFor(company: string): ProjectEntry[] {
 }
 
 /** A handful of posters for previews, the same ones every time. */
-export const PREVIEW_POSTERS = ['Arrival', 'Heat', 'Her', 'Parasite', 'The Lighthouse', 'Whiplash', 'Sicario', 'Oldboy'].map(
-  (title) => `/movies/${title}.webp`,
-);
+const PREVIEW_TITLES = ['Arrival', 'Heat', 'Her', 'Parasite', 'The Lighthouse', 'Whiplash', 'Sicario', 'Oldboy'];
+export const PREVIEW_POSTERS = PREVIEW_TITLES.map((title) => `/movies/${title}.webp`);
+
+/** The same posters small (256 px wide, from scripts/movies/build-posters.mjs), for the fan inside the sentence. */
+export const PREVIEW_THUMBS = PREVIEW_TITLES.map((title) => {
+  const id = MOVIES.find((movie) => movie.title === title)?.id ?? 0;
+  return `/movies/thumb/${String(id).padStart(3, '0')}.webp`;
+});

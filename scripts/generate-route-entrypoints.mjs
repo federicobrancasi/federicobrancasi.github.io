@@ -32,7 +32,8 @@ const escape = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
 
 function forPage(path) {
   const { title, description } = pages[path];
-  const url = new URL(path, SITE).toString();
+  // GitHub Pages serves /cv/ from cv/index.html (and redirects /cv there): that's each page's canonical address.
+  const url = new URL(path === '/' ? path : `${path}/`, SITE).toString();
   let out = html;
   const swap = (from, to) => {
     if (!out.includes(from)) throw new Error(`index.html has no ${from}`);

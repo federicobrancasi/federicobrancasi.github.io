@@ -40,7 +40,7 @@ export const CV_FILES: CvFile[] = [
     pdf: '/Federico_Brancasi_Resume_Professional.pdf',
     pages: ['/cv/professional-1.webp', '/cv/professional-2.webp'],
     ratio: 1400 / 1980,
-    size: '176 KB',
+    size: '175 KB',
   },
   {
     id: 'standard',
@@ -49,13 +49,13 @@ export const CV_FILES: CvFile[] = [
     pdf: '/Federico_Brancasi_Resume_Standard.pdf',
     pages: ['/cv/standard-1.webp', '/cv/standard-2.webp'],
     ratio: 1400 / 1812,
-    size: '112 KB',
+    size: '111 KB',
   },
 ];
 
 /** When each version is the one to send. */
 export const WHEN: Record<CvFile['id'], string> = {
-  professional: 'For people: recruiters, hiring managers, anyone reading it. Two columns, links, a little design.',
+  professional: 'For people: recruiters, hiring managers, anyone reading it. Links and a little design.',
   standard: 'For machines: application forms and applicant tracking systems, which read plain single-column text best.',
 };
 

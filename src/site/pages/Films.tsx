@@ -1,6 +1,6 @@
 import React from 'react';
 import { FilmsScene } from '@/components/movies/FilmsScene';
-import { MOVIES } from '@/content/movies';
+import { FILMS } from '@/components/movies/engine/films';
 import { PAGES, useSitePage } from '../page';
 import { Footer, Header, HeaderItems } from '../shell';
 
@@ -11,13 +11,13 @@ const FilmList: React.FC = () => (
     <Header solid />
     <main className="av-column av-filmlist">
       <p className="av-kicker">Films</p>
-      <h1 className="av-h1">The films I love</h1>
+      <h1 className="av-h1">Every film I own</h1>
       <ul>
-        {MOVIES.map((movie) => (
-          <li key={movie.id}>
-            <img src={movie.poster} alt="" loading="lazy" />
-            <p className="av-row-title">{movie.title}</p>
-            <p className="av-body">{movie.description}</p>
+        {FILMS.map((film) => (
+          <li key={film.id}>
+            <img src={film.thumb} alt="" loading="lazy" />
+            <p className="av-row-title">{film.title}</p>
+            <p className="av-body">{film.description}</p>
           </li>
         ))}
       </ul>

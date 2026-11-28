@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PREVIEW_POSTERS } from './page';
+import { PREVIEW_THUMBS } from './page';
 import { CV_PICTURE, LOGOS, POSTERS, VSCODE_PICTURE, ZURICH_PICTURE, badgePicture, workPath, type Picture } from './data';
 import './inline.css';
 
@@ -66,10 +66,10 @@ export const PosterFan: React.FC<{ cycle?: boolean; className?: string }> = ({ c
   const [start, setStart] = useState(0);
   useEffect(() => {
     if (!cycle) return;
-    const timer = window.setInterval(() => setStart((value) => (value + 1) % PREVIEW_POSTERS.length), 2200);
+    const timer = window.setInterval(() => setStart((value) => (value + 1) % PREVIEW_THUMBS.length), 2200);
     return () => window.clearInterval(timer);
   }, [cycle]);
-  const posters = [0, 1, 2].map((offset) => PREVIEW_POSTERS[(start + offset) % PREVIEW_POSTERS.length]);
+  const posters = [0, 1, 2].map((offset) => PREVIEW_THUMBS[(start + offset) % PREVIEW_THUMBS.length]);
   return (
     <span className={className ? `il-fan ${className}` : 'il-fan'} aria-hidden="true">
       {posters.map((src, index) => (

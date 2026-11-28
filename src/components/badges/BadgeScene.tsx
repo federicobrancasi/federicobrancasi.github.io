@@ -17,8 +17,10 @@ const STAGGER_MS = 140;
 
 function supportsWebGL(): boolean {
   try {
-    const canvas = document.createElement('canvas');
-    return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
+    // three.js draws with WebGL 2 only. The test context is let go at once: browsers allow only a few at a time.
+    const gl = document.createElement('canvas').getContext('webgl2');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean(gl);
   } catch {
     return false;
   }
@@ -116,7 +118,19 @@ function useWheelStepper(
       const top = stagesTop(firstStep);
       const y = window.scrollY - top;
       const last = stepCount - 1;
-      if ((continueBelow && y > last * height + 1) || (continueAbove && y < -1)) {
+      // Below the last badge: the page's own scrolling, except that scrolling up from the top of what follows (within a
+      // screen of the last badge) goes back to that badge; proximity snapping would otherwise hold the page there.
+      if (continueBelow && y > last * height + 1) {
+        if (event.deltaY >= 0 || y > (last + 1) * height + 1) {
+          return;
+        }
+        event.preventDefault();
+        if (intent(event) < 0) {
+          window.scrollTo({ top: top + last * height, behavior: 'smooth' });
+        }
+        return;
+      }
+      if (continueAbove && y < -1) {
         return;
       }
       event.preventDefault();

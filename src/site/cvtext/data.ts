@@ -60,12 +60,12 @@ const RAW_SECTIONS: (Omit<CvSectionData, 'items'> & { items: Omit<CvItem, 'mater
     label: 'Education',
     items: educationEntries.map((entry) => ({
       key: `${entry.institution}-${entry.degree}`,
-      logos: logosForName(entry.institution),
+      logos: (entry.institutions ?? [entry.institution]).flatMap(logosForName),
       title: entry.degree,
       org: entry.institution,
       place: entry.location,
       years: yearSpan(entry.period, '—'),
-      bullets: [],
+      bullets: entry.details ?? [],
     })),
   },
   {
@@ -105,6 +105,7 @@ const RAW_SECTIONS: (Omit<CvSectionData, 'items'> & { items: Omit<CvItem, 'mater
       org: entry.issuer,
       years: yearIn(entry.issued),
       when: entry.issued,
+      summary: entry.note,
       bullets: [],
     })),
   },
@@ -134,4 +135,6 @@ export const CV_TEXT_SECTIONS: CvSectionData[] = RAW_SECTIONS.map((section) => (
 }));
 
 /** All entries, with their section. */
-export const LANGUAGES = languageEntries.map((entry) => `${entry.language} (${entry.level.toLowerCase()})`);
+export const LANGUAGES = languageEntries.map(
+  (entry) => `${entry.language} (${/^[ABC][12]$/.test(entry.level) ? entry.level : entry.level.toLowerCase()})`,
+);

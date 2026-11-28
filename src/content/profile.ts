@@ -11,6 +11,9 @@ export interface EducationEntry {
   degree: string;
   location: string;
   period: string;
+  /** Where its logos come from, when it isn't only `institution`. */
+  institutions?: string[];
+  details?: string[];
 }
 
 export interface ProjectEntry {
@@ -127,28 +130,16 @@ export const experienceEntries: ExperienceEntry[] = [
 
 export const educationEntries: EducationEntry[] = [
   {
-    institution: 'ETH Zurich',
+    institution: 'University of Trento and Eötvös Loránd University',
+    institutions: ['University of Trento', 'Eötvös Loránd University'],
     degree: 'Master in Computer Science',
-    location: 'Zurich, Switzerland',
+    location: 'Trento and Budapest',
     period: 'September 2023 - January 2026',
-  },
-  {
-    institution: 'University of Trento',
-    degree: 'Master in Computer Science',
-    location: 'Trento, Italy',
-    period: 'September 2023 - January 2026',
-  },
-  {
-    institution: 'Aalto University',
-    degree: 'Master in Computer Science',
-    location: 'Helsinki, Finland',
-    period: 'September 2023 - January 2026',
-  },
-  {
-    institution: 'Eotvos Lorand University',
-    degree: 'Master in Computer Science',
-    location: 'Budapest, Hungary',
-    period: 'September 2023 - January 2026',
+    details: [
+      'One of 200 students in Europe selected for the programme, studying in two countries: Trento and Budapest.',
+      'Master’s thesis on machine learning quantization at ETH Zürich; summer school on smart cities at Aalto University.',
+      'Student ambassador for the programme.',
+    ],
   },
   {
     institution: 'University of Trento',
@@ -161,7 +152,7 @@ export const educationEntries: EducationEntry[] = [
 export const projectEntries: ProjectEntry[] = [
   {
     slug: 'hydra-llm-router',
-    title: 'HyDRA: Hybrid Dynamic Routing for LLM Pools',
+    title: 'HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous LLM Pools',
     period: '2026',
     category: 'Research paper · EMNLP',
     summary:
@@ -207,7 +198,7 @@ export const projectEntries: ProjectEntry[] = [
       'Structured the book as a progressive learning resource with guided explanations and open-source contribution paths.',
     ],
     outcome: [
-      'Published a free and open-source deep learning resource with more than 100 GitHub stars and more than 20 forks.',
+      'Published a free and open-source deep learning resource with more than 120 GitHub stars and more than 25 forks.',
       'Turned a study project into a public educational asset that other students and practitioners can download, reuse and extend.',
     ],
     stack: ['LaTeX', 'TikZ', 'Technical writing', 'Deep learning', 'Educational design', 'Open source'],
@@ -218,7 +209,7 @@ export const projectEntries: ProjectEntry[] = [
       },
       {
         label: 'Download PDF',
-        url: 'https://github.com/federicobrancasi/Deep-Learning/blob/main/Deep_Learning.pdf',
+        url: 'https://github.com/federicobrancasi/Deep-Learning/raw/main/Deep_Learning.pdf',
       },
     ],
   },
@@ -438,7 +429,7 @@ export const resumeSkillGroups = [
     ],
   },
   {
-    title: 'Languages',
+    title: 'Programming languages',
     items: ['Python', 'TypeScript', 'JavaScript', 'C/C++', 'Rust', 'R', 'SQL', 'Bash', 'HTML/CSS', 'LaTeX'],
   },
   {

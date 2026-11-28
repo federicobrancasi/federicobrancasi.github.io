@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const repo = process.env.REPO ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const out = path.resolve(process.argv[2] ?? path.join(os.tmpdir(), 'vscode-shot.png'));
-const PROMPT = process.env.PROMPT ?? 'What does the Sentence component in src/lab/av/inline.tsx render? Keep it short.';
+const PROMPT = process.env.PROMPT ?? 'What does the Sentence component in src/site/inline.tsx render? Keep it short.';
 const LINE = Number(process.env.LINE ?? 131);
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-run-'));
@@ -67,7 +67,7 @@ try {
       '--skip-welcome',
       '--disable-workspace-trust',
       workspace,
-      path.join(workspace, 'src/lab/av/inline.tsx'),
+      path.join(workspace, 'src/site/inline.tsx'),
     ],
     env: { ...process.env, HOME: home },
     timeout: 60_000,

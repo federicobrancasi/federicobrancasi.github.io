@@ -38,7 +38,7 @@ html.nocturne-page::view-transition-new(root) {
   --bg: #0a0a0a;
   --ink: #fff;
   --soft: rgb(255 255 255 / 0.6);
-  --dim: rgb(255 255 255 / 0.4);
+  --dim: rgb(255 255 255 / 0.5);
   --faint: rgb(255 255 255 / 0.1);
   --accent: #fff;
   --on-accent: #0a0a0a;
@@ -793,6 +793,11 @@ html.nocturne-page::view-transition-new(root) {
 @keyframes rf-pulse {
   to {
     opacity: 0.45;
+  }
+}
+@media (pointer: coarse) {
+  .nocturne .rf-serif {
+    min-height: 44px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
