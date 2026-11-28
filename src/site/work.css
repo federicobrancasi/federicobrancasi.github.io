@@ -102,6 +102,19 @@
   color: var(--badges-muted);
 }
 
+/* Beside the badges, chips that wrap line up under the first one, not under the label. */
+@media (min-width: 900px) {
+  .avw-chips {
+    padding-left: 78px;
+  }
+
+  .avw-chips-label {
+    width: 76px;
+    min-width: 0;
+    margin: 0 0 0 -78px;
+  }
+}
+
 .avw-chips a {
   padding: 5px 12px;
   border: 1px solid color-mix(in srgb, var(--badges-ink) 28%, transparent);

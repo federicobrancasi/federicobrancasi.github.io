@@ -33,19 +33,19 @@ const RoleText: React.FC<{ badge: BadgeEntry; index: number }> = ({ badge, index
       {entry.company === 'Microsoft' ? (
         <>
           <p className="avw-chips">
-            <span className="avw-chips-label">Paper</span>
-            <a href={HYDRA_URL} target="_blank" rel="noopener noreferrer">
-              HyDRA · EMNLP 2026 ↗
-            </a>
-            <a href="#hydra-llm-router">The project</a>
-          </p>
-          <p className="avw-chips">
             <span className="avw-chips-label">Shipped in</span>
             {vscodeReleaseLinks.map((link) => (
               <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">
                 {link.label}
               </a>
             ))}
+          </p>
+          <p className="avw-chips">
+            <span className="avw-chips-label">Paper</span>
+            <a href={HYDRA_URL} target="_blank" rel="noopener noreferrer">
+              HyDRA · EMNLP 2026 ↗
+            </a>
+            <a href="#hydra-llm-router">The project</a>
           </p>
         </>
       ) : (

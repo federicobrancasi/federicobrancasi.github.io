@@ -70,6 +70,14 @@ export const vscodeReleaseLinks: ExternalLinkEntry[] = [
     label: 'VS Code 1.147',
     url: 'https://github.com/microsoft/vscode/releases/tag/1.147.0',
   },
+  {
+    label: 'VS Code 1.122',
+    url: 'https://github.com/microsoft/vscode/releases/tag/1.122.0',
+  },
+  {
+    label: 'VS Code 1.121',
+    url: 'https://github.com/microsoft/vscode/releases/tag/1.121.0',
+  },
 ];
 
 export const experienceEntries: ExperienceEntry[] = [
@@ -79,10 +87,10 @@ export const experienceEntries: ExperienceEntry[] = [
     location: 'Zurich, Switzerland',
     period: 'February 2026 - Present',
     summary: [
-      'At Microsoft, I work on AI features in VS Code.',
-      'I work on the GitHub Copilot runtime, mainly on Copilot Fusion.',
-      'I improved performance and landed new features in VS Code, and built tools that help the team.',
-      'Co-authored HyDRA, the router behind Copilot Chat’s Auto mode in VS Code, accepted to EMNLP 2026.',
+      'At Microsoft, I work on many of the AI features in VS Code.',
+      'I also improved performance and landed new features in the VS Code core repository, and built tools that help the team work faster with AI.',
+      'I also work on the GitHub Copilot runtime and the Copilot API, mainly on Copilot Fusion.',
+      'I co-authored HyDRA, the router behind Copilot Chat’s Auto mode in VS Code, accepted to EMNLP 2026.',
     ],
   },
   {
@@ -276,7 +284,7 @@ export const projectEntries: ProjectEntry[] = [
     slug: 'neural-anomaly-metric',
     title: 'Neural Anomaly Metric',
     period: 'August 2025 - February 2026',
-    category: 'Evaluation and metrics',
+    category: 'Model evaluation',
     summary:
       'A metric designed to capture quality degradation from quantization more effectively than standard aggregate accuracy measurements.',
     role: 'Defined the metric, built the evaluation workflow and tested it across multiple neural network families.',
