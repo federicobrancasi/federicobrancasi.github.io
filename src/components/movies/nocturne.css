@@ -758,36 +758,7 @@ html.nocturne-page::view-transition-new(root) {
   margin-top: calc(22 * var(--u));
 }
 
-/* ---- "Random film": the tray spins and stops on a film. Its sign turns while it spins. */
-.nocturne .rf-link {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(6 * var(--u));
-  font-size: calc(14 * var(--u));
-}
-.nocturne .rf-turn {
-  display: inline-block;
-  font-size: 1.15em;
-  line-height: 1;
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.1, 1);
-}
-.nocturne .rf-link:hover .rf-turn {
-  transform: rotate(180deg);
-}
-.nocturne .rf-icon {
-  width: calc(18 * var(--u));
-  height: calc(18 * var(--u));
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.nocturne .rf-solid {
-  height: calc(44 * var(--u));
-  padding: 0 calc(22 * var(--u)) 0 calc(18 * var(--u));
-  font-size: calc(14.5 * var(--u));
-}
+/* ---- "Random film": the tray spins and stops on a film; the line pulses while it spins. */
 .nocturne .rf-serif {
   all: unset;
   display: inline-flex;
@@ -816,16 +787,16 @@ html.nocturne-page::view-transition-new(root) {
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }
-.nocturne[data-shuffling] :is(.rf-turn, .rf-icon) {
-  animation: rf-spin 0.7s linear infinite;
+.nocturne[data-shuffling] .rf-serif em {
+  animation: rf-pulse 0.9s ease-in-out infinite alternate;
 }
-@keyframes rf-spin {
+@keyframes rf-pulse {
   to {
-    transform: rotate(360deg);
+    opacity: 0.45;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nocturne[data-shuffling] :is(.rf-turn, .rf-icon) {
+  .nocturne[data-shuffling] .rf-serif em {
     animation: none;
   }
 }

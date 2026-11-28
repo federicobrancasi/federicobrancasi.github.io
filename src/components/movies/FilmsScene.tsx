@@ -38,37 +38,15 @@ function useSceneChrome(theme: Theme, active: boolean) {
 
 const Arrow: React.FC<{ children: string }> = ({ children }) => <span aria-hidden="true">{children}</span>;
 
-/** Two arrows crossing, the shuffle sign. */
-const ShuffleIcon: React.FC = () => (
-  <svg className="rf-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-    <path d="M2.5 6h3.2c1.6 0 2.6.7 3.5 2l2.6 4c.9 1.3 1.9 2 3.5 2h2.2M14.6 3.6 17 6l-2.4 2.4M2.5 14h3.2c1 0 1.8-.3 2.4-.9M11.9 6.9c.6-.6 1.4-.9 2.4-.9H17M14.6 11.6 17 14l-2.4 2.4" />
-  </svg>
-);
-
-// TEMPORARY while choosing: ?rf=1, 2 or 3 shows a version of the "Random film" button.
-const RF = new URLSearchParams(window.location.search).get('rf') ?? '1';
-
 /** "Random film": the tray spins and stops on a film. */
-const RandomFilm: React.FC = () =>
-  RF === '2' ? (
-    <button className="pill dark rf-solid" type="button" data-do="shuffle">
-      <ShuffleIcon /> Random film
-    </button>
-  ) : RF === '3' ? (
-    <button className="rf-serif" type="button" data-do="shuffle">
-      <em>Pick one for me</em>
-      <span className="rf-serif-meta">
-        from {N} films <span aria-hidden="true">→</span>
-      </span>
-    </button>
-  ) : (
-    <button className="link rf-link" type="button" data-do="shuffle">
-      <span className="rf-turn" aria-hidden="true">
-        ↻
-      </span>{' '}
-      Surprise me
-    </button>
-  );
+const RandomFilm: React.FC = () => (
+  <button className="rf-serif" type="button" data-do="shuffle">
+    <em>Pick one for me</em>
+    <span className="rf-serif-meta">
+      from {N} films <span aria-hidden="true">→</span>
+    </span>
+  </button>
+);
 
 /** One of the trailer's icons: thin white lines (or shapes) on a 20-pixel grid. */
 const Icon: React.FC<{ name: string; children: React.ReactNode }> = ({ name, children }) => (
