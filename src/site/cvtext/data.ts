@@ -70,7 +70,7 @@ const RAW_SECTIONS: (Omit<CvSectionData, 'items'> & { items: Omit<CvItem, 'mater
   },
   {
     id: 'projects',
-    label: 'Projects',
+    label: 'Selected projects',
     items: projectEntries.map((project) => ({
       key: project.slug,
       logos: logosForProject(project.slug),
@@ -90,7 +90,7 @@ const RAW_SECTIONS: (Omit<CvSectionData, 'items'> & { items: Omit<CvItem, 'mater
       logos: logosForAward(entry.title),
       title: entry.title,
       url: entry.url,
-      years: yearIn(entry.description),
+      years: entry.year ?? yearIn(entry.description),
       summary: entry.description,
       bullets: [],
     })),

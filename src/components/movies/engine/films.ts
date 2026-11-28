@@ -137,7 +137,7 @@ export function creditsOf(film: Film): string[] {
     .map(String);
 }
 
-/** The trailer's line in a film's facts: a file's length and kind ("1m 58s · Re-release trailer"), or YouTube's source. */
+/** The trailer's line in a film's facts: a file's length ("1m 58s"), or YouTube's source. */
 export function trailerFact(trailer: Trailer): string {
   if (trailer.kind === 'youtube') {
     return `${trailer.source === 'KinoCheck' ? 'KinoCheck' : 'Official'} · YouTube`;
@@ -145,7 +145,7 @@ export function trailerFact(trailer: Trailer): string {
   const minutes = Math.floor(trailer.duration / 60);
   const seconds = trailer.duration % 60;
   const length = minutes ? `${minutes}m ${String(seconds).padStart(2, '0')}s` : `${seconds}s`;
-  return trailer.title === 'Trailer' ? length : `${length} · ${trailer.title}`;
+  return length;
 }
 
 /** A hex color's hue (degrees), saturation and lightness (0 to 1). */

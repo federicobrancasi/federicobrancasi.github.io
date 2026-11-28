@@ -758,6 +758,78 @@ html.nocturne-page::view-transition-new(root) {
   margin-top: calc(22 * var(--u));
 }
 
+/* ---- "Random film": the tray spins and stops on a film. Its sign turns while it spins. */
+.nocturne .rf-link {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  font-size: calc(14 * var(--u));
+}
+.nocturne .rf-turn {
+  display: inline-block;
+  font-size: 1.15em;
+  line-height: 1;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.nocturne .rf-link:hover .rf-turn {
+  transform: rotate(180deg);
+}
+.nocturne .rf-icon {
+  width: calc(18 * var(--u));
+  height: calc(18 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nocturne .rf-solid {
+  height: calc(44 * var(--u));
+  padding: 0 calc(22 * var(--u)) 0 calc(18 * var(--u));
+  font-size: calc(14.5 * var(--u));
+}
+.nocturne .rf-serif {
+  all: unset;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(4 * var(--u)) calc(12 * var(--u));
+  cursor: pointer;
+  color: var(--ink);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.nocturne .rf-serif em {
+  font: italic 400 calc(30 * var(--u)) / 1.05 'Instrument Serif', 'Times New Roman', serif;
+  letter-spacing: -0.01em;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.nocturne .rf-serif:hover em {
+  background-size: 100% 1px;
+}
+.nocturne .rf-serif-meta {
+  font: 500 calc(13 * var(--u)) Inter, system-ui, sans-serif;
+  color: var(--soft);
+}
+.nocturne .rf-serif:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.nocturne[data-shuffling] :is(.rf-turn, .rf-icon) {
+  animation: rf-spin 0.7s linear infinite;
+}
+@keyframes rf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nocturne[data-shuffling] :is(.rf-turn, .rf-icon) {
+    animation: none;
+  }
+}
+
 /* ---------------------------------------------------------------- the trailer's screen */
 
 /* Placed over its box in the page by the engine, and brought up once the case has opened. Swipes go through it to the

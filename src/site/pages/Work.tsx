@@ -128,7 +128,7 @@ const Work: React.FC = () => {
               Things I've built
             </h2>
             <p className="av-lede">
-              A paper at EMNLP, research tools, a browser extension people use every day, and a free book. Each with what it did.
+              A paper at EMNLP, research tools, a browser extension people use every day, a free book, and agents that make videos and slides. Each with what it did.
             </p>
           </header>
 

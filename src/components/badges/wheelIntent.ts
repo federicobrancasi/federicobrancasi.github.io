@@ -15,6 +15,10 @@ const SLOWDOWN_RATIO = 0.5;
 /** A slowed-down stream that speeds up by this much again is a new swipe. */
 const SPEEDUP_RATIO = 2;
 const SPEEDUP_MIN_PX = 6;
+/** How far (in pixels) a gesture must travel before it moves a badge: a deliberate swipe, not a touch. */
+const MIN_TRAVEL_PX = 90;
+/** After a step, another in the same direction waits this long, so a badge can drop in before the next one. */
+const COOLDOWN_MS = 700;
 const LINE_HEIGHT_PX = 16;
 const DELTA_LINE = 1;
 const DELTA_PAGE = 2;
@@ -28,7 +32,8 @@ export type WheelIntentEvent = Pick<WheelEvent, 'deltaY' | 'deltaMode' | 'timeSt
  * Trackpads keep sending decaying "momentum" events for a second or more after a swipe. Waiting for them
  * to stop made the page ignore a quick second swipe, so a new intent is recognized as soon as the user
  * scrolls after a pause, changes direction, or speeds up again after the previous swipe slowed down.
- * Notched mouse wheels produce an intent per burst of notches.
+ * Notched mouse wheels produce an intent per burst of notches. Either way an intent needs a deliberate movement
+ * (MIN_TRAVEL_PX), and one in the same direction as the last waits COOLDOWN_MS, so each badge is seen dropping in.
  */
 export function createWheelIntent(): (event: WheelIntentEvent) => number {
   let lastTime = -Infinity;
@@ -41,6 +46,19 @@ export function createWheelIntent(): (event: WheelIntentEvent) => number {
   let peak = 0;
   let slowedDown = false;
   let slowest = Infinity;
+  // Distance travelled since the gesture began (or since it sped up again), towards MIN_TRAVEL_PX.
+  let travel = 0;
+  let lastStepTime = -Infinity;
+  let lastStepDirection = 0;
+  /** A step, unless the last one in the same direction was too recent. */
+  const step = (sign: number, time: number) => {
+    if (sign === lastStepDirection && time - lastStepTime < COOLDOWN_MS) {
+      return 0;
+    }
+    lastStepTime = time;
+    lastStepDirection = sign;
+    return sign;
+  };
 
   return (event) => {
     const delta =
@@ -59,7 +77,10 @@ export function createWheelIntent(): (event: WheelIntentEvent) => number {
       stepped = false;
       times = [];
       distances = [];
+      travel = 0;
+      direction = significant ? sign : direction;
     }
+    travel += magnitude;
     times.push(event.timeStamp);
     distances.push(magnitude);
     if (times.length > SPEED_WINDOW + 1) {
@@ -72,14 +93,14 @@ export function createWheelIntent(): (event: WheelIntentEvent) => number {
     const speed = (moved / Math.max(elapsed, 1)) * FRAME_MS;
 
     if (!stepped) {
-      if (!significant) {
+      if (!significant || travel < MIN_TRAVEL_PX) {
         return 0;
       }
       direction = sign;
       stepped = true;
       peak = speed;
       slowedDown = false;
-      return sign;
+      return step(sign, event.timeStamp);
     }
 
     if (!slowedDown) {
@@ -93,9 +114,12 @@ export function createWheelIntent(): (event: WheelIntentEvent) => number {
     slowest = Math.min(slowest, speed);
     const speedingUp = speed > Math.max(slowest * SPEEDUP_RATIO, slowest + SPEEDUP_MIN_PX);
     if (significant && speedingUp && interval <= STREAM_INTERVAL_MS) {
+      // A new swipe within the momentum: it too has to travel before it counts.
       peak = speed;
       slowedDown = false;
-      return sign;
+      stepped = false;
+      travel = magnitude;
+      return 0;
     }
     return 0;
   };

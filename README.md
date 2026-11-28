@@ -31,6 +31,19 @@ The old addresses (`/about`, `/resume`, `/projects`, `/badges`, `/movies`, `/mov
 - `src/site`: the pages (`pages/`), header, footer and hover picture (`shell.tsx`), the home sentence (`inline.tsx`), the CV text and the projects. Each page's title and description are in `src/site/pages.json`.
 - `scripts/generate-route-entrypoints.mjs` runs after the build: GitHub Pages serves `dist/<route>/index.html`, so each route (and each old address) gets the built page with its own title, description and canonical address. `public/404.html` sends any other address to the app.
 
+### Trailers
+
+The films page plays its trailers from files (`src/content/movie-trailers.json`, made by `scripts/movies/trailer-data.mjs`), or from YouTube for a film without one. The files (about 2.8 GB) are never committed, and GitHub Pages can't serve them: a published site is at most 1 GB. They live in a Cloudflare R2 bucket, which has 10 GB free and charges nothing for traffic. The build reads where they are from `VITE_TRAILER_BASE`; without it the page plays YouTube's trailers only.
+
+Setting it up once:
+
+1. Move branca.si's DNS to Cloudflare (free plan): add the site in the Cloudflare dashboard, copy its DNS records over (the four GitHub Pages `A` records, `www` and any mail records), and switch the nameservers at the registrar (now OVH). Cloudflare can connect a custom domain to a bucket only on a zone it hosts. Keep the GitHub Pages records "DNS only" (grey cloud), so GitHub keeps issuing the site's certificate.
+2. In R2, create a bucket (for example `branca-media`) and, under Settings → Custom Domains, connect `media.branca.si`.
+3. Upload: `npx wrangler login`, then `node scripts/movies/upload-trailers.mjs --bucket branca-media --folder <trailers folder>`. Add `--dry-run` first to see what it sends, or `--only "Heat.mp4"` to resend one file.
+4. In the GitHub repository, Settings → Secrets and variables → Actions → Variables, set `VITE_TRAILER_BASE` to `https://media.branca.si/trailers/`. The deploy workflow passes it to the build.
+
+The player is a plain `<video>`, so the bucket needs no CORS rule. In development, `VITE_TRAILER_BASE=/@fs/<folder>/` in `.env.development.local` plays them from a local folder. The trailers belong to their studios: to stop serving one, delete its entry from `movie-trailers.json` and the film plays its YouTube trailer, if it has one.
+
 ### The badges
 
 - Badge content lives in `src/content/badges.ts`; roles and dates come from `src/content/profile.ts`.

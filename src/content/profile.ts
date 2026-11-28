@@ -56,21 +56,19 @@ export interface PublicWorkEntry {
 export interface AchievementEntry {
   title: string;
   description: string;
+  /** The year, when the description doesn't name it. */
+  year?: string;
   url?: string;
 }
 
 export const vscodeReleaseLinks: ExternalLinkEntry[] = [
   {
-    label: 'VS Code 1.122.1',
-    url: 'https://github.com/microsoft/vscode/releases/tag/1.122.1',
+    label: 'VS Code 1.148',
+    url: 'https://github.com/microsoft/vscode/releases/tag/1.148.0',
   },
   {
-    label: 'VS Code 1.122.0',
-    url: 'https://github.com/microsoft/vscode/releases/tag/1.122.0',
-  },
-  {
-    label: 'VS Code 1.121.0',
-    url: 'https://github.com/microsoft/vscode/releases/tag/1.121.0',
+    label: 'VS Code 1.147',
+    url: 'https://github.com/microsoft/vscode/releases/tag/1.147.0',
   },
 ];
 
@@ -81,10 +79,10 @@ export const experienceEntries: ExperienceEntry[] = [
     location: 'Zurich, Switzerland',
     period: 'February 2026 - Present',
     summary: [
-      'At Microsoft, I work on AI features in VS Code, including the auto model router, model evaluation workflows and testing new models for integration into the editor experience.',
-      'I also build data pipelines for data collection, cleaning and evaluation workflows to support model development and product quality.',
-      'I ship work across recent VS Code releases, including the latest stable releases.',
-      'Co-authored HyDRA, the router behind Copilot Chat’s auto mode in VS Code, accepted to EMNLP 2026.',
+      'At Microsoft, I work on AI features in VS Code.',
+      'I work on the GitHub Copilot runtime, mainly on Copilot Fusion.',
+      'I improved performance and landed new features in VS Code, and built tools that help the team.',
+      'Co-authored HyDRA, the router behind Copilot Chat’s Auto mode in VS Code, accepted to EMNLP 2026.',
     ],
   },
   {
@@ -328,6 +326,63 @@ export const projectEntries: ProjectEntry[] = [
       },
     ],
   },
+  {
+    slug: 'pet-studio',
+    title: 'Pet Studio',
+    period: '2026',
+    category: 'Agent tool',
+    summary:
+      'Make videos, images and new moves with the VS Code pet by asking an AI agent in chat: a skill and a Python kit that use the real pet sprites. It made the @code “Meet Blobby” video.',
+    role: 'Built the skill, the rendering kit and its reviewer agent.',
+    challenge: 'Animating the VS Code pet took a designer and an animation tool for every new clip.',
+    build: [
+      'Wrote an agent skill that turns a one-line brief into a film, a vertical reel, wallpapers or a new move.',
+      'Built a Python kit that renders the real pet sprites, with checks for every frame.',
+    ],
+    outcome: ['Made the “Meet Blobby” video posted by @code on X.'],
+    stack: ['Pixel art', 'Python', 'Agent skills', 'GitHub Copilot', 'Video'],
+    links: [
+      { label: 'GitHub repository', url: 'https://github.com/federicobrancasi/pet-studio' },
+      { label: 'Meet Blobby on X', url: 'https://x.com/code/status/2106036870693990783' },
+    ],
+  },
+  {
+    slug: 'pr-studio',
+    title: 'PR Studio',
+    period: '2026',
+    category: 'Agent tool',
+    summary:
+      'Give an agent a pull request URL and get a short narrated video that explains it: what changes, why, how it works and where to start reading, with every fact checked against the code.',
+    role: 'Built the CLI, the video skill and its reviewer agent.',
+    challenge: 'Reading a large pull request cold takes time; a short video gets a reviewer started faster.',
+    build: [
+      'Built a CLI that fetches a pull request, voices and times the narration and picks a diagram for each beat.',
+      'Wrote a skill and a reviewer agent that check every string on screen against the pull request’s code.',
+    ],
+    outcome: ['A 100-second video renders in about 12 seconds on a laptop.'],
+    stack: ['ffmpeg', 'JavaScript', 'Node.js', 'Agent skills', 'Whisper'],
+    links: [{ label: 'GitHub repository', url: 'https://github.com/federicobrancasi/pr-studio' }],
+  },
+  {
+    slug: 'ms-deck-studio',
+    title: 'MS Deck Studio',
+    period: '2026',
+    category: 'Agent tool',
+    summary:
+      'Microsoft-style slide decks as code, built with an agent: each slide is plain data, and one command turns the deck into a checked 16:9 PDF and PowerPoint with speaker notes.',
+    role: 'Built the kit, the deck skill and the style guide.',
+    challenge: 'Good-looking slides take hours of manual layout, and agents make inconsistent ones.',
+    build: [
+      'Built a kit that renders slides from plain data into PDF and PowerPoint, with checks on every page.',
+      'Wrote an agent skill and a 32-page style guide, with a gallery of example decks.',
+    ],
+    outcome: ['Every deck builds to a report that must end with “Checks: clean”.'],
+    stack: ['Slides', 'JavaScript', 'Agent skills', 'PowerPoint', 'Design systems'],
+    links: [
+      { label: 'GitHub repository', url: 'https://github.com/federicobrancasi/ms-deck-studio' },
+      { label: 'Gallery', url: 'https://branca.si/ms-deck-studio/' },
+    ],
+  },
 ];
 
 export const resumeSkillGroups = [
@@ -461,11 +516,13 @@ export const achievementHighlights: AchievementEntry[] = [
   {
     title: 'Startup Lab',
     description: 'Placed second and received 30K EUR in pre-incubation funding for an agritech prototype.',
+    year: '2024',
     url: 'https://www.linkedin.com/feed/update/urn:li:activity:7202636306252808192/',
   },
   {
     title: 'Industrial AI Challenge',
     description: 'Won with a solution that reduced inventory waste by 60 percent.',
+    year: '2023',
     url: 'https://www.linkedin.com/posts/blmgroup_aichallenge-artificialintelligence-ai-activity-7138444559025410049-zOmW/',
   },
 ];
@@ -533,6 +590,7 @@ export const certificationEntries: CertificationEntry[] = [
   {
     title: 'Google Certifications',
     issuer: 'Google',
+    issued: '2023',
     note: 'Multiple AI and Responsible AI certifications listed on my public LinkedIn profile.',
   },
   {

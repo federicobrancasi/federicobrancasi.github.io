@@ -9,6 +9,9 @@ const PROJECT_ORDER = [
   'quantdiff-mixed-precision-framework',
   'deepquant-quantization-framework',
   'neural-anomaly-metric',
+  'pet-studio',
+  'pr-studio',
+  'ms-deck-studio',
 ];
 
 /** What a project's tile says, besides its title. Written from the facts in the profile only. */
@@ -33,7 +36,7 @@ const TILES: Record<string, ProjectTile> = {
   },
   'deep-learning-book-and-visual-study-guide': {
     problem: 'Too shallow, or too dense',
-    line: 'A free 100+ page guide to deep learning, written with a classmate, from the basics to transformers, with 200+ illustrations and 100+ stars on GitHub.',
+    line: 'A free 100+ page guide to deep learning, written with a classmate, from the basics to transformers, with 200+ illustrations and 120+ stars on GitHub.',
   },
   'quantdiff-mixed-precision-framework': {
     problem: 'The same bits everywhere lose quality',
@@ -49,6 +52,18 @@ const TILES: Record<string, ProjectTile> = {
     problem: 'Averages hide the failures',
     line: 'Measures what quantization does to each image, catching quality losses that averages like FID and CLIP miss.',
     at: 'cern',
+  },
+  'pet-studio': {
+    problem: 'Every new pet clip needed an animator',
+    line: 'Ask an agent in chat and get a film, a reel, wallpapers or a new move for the VS Code pet, from its real sprites. It made the @code “Meet Blobby” video.',
+  },
+  'pr-studio': {
+    problem: 'Big pull requests are slow to read cold',
+    line: 'Paste a pull request link and an agent makes a short narrated video that explains it, every fact checked against the code. 100 seconds render in about 12.',
+  },
+  'ms-deck-studio': {
+    problem: 'Good slides take hours by hand',
+    line: 'Slides as plain data: one command builds a checked 16:9 PDF and PowerPoint with speaker notes, in the Microsoft look. An agent writes and draws them.',
   },
 };
 
