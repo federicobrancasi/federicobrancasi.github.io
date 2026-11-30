@@ -60,9 +60,9 @@ const RAW_SECTIONS: (Omit<CvSectionData, 'items'> & { items: Omit<CvItem, 'mater
     label: 'Education',
     items: educationEntries.map((entry) => ({
       key: `${entry.institution}-${entry.degree}`,
-      logos: (entry.institutions ?? [entry.institution]).flatMap(logosForName),
+      logos: logosForName(entry.institution),
       title: entry.degree,
-      org: entry.institution,
+      org: entry.role ? `${entry.institution} · ${entry.role}` : entry.institution,
       place: entry.location,
       years: yearSpan(entry.period, '—'),
       bullets: entry.details ?? [],

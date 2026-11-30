@@ -11,8 +11,8 @@ export interface EducationEntry {
   degree: string;
   location: string;
   period: string;
-  /** Where its logos come from, when it isn't only `institution`. */
-  institutions?: string[];
+  /** What I did there, when it isn't the whole degree ("Summer school"). */
+  role?: string;
   details?: string[];
 }
 
@@ -130,16 +130,37 @@ export const experienceEntries: ExperienceEntry[] = [
 
 export const educationEntries: EducationEntry[] = [
   {
-    institution: 'University of Trento and Eötvös Loránd University',
-    institutions: ['University of Trento', 'Eötvös Loránd University'],
+    institution: 'ETH Zurich',
+    role: 'Master’s thesis',
     degree: 'Master in Computer Science',
-    location: 'Trento and Budapest',
+    location: 'Zurich, Switzerland',
+    period: 'September 2023 - January 2026',
+    details: ['Master’s thesis on machine learning quantization.'],
+  },
+  {
+    institution: 'University of Trento',
+    degree: 'Master in Computer Science',
+    location: 'Trento, Italy',
     period: 'September 2023 - January 2026',
     details: [
       'One of 200 students in Europe selected for the programme, studying in two countries: Trento and Budapest.',
-      'Master’s thesis on machine learning quantization at ETH Zürich; summer school on smart cities at Aalto University.',
       'Student ambassador for the programme.',
     ],
+  },
+  {
+    institution: 'Aalto University',
+    role: 'Summer school',
+    degree: 'Master in Computer Science',
+    location: 'Helsinki, Finland',
+    period: 'September 2023 - January 2026',
+    details: ['Summer school on smart cities.'],
+  },
+  {
+    institution: 'Eötvös Loránd University',
+    degree: 'Master in Computer Science',
+    location: 'Budapest, Hungary',
+    period: 'September 2023 - January 2026',
+    details: ['Studied in Budapest as part of the same programme.'],
   },
   {
     institution: 'University of Trento',
