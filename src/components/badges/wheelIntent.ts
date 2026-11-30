@@ -1,5 +1,5 @@
 /** Wheel events further apart than this belong to separate gestures. */
-const GESTURE_GAP_MS = 140;
+export const GESTURE_GAP_MS = 140;
 /** Smaller movements (in pixels) are noise, such as a finger resting on the trackpad. */
 const MIN_DELTA = 3;
 /** Events at most this far apart form one continuous stream: a moving finger or its momentum. */

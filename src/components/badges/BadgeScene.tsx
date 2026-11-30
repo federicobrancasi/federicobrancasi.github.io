@@ -9,7 +9,7 @@ import { BadgeOverlay, type BadgeRoomMode } from './BadgeOverlay';
 import { loadBadgeFonts } from './fonts';
 import { touchBadge, type Arrangement } from './layout';
 import type { BadgeTelemetry } from './Lanyard';
-import { createWheelIntent } from './wheelIntent';
+import { createWheelIntent, GESTURE_GAP_MS } from './wheelIntent';
 import './badges.css';
 
 /** When several stages change at once (keyboard End, scrollbar drag), badges still move one after another. */
@@ -85,10 +85,10 @@ function stagesTop(firstStep: React.RefObject<HTMLElement>): number {
  * no CSS scroll snapping: snapping fought this stepper and the page's own scrolling, pulling the page back up.
  * Keyboard, scrollbar and touch are the browser's own.
  *
- * With `continueBelow`, a swipe down from the last badge glides to the top of what follows; the rest of that swipe's
- * momentum is held for a moment so it can't stop the glide halfway, but scrolling the other way always wins. Going up
- * from there (or from the top of what follows) glides back to the last badge the same way; further down, the wheel is
- * the browser's own.
+ * With `continueBelow`, the swipe that reaches the last badge stops there, momentum and all; the next swipe down
+ * scrolls the page as usual, on to what follows. Going up from between the last badge and the top of what follows
+ * glides back to the last badge (the rest of that swipe is held so it can't stop the glide halfway; scrolling the
+ * other way always wins); further down, the wheel is the browser's own.
  */
 function useWheelStepper(
   stepCount: number,
@@ -104,10 +104,23 @@ function useWheelStepper(
     const intent = createWheelIntent();
     // A glide in progress: its direction, where it goes, and when it gives up.
     let glide: { direction: number; target: number; until: number } | null = null;
+    // The swipe that reached the last badge: the rest of it is held there, until the wheel pauses or turns.
+    let landed = false;
+    let lastWheel = -Infinity;
 
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
         return;
+      }
+      const sinceLast = event.timeStamp - lastWheel;
+      lastWheel = event.timeStamp;
+      if (landed) {
+        if (sinceLast <= GESTURE_GAP_MS && event.deltaY > 0) {
+          event.preventDefault();
+          intent(event);
+          return;
+        }
+        landed = false;
       }
       if (glide) {
         const arrived = Math.abs(window.scrollY - glide.target) < 2;
@@ -135,8 +148,10 @@ function useWheelStepper(
         }
         return;
       }
-      // Past the pinned badges (they're scrolling away, or gone): the page's own scrolling.
-      if ((continueBelow && y > last * height + 1) || (continueAbove && y < -1)) {
+      // At the last badge going on down, or past the pinned badges (they're scrolling away, or gone): the page's own
+      // scrolling.
+      const goingOn = continueBelow && y > last * height - 1 && event.deltaY > 0;
+      if (goingOn || (continueBelow && y > last * height + 1) || (continueAbove && y < -1)) {
         return;
       }
       event.preventDefault();
@@ -145,18 +160,14 @@ function useWheelStepper(
         return;
       }
       const current = Math.round(y / height);
-      const leave = (target: number) => glideTo(direction, target);
-      if (continueBelow && current >= last && direction > 0) {
-        leave(top + stepCount * height);
-        return;
-      }
       if (continueAbove && current <= 0 && direction < 0) {
-        leave(Math.max(0, top - height));
+        glideTo(direction, Math.max(0, top - height));
         return;
       }
       const target = Math.min(last, Math.max(0, current + direction));
       if (target !== current) {
         window.scrollTo({ top: top + target * height, behavior: 'instant' });
+        landed = continueBelow && target === last && direction > 0;
       }
     };
 
