@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useReducer, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { SOCIAL_LINKS } from '@/constants';
 import { useSiteTheme } from '@/lib/theme';
@@ -85,15 +85,93 @@ export const Footer: React.FC<{ children?: React.ReactNode }> = ({ children }) =
 
 // ------------------------------------------------------------------ the home page's hover picture
 
+/** The hover pictures' images that are loaded and decoded, ready to show at once. */
+const readyImages = new Set<string>();
+const loadingImages = new Map<string, Promise<void>>();
 
-/** The picture that follows the pointer while a linked word is hovered (desktop only). */
-export const Follower: React.FC<{ picture: Picture | null; posters: string[] }> = ({ picture: hovered, posters }) => {
+function loadImage(url: string): Promise<void> {
+  let loading = loadingImages.get(url);
+  if (!loading) {
+    const image = new Image();
+    image.src = url;
+    loading = image
+      .decode()
+      .then(() => {
+        readyImages.add(url);
+      })
+      .catch(() => undefined);
+    loadingImages.set(url, loading);
+  }
+  return loading;
+}
+
+/** Every image a picture can show. */
+function imagesOf(picture: Picture, posters: string[]): string[] {
+  if ('src' in picture) return [picture.src];
+  if ('pages' in picture) return picture.pages;
+  if ('gallery' in picture) return picture.gallery;
+  return posters;
+}
+
+/** Whether a picture can show now: its first image (both pages of the CVs) is ready. */
+function isReady(picture: Picture, posters: string[], poster: number): boolean {
+  const first = 'src' in picture ? [picture.src] : 'pages' in picture ? picture.pages : 'gallery' in picture ? [picture.gallery[0]] : [posters[poster]];
+  return first.every((url) => readyImages.has(url));
+}
+
+/**
+ * The picture that follows the pointer while a linked word is hovered (desktop only). It shows a picture only once its
+ * image is in, so it never shows another word's picture (or a film poster) while the right one loads; `preload` lists
+ * the pictures to load while the page is idle, so they're there by the time they're pointed at.
+ */
+export const Follower: React.FC<{ picture: Picture | null; posters: string[]; preload?: Picture[] }> = ({
+  picture: hovered,
+  posters,
+  preload = [],
+}) => {
   const element = useRef<HTMLDivElement>(null);
-  // While it fades out, the follower keeps showing the picture it had, not the posters it shows by default.
-  const [last, setLast] = useState<Picture | null>(hovered);
-  if (hovered && hovered !== last) setLast(hovered);
-  const picture = hovered ?? last;
+  const [, imageArrived] = useReducer((count: number) => count + 1, 0);
   const [poster, setPoster] = useState(0);
+  const ready = Boolean(hovered && isReady(hovered, posters, poster));
+  // While it fades out, the follower keeps showing the picture it had.
+  const [last, setLast] = useState<Picture | null>(null);
+  if (hovered && ready && hovered !== last) setLast(hovered);
+  const picture = hovered ? (ready ? hovered : null) : last;
+  const hoveredImages = hovered ? imagesOf(hovered, posters).join(' ') : '';
+  useEffect(() => {
+    if (!hoveredImages) return;
+    let current = true;
+    for (const url of hoveredImages.split(' ')) {
+      loadImage(url).then(() => current && imageArrived());
+    }
+    return () => {
+      current = false;
+    };
+  }, [hoveredImages]);
+  const preloadImages = [...preload.flatMap((item) => imagesOf(item, posters)), ...posters].join(' ');
+  useEffect(() => {
+    let stopped = false;
+    // One at a time, so a picture pointed at meanwhile doesn't share the connection with all the others.
+    const start = async () => {
+      for (const url of preloadImages.split(' ')) {
+        if (stopped) return;
+        await loadImage(url);
+      }
+    };
+    // Safari has no requestIdleCallback: a moment after the page is up instead.
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(start, { timeout: 2500 });
+      return () => {
+        stopped = true;
+        window.cancelIdleCallback(id);
+      };
+    }
+    const timer = setTimeout(start, 1200);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [preloadImages]);
   useEffect(() => {
     const move = (event: PointerEvent) => {
       const node = element.current;
@@ -111,16 +189,24 @@ export const Follower: React.FC<{ picture: Picture | null; posters: string[] }> 
   const cycling = Boolean(picture && 'posters' in picture);
   useEffect(() => {
     if (!cycling) return;
-    const timer = window.setInterval(() => setPoster((value) => (value + 1) % posters.length), 260);
+    // On to the next poster that's in, so the film list's picture never waits on one.
+    const next = (value: number) => {
+      for (let step = 1; step < posters.length; step += 1) {
+        const index = (value + step) % posters.length;
+        if (readyImages.has(posters[index])) return index;
+      }
+      return value;
+    };
+    const timer = window.setInterval(() => setPoster(next), 260);
     return () => window.clearInterval(timer);
-  }, [cycling, posters.length]);
+  }, [cycling, posters]);
   // A gallery: screenshots (VS Code) fade into each other; photos (Zürich) land on top of each other like prints, each
   // a little askew, at most three at a time, the oldest fading as the next one lands. It starts from the first each time.
   const gallery = picture && 'gallery' in picture ? picture.gallery : null;
   const stacked = Boolean(gallery && !(picture && 'shape' in picture && picture.shape === 'wide'));
   const [slide, setSlide] = useState(0);
   const [stack, setStack] = useState<{ id: number; photo: number }[]>([]);
-  const active = Boolean(hovered);
+  const active = Boolean(hovered && ready);
   useEffect(() => {
     // Each hover starts from the first photo; while it fades out, it stays as it was.
     if (!gallery || !active) return;
@@ -142,7 +228,7 @@ export const Follower: React.FC<{ picture: Picture | null; posters: string[] }> 
   const src = picture && 'src' in picture ? picture.src : posters[poster];
   const shape = picture && 'shape' in picture ? picture.shape : 'portrait';
   return (
-    <div ref={element} className="av-follower" data-shown={Boolean(hovered) || undefined} aria-hidden="true">
+    <div ref={element} className="av-follower" data-shown={active || undefined} aria-hidden="true">
       {gallery && stacked ? (
         <span className="av-follower-stack">
           {stack.map((item, index) => (
@@ -168,7 +254,7 @@ export const Follower: React.FC<{ picture: Picture | null; posters: string[] }> 
           ))}
         </span>
       ) : (
-        <img src={src} alt="" data-shape={shape} />
+        picture && <img key={src} src={src} alt="" data-shape={shape} />
       )}
     </div>
   );

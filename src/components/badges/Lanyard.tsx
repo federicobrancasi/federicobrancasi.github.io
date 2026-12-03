@@ -50,7 +50,6 @@ interface LanyardProps {
   collide: boolean;
   /** Whether it's drawn over all the other badges (see BadgeWall). */
   onTop: boolean;
-  onFocus: (index: number) => void;
   /**
    * Called when the badge is touched: clicked, tapped or grabbed. Hovering doesn't count, nor does a swipe on a touch
    * screen that scrolls the page.
@@ -130,7 +129,6 @@ export const Lanyard: React.FC<LanyardProps> = ({
   telemetry,
   collide,
   onTop,
-  onFocus,
   onTouch,
 }) => {
   const anchor = useRef<RapierRigidBody>(null);
@@ -394,7 +392,6 @@ export const Lanyard: React.FC<LanyardProps> = ({
       anchorZ: spring.current.position.z,
       dragging: false,
     };
-    onFocus(index);
   };
 
   const onPointerMove = (event: ThreeEvent<PointerEvent>) => {
@@ -477,10 +474,6 @@ export const Lanyard: React.FC<LanyardProps> = ({
               }
               event.stopPropagation();
               setHovered(true);
-              const dragged = telemetry.current.dragging;
-              if (dragged === null || dragged === index) {
-                onFocus(index);
-              }
             }}
             onPointerOut={() => setHovered(false)}
             onPointerDown={onPointerDown}

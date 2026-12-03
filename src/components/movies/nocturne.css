@@ -986,13 +986,16 @@ html.nocturne-page::view-transition-new(root) {
   }
 }
 
-/* Full screen. A trailer file shows its whole frame, letterboxed, in the browser's own player; a YouTube trailer's
-   screen fills the screen, its controls on it, and the pointer hides with them. */
+/* Full screen. A trailer file shows its whole frame, letterboxed, in the browser's own player, which takes the pointer
+   for its controls (on the page the picture never does); a YouTube trailer's screen fills the screen, its controls on
+   it, and the pointer hides with them. */
 .nocturne .tp-frame video:fullscreen {
   object-fit: contain;
+  pointer-events: auto;
 }
 .nocturne .tp-frame video:-webkit-full-screen {
   object-fit: contain;
+  pointer-events: auto;
 }
 .nocturne .screen:fullscreen {
   border-radius: 0;

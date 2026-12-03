@@ -245,7 +245,7 @@ export interface BadgeSceneProps {
   onStageChange?: (badge: BadgeEntry, index: number) => void;
   /** Called when a badge is touched (clicked, tapped or grabbed). */
   onTouch?: (badge: BadgeEntry, index: number) => void;
-  /** Called when the badge in focus changes (the newest, or the one hovered or grabbed). */
+  /** Called when the badge in focus changes (the newest, or the one clicked or grabbed since it dropped in). */
   onFocusChange?: (badge: BadgeEntry, index: number) => void;
   /** The wall's color in each color mode, instead of each badge's brand room ('transparent' shows the page). */
   wall?: Record<BadgeTheme, string>;
@@ -288,7 +288,6 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
   const [fontsReady, setFontsReady] = useState(false);
   const [stage, setStage] = useState(scrolling ? firstStage : badges.length - 1);
   const [activeCount, setActiveCount] = useState(firstStage + 1);
-  const [focusIndex, setFocusIndex] = useState(firstStage);
   const [theme, setTheme] = useSiteTheme();
   // Touching a badge brings up its room, unless the switch in the overlay keeps the room on the newest badge.
   const [roomMode, setRoomMode] = useState<BadgeRoomMode>('follow');
@@ -379,18 +378,17 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
     return () => window.clearTimeout(timer);
   }, [stage, activeCount, reducedMotion]);
 
-  // The newest badge takes the labels; hovering or grabbing another one moves them there.
   useEffect(() => {
-    setFocusIndex(activeCount - 1);
     onStageChange?.(badges[activeCount - 1], activeCount - 1);
   }, [activeCount, onStageChange, badges]);
 
-  const shownFocus = Math.min(focusIndex, activeCount - 1);
+  // The newest badge takes the labels (and the role's text); clicking or grabbing another one moves them there, with
+  // its room. Hovering changes nothing.
+  const shownFocus = Math.min(touched ?? activeCount - 1, activeCount - 1);
   useEffect(() => {
     onFocusChange?.(badges[shownFocus], shownFocus);
   }, [shownFocus, onFocusChange, badges]);
 
-  const onFocus = useCallback((index: number) => setFocusIndex(index), []);
   const onTouch = useCallback(
     (index: number) => {
       setTouched(index);
@@ -425,7 +423,6 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
                     activeCount={activeCount}
                     reducedMotion={reducedMotion}
                     telemetry={telemetry}
-                    onFocus={onFocus}
                     onTouch={onTouch}
                     arrangement={arrangement}
                   />

@@ -553,8 +553,10 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
   }
   // On the trailer, a mouse shows the controls as it moves; a click plays or pauses, a double-click goes full screen. A
   // tap shows the controls, or hides them. The page's box under the screen takes these (swipes there scroll the page),
-  // and the screen itself once it's full screen.
+  // and the screen itself once it's full screen. A trailer file full screen is in the browser's own player, which
+  // handles its own clicks: doing them here too would undo them.
   let pressedWith = 'mouse';
+  const inBrowserPlayer = (event: Event) => event.target instanceof HTMLVideoElement && fullscreen.on;
   for (const area of [screenBox, screen]) {
     area.addEventListener(
       'pointerdown',
@@ -575,7 +577,7 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
     area.addEventListener(
       'click',
       (event) => {
-        if (!page.open || (event.target as Element).closest('.tp-button')) {
+        if (!page.open || (event.target as Element).closest('.tp-button') || inBrowserPlayer(event)) {
           return;
         }
         if (pressedWith === 'mouse') {
@@ -593,7 +595,7 @@ export function createOrbit(scope: Scope, options: OrbitOptions): Orbit {
     area.addEventListener(
       'dblclick',
       (event) => {
-        if (page.open && pressedWith === 'mouse' && !(event.target as Element).closest('.tp-button')) {
+        if (page.open && pressedWith === 'mouse' && !(event.target as Element).closest('.tp-button') && !inBrowserPlayer(event)) {
           toggleFullscreen();
         }
       },

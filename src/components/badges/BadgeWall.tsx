@@ -14,7 +14,6 @@ export interface BadgeWallProps {
   activeCount: number;
   reducedMotion: boolean;
   telemetry: MutableRefObject<BadgeTelemetry>;
-  onFocus: (index: number) => void;
   /** Called when a badge is touched: clicked, tapped or grabbed (see Lanyard). */
   onTouch: (index: number) => void;
   /** How touches have arranged the hanging badges (see layout.ts). */
@@ -199,7 +198,7 @@ function useLayeredRender(layered: boolean) {
   }, 1);
 }
 
-const Wall: React.FC<BadgeWallProps> = ({ badges, activeCount, reducedMotion, telemetry, onFocus, onTouch, arrangement, onReady }) => {
+const Wall: React.FC<BadgeWallProps> = ({ badges, activeCount, reducedMotion, telemetry, onTouch, arrangement, onReady }) => {
   useEffect(() => onReady?.(), [onReady]);
   const camera = useThree((state) => state.camera);
   const width = useThree((state) => state.size.width);
@@ -233,7 +232,6 @@ const Wall: React.FC<BadgeWallProps> = ({ badges, activeCount, reducedMotion, te
           telemetry={telemetry}
           collide={!layout.overlapping}
           onTop={placement.onTop === index}
-          onFocus={onFocus}
           onTouch={onTouch}
         />
       ))}

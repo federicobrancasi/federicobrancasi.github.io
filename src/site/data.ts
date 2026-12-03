@@ -21,6 +21,15 @@ export const CV_PICTURE: Picture = { pages: ['/cv/professional-1-700w.webp', '/c
 export const ZURICH_PICTURE: Picture = { gallery: Array.from({ length: 9 }, (_, index) => `/pictures/zurich-${index + 1}.webp`) };
 /** VS Code Insiders: Copilot Chat answering about this site's code, then the Agents window (scripts/pictures/vscode-shot.mjs). */
 export const VSCODE_PICTURE: Picture = { gallery: ['/pictures/vscode-chat.webp', '/pictures/vscode-agents.webp'], shape: 'wide' };
+/** Every picture of the home sentence, loaded while the page is idle. */
+export const HOME_PICTURES: Picture[] = [
+  badgePicture('microsoft'),
+  badgePicture('cern'),
+  badgePicture('eth'),
+  ZURICH_PICTURE,
+  VSCODE_PICTURE,
+  CV_PICTURE,
+];
 
 export interface CvFile {
   id: 'professional' | 'standard';

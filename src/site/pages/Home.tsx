@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { HelloIntro } from '@/components/intro/HelloIntro';
 import { useHelloIntro } from '@/components/intro/useHelloIntro';
-import type { Picture } from '../data';
+import { HOME_PICTURES, type Picture } from '../data';
 import { Sentence } from '../inline';
 import { PAGES, PREVIEW_POSTERS, useCanHover, useSitePage } from '../page';
 import { Follower, Footer, Header } from '../shell';
@@ -22,7 +22,7 @@ const Home: React.FC = () => {
         <Sentence onPicture={onPicture} cycle={canHover} />
       </main>
       <Footer />
-      {canHover && <Follower picture={picture} posters={PREVIEW_POSTERS} />}
+      {canHover && <Follower picture={picture} posters={PREVIEW_POSTERS} preload={HOME_PICTURES} />}
     </div>
   );
 };
