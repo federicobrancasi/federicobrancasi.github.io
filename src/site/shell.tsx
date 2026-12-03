@@ -113,10 +113,17 @@ function imagesOf(picture: Picture, posters: string[]): string[] {
   return posters;
 }
 
-/** Whether a picture can show now: its first image (both pages of the CVs) is ready. */
+/** The images a picture needs to show: its first (both pages of the CVs; for the film list, the poster it's on). */
+function firstImagesOf(picture: Picture, posters: string[], poster: number): string[] {
+  if ('src' in picture) return [picture.src];
+  if ('pages' in picture) return picture.pages;
+  if ('gallery' in picture) return [picture.gallery[0]];
+  return [posters[poster]];
+}
+
+/** Whether a picture can show now. */
 function isReady(picture: Picture, posters: string[], poster: number): boolean {
-  const first = 'src' in picture ? [picture.src] : 'pages' in picture ? picture.pages : 'gallery' in picture ? [picture.gallery[0]] : [posters[poster]];
-  return first.every((url) => readyImages.has(url));
+  return firstImagesOf(picture, posters, poster).every((url) => readyImages.has(url));
 }
 
 /**
@@ -138,12 +145,21 @@ export const Follower: React.FC<{ picture: Picture | null; posters: string[]; pr
   if (hovered && ready && hovered !== last) setLast(hovered);
   const picture = hovered ? (ready ? hovered : null) : last;
   const hoveredImages = hovered ? imagesOf(hovered, posters).join(' ') : '';
+  const firstImages = hovered ? firstImagesOf(hovered, posters, poster).join(' ') : '';
+  const firstImagesNow = useRef(firstImages);
+  firstImagesNow.current = firstImages;
   useEffect(() => {
     if (!hoveredImages) return;
     let current = true;
-    for (const url of hoveredImages.split(' ')) {
-      loadImage(url).then(() => current && imageArrived());
-    }
+    // What it needs to show first, on its own, so it isn't slowed down by the rest.
+    const first = firstImagesNow.current.split(' ');
+    Promise.all(first.map(loadImage)).then(() => {
+      if (!current) return;
+      imageArrived();
+      for (const url of hoveredImages.split(' ')) {
+        loadImage(url).then(() => current && imageArrived());
+      }
+    });
     return () => {
       current = false;
     };
