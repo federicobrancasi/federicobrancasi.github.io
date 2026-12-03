@@ -140,10 +140,13 @@ export function projectsFor(company: string): ProjectEntry[] {
 
 /** A handful of posters for previews, the same ones every time. */
 const PREVIEW_TITLES = ['Arrival', 'Heat', 'Her', 'Parasite', 'The Lighthouse', 'Whiplash', 'Sicario', 'Oldboy'];
-export const PREVIEW_POSTERS = PREVIEW_TITLES.map((title) => `/movies/${title}.webp`);
-
-/** The same posters small (256 px wide, from scripts/movies/build-posters.mjs), for the fan inside the sentence. */
-export const PREVIEW_THUMBS = PREVIEW_TITLES.map((title) => {
+const posterOf = (size: 'thumb' | 'large', title: string) => {
   const id = MOVIES.find((movie) => movie.title === title)?.id ?? 0;
-  return `/movies/thumb/${String(id).padStart(3, '0')}.webp`;
-});
+  return `/movies/${size}/${String(id).padStart(3, '0')}.webp`;
+};
+
+/** The posters at 768 px wide (scripts/movies/build-posters.mjs), sharp by the pointer and a fraction of the full ones. */
+export const PREVIEW_POSTERS = PREVIEW_TITLES.map((title) => posterOf('large', title));
+
+/** The same posters small (256 px wide), for the fan inside the sentence. */
+export const PREVIEW_THUMBS = PREVIEW_TITLES.map((title) => posterOf('thumb', title));
