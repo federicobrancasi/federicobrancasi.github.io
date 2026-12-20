@@ -10,9 +10,11 @@ const PROJECT_ORDER = [
   'quantdiff-mixed-precision-framework',
   'deepquant-quantization-framework',
   'neural-anomaly-metric',
+  'nameplate',
   'pet-studio',
   'pr-studio',
   'ms-deck-studio',
+  'mathematics-for-machine-learning',
 ];
 
 /** What a project's tile says, besides its title. Written from the facts in the profile only. */
@@ -70,6 +72,14 @@ const TILES: Record<string, ProjectTile> = {
   'ms-deck-studio': {
     problem: 'Good slides take hours by hand',
     line: 'Slides as plain data: one command builds a checked 16:9 PDF and PowerPoint with speaker notes, in the Microsoft look. An agent writes and draws them.',
+  },
+  nameplate: {
+    problem: 'Animated banners are drawn by hand',
+    line: 'Animated name banners for your GitHub profile: pick a design, and a GitHub Action or one command builds it with your name and role.',
+  },
+  'mathematics-for-machine-learning': {
+    problem: 'The maths of ML is hard to review',
+    line: 'Notes, LaTeX cheatsheets and Python labs from Imperial College London’s Mathematics for Machine Learning: linear algebra, multivariate calculus and PCA.',
   },
 };
 

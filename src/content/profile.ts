@@ -448,6 +448,26 @@ export const projectEntries: ProjectEntry[] = [
     stack: ['SVG', 'Animation', 'Python', 'GitHub Actions'],
     links: [{ label: 'GitHub repository', url: 'https://github.com/federicobrancasi/nameplate' }],
   },
+  {
+    slug: 'mathematics-for-machine-learning',
+    title: 'Mathematics for Machine Learning',
+    period: 'December 2023 - February 2024',
+    category: 'Open-source education',
+    summary:
+      'Notes, cheatsheets and Python labs from Imperial College London’s Mathematics for Machine Learning specialization: linear algebra, multivariate calculus and principal component analysis.',
+    role: 'Wrote the notes and cheatsheets, and did the labs.',
+    challenge: 'The maths behind machine learning is spread across long courses and hard to review quickly.',
+    build: [
+      'LaTeX cheatsheets on linear algebra, multivariate calculus and principal component analysis.',
+      'Jupyter notebooks for the labs: PageRank, training a neural network with multivariate calculus, nonlinear regression, and PCA on MNIST.',
+    ],
+    outcome: ['Free to read and reuse on GitHub, as a quick review of the maths behind machine learning.'],
+    stack: ['LaTeX', 'Python', 'Jupyter', 'Linear algebra', 'PCA'],
+    links: [
+      { label: 'GitHub repository', url: 'https://github.com/federicobrancasi/Mathematics' },
+      { label: 'Cheatsheets', url: 'https://github.com/federicobrancasi/Mathematics/tree/master/Cheatsheets' },
+    ],
+  },
 ];
 
 export const resumeSkillGroups = [
