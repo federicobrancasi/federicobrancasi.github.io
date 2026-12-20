@@ -268,3 +268,14 @@
 .pv4-title-link:hover {
   text-decoration-color: var(--av-faint);
 }
+
+/* A last row of small tiles that isn't full sits in the middle (Projects.tsx marks where it starts). */
+@media (min-width: 900px) {
+  .pv4-tile[data-centred='one'] {
+    grid-column: 3 / span 2;
+  }
+
+  .pv4-tile[data-centred='two'] {
+    grid-column: 2 / span 2;
+  }
+}
