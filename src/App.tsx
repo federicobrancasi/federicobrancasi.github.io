@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Home from './site/pages/Home';
 
@@ -31,8 +31,25 @@ const MOVED: [string, string, string?][] = [
   ['/lab/a1/cv', '/cv'],
 ];
 
+/**
+ * GoatCounter (index.html) counts the page a visit lands on, with the site it came from. Pages opened inside the site
+ * are counted here, with the previous page as their referrer, so one visit from ChatGPT doesn't count as several.
+ */
+const PageViews: React.FC = () => {
+  const { pathname, search } = useLocation();
+  const previous = useRef<string | null>(null);
+  useEffect(() => {
+    const path = pathname + search;
+    const from = previous.current;
+    previous.current = path;
+    if (from !== null && from !== path) window.goatcounter?.count?.({ path, referrer: window.location.origin + from });
+  }, [pathname, search]);
+  return null;
+};
+
 const App: React.FC = () => (
   <BrowserRouter>
+    <PageViews />
     <Suspense fallback={<Loading />}>
       <Routes>
         <Route path="/" element={<Home />} />
