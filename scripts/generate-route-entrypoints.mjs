@@ -1,8 +1,11 @@
 // GitHub Pages serves dist/<route>/index.html for each route. Each gets the built index.html with its own title,
 // description and canonical address (from src/site/pages.json), so links shared and crawlers see the right page
-// before any script runs. The old addresses get the page they moved to; the app then sends them on.
+// before any script runs. Each page also gets its text as plain HTML inside #root (scripts/static-pages.mjs), for
+// crawlers that don't run JavaScript; the app replaces it when it starts. The old addresses get the page they moved
+// to; the app then sends them on. llms.txt is written from the same content.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { llmsTxt, staticBody } from './static-pages.mjs';
 
 const SITE = 'https://branca.si';
 const dist = join(process.cwd(), 'dist');
@@ -46,8 +49,17 @@ function forPage(path) {
   return out;
 }
 
+// The page's text goes in last: the swaps above replace every copy of the home page's description.
+const ROOT = '<div id="root"></div>';
+function withText(out, path) {
+  if (!out.includes(ROOT)) throw new Error(`index.html has no ${ROOT}`);
+  return out.replace(ROOT, `<div id="root">${staticBody(path)}</div>`);
+}
+
 for (const [route, path] of Object.entries(ROUTES)) {
   const dir = join(dist, route);
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'index.html'), path === '/' ? html : forPage(path));
+  writeFileSync(join(dir, 'index.html'), withText(path === '/' ? html : forPage(path), path));
 }
+writeFileSync(distIndex, withText(html, '/'));
+writeFileSync(join(dist, 'llms.txt'), llmsTxt());

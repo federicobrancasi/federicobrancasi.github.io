@@ -29,7 +29,8 @@ The old addresses (`/about`, `/resume`, `/projects`, `/badges`, `/movies`, `/mov
 
 - `src/content`: the CV (`profile.ts`), badges, films and trailers. The pages read everything from here.
 - `src/site`: the pages (`pages/`), header, footer and hover picture (`shell.tsx`), the home sentence (`inline.tsx`), the CV text and the projects. Each page's title and description are in `src/site/pages.json`.
-- `scripts/generate-route-entrypoints.mjs` runs after the build: GitHub Pages serves `dist/<route>/index.html`, so each route (and each old address) gets the built page with its own title, description and canonical address. `public/404.html` sends any other address to the app.
+- `scripts/generate-route-entrypoints.mjs` runs after the build: GitHub Pages serves `dist/<route>/index.html`, so each route (and each old address) gets the built page with its own title, description and canonical address. It also puts each page's text inside `#root` as plain HTML (`scripts/static-pages.mjs`, from the same content files), for AI and search crawlers that don't run JavaScript; the app replaces it when it starts, and `index.html` keeps it out of sight until then. The same script writes `llms.txt`. `public/404.html` sends any other address to the app.
+- `index.html` holds the structured data (JSON-LD): the person, the HyDRA paper and the St.Gallen lecture, linked to each other.
 
 ### Trailers
 

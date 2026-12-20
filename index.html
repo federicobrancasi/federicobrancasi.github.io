@@ -8,6 +8,16 @@
       // The visitor's Dark · Light choice before the first paint, so a light page never flashes dark (src/lib/theme.ts).
       try { document.documentElement.dataset.siteTheme = localStorage.getItem('branca-theme') === 'light' ? 'light' : 'dark'; } catch (e) {}
     </script>
+    <style>
+      /* Each page's text, in #root for crawlers that don't run JavaScript (scripts/static-pages.mjs). The app replaces it
+         as soon as it starts; until then it stays out of sight and out of the layout. */
+      .av-pre { position: fixed; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+    </style>
+    <noscript>
+      <style>
+        .av-pre { position: static; opacity: 1; pointer-events: auto; max-width: 40rem; margin: 2.5rem auto; padding: 0 1.25rem; font: 16px/1.6 Inter, system-ui, sans-serif; }
+      </style>
+    </noscript>
     <!-- Start Single Page Apps for GitHub Pages -->
     <script type="text/javascript">
       // Single Page Apps for GitHub Pages
@@ -59,23 +69,131 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Federico Brancasi",
-        "url": "https://branca.si/",
-        "image": "https://branca.si/android-chrome-512x512.png",
-        "jobTitle": "Research Engineer",
-        "worksFor": { "@type": "Organization", "name": "Microsoft" },
-        "address": { "@type": "PostalAddress", "addressLocality": "Zurich", "addressCountry": "Switzerland" },
-        "nationality": "Italian",
-        "alumniOf": [
-          { "@type": "CollegeOrUniversity", "name": "ETH Zurich" },
-          { "@type": "CollegeOrUniversity", "name": "University of Trento" },
-          { "@type": "CollegeOrUniversity", "name": "Eötvös Loránd University" }
-        ],
-        "sameAs": [
-          "https://github.com/federicobrancasi",
-          "https://linkedin.com/in/federicobrancasi",
-          "https://x.com/brancasi"
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://branca.si/#person",
+            "name": "Federico Brancasi",
+            "url": "https://branca.si/",
+            "image": "https://branca.si/android-chrome-512x512.png",
+            "description": "Research engineer at Microsoft in Zürich working on AI in VS Code and GitHub Copilot: co-creator of Copilot Fusion (#1 on the Artificial Analysis Coding Agent Index, December 2026) and co-author of HyDRA (EMNLP 2026). Before Microsoft, machine learning research at CERN and ETH Zürich.",
+            "jobTitle": "Research Engineer",
+            "worksFor": {
+              "@type": "Organization",
+              "name": "Microsoft",
+              "url": "https://www.microsoft.com"
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Zurich",
+              "addressCountry": "Switzerland"
+            },
+            "nationality": "Italian",
+            "alumniOf": [
+              {
+                "@type": "CollegeOrUniversity",
+                "name": "ETH Zurich"
+              },
+              {
+                "@type": "CollegeOrUniversity",
+                "name": "University of Trento"
+              },
+              {
+                "@type": "CollegeOrUniversity",
+                "name": "Eötvös Loránd University"
+              }
+            ],
+            "knowsAbout": [
+              "AI coding agents",
+              "GitHub Copilot",
+              "VS Code",
+              "LLM routing",
+              "Model evaluation",
+              "Neural network quantization",
+              "Machine learning"
+            ],
+            "sameAs": [
+              "https://github.com/federicobrancasi",
+              "https://www.linkedin.com/in/federicobrancasi",
+              "https://x.com/brancasi",
+              "https://www.youtube.com/@federicobrancasi",
+              "https://aclanthology.org/people/federico-brancasi/",
+              "https://www.semanticscholar.org/author/2438630206"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://branca.si/#website",
+            "url": "https://branca.si/",
+            "name": "Federico Brancasi",
+            "publisher": {
+              "@id": "https://branca.si/#person"
+            }
+          },
+          {
+            "@type": "ScholarlyArticle",
+            "@id": "https://branca.si/#hydra",
+            "headline": "HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous LLM Pools",
+            "url": "https://aclanthology.org/2026.emnlp-industry.82/",
+            "sameAs": [
+              "https://doi.org/10.18653/2026.emnlp-industry.82",
+              "https://arxiv.org/abs/2605.17106"
+            ],
+            "datePublished": "2026-10",
+            "isPartOf": {
+              "@type": "PublicationVolume",
+              "name": "Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing: Industry Track"
+            },
+            "author": [
+              {
+                "@type": "Person",
+                "name": "Aashna Garg"
+              },
+              {
+                "@type": "Person",
+                "name": "Siddharth Singha Roy"
+              },
+              {
+                "@type": "Person",
+                "name": "Shengyu Fu"
+              },
+              {
+                "@id": "https://branca.si/#person"
+              },
+              {
+                "@type": "Person",
+                "name": "Jinu Jang"
+              },
+              {
+                "@type": "Person",
+                "name": "Giuseppe Cianci"
+              }
+            ]
+          },
+          {
+            "@type": "VideoObject",
+            "@id": "https://branca.si/#st-gallen-lecture",
+            "name": "Abundant intelligence, scarce trust: coding with AI agents | Guest lecture, University of St.Gallen",
+            "description": "AI made writing code cheap. Knowing you can trust it is the new hard part. Federico Brancasi shares how the VS Code team builds and reviews code with AI agents, and what he learned along the way.",
+            "url": "https://www.youtube.com/watch?v=hzTURDNQYeo",
+            "embedUrl": "https://www.youtube.com/embed/hzTURDNQYeo",
+            "thumbnailUrl": "https://i.ytimg.com/vi/hzTURDNQYeo/maxresdefault.jpg",
+            "uploadDate": "2026-12-02T09:45:00-08:00",
+            "duration": "PT1H42M43S",
+            "creator": {
+              "@id": "https://branca.si/#person"
+            },
+            "recordedAt": {
+              "@type": "Event",
+              "name": "Guest lecture at the University of St.Gallen",
+              "startDate": "2026-12-01",
+              "location": {
+                "@type": "Place",
+                "name": "University of St.Gallen",
+                "address": "St.Gallen, Switzerland"
+              }
+            }
+          }
         ]
       }
     </script>
