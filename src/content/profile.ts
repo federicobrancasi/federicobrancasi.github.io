@@ -189,7 +189,7 @@ export const projectEntries: ProjectEntry[] = [
       '#1 on the Artificial Analysis Coding Agent Index v2.1 in December 2026, scoring 60 at $4.13 per task, about a third of the cost per task of Claude Opus 5.5 in Claude Code.',
       'Satya Nadella: “Copilot Fusion is now #1 on the Artificial Analysis Agent Index, delivering the highest quality of any coding agent tested, at up to 67% lower cost per task.”',
     ],
-    stack: ['LLM routing', 'Model orchestration', 'Agent evaluation', 'Terminal-Bench', 'GitHub Copilot'],
+    stack: ['Model orchestration', 'LLM routing', 'Agent evaluation', 'Terminal-Bench', 'GitHub Copilot'],
     links: [
       { label: 'Satya Nadella on X', url: 'https://x.com/satyanadella/status/2128913324612219128' },
       { label: 'Artificial Analysis Coding Agent Index', url: 'https://artificialanalysis.ai/agents/coding-agents' },

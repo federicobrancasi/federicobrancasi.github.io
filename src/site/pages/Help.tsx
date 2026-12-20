@@ -29,7 +29,7 @@ const Help: React.FC = () => {
       <Header solid />
       <main className="ar-main">
         <div className="av-column">
-          <p className="av-kicker">Zürich · AI coding agents · LLM costs</p>
+          <p className="av-kicker">Zürich · AI coding agents · AI in your processes · Education</p>
           <h1 className="av-h1">How I can help with AI</h1>
           <p className="av-lede">{HELP_INTRO}</p>
 

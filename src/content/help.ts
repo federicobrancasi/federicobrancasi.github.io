@@ -13,20 +13,24 @@ export interface HelpProof {
 }
 
 export const HELP_INTRO =
-  'I’m Federico, a research engineer at Microsoft in Zürich working on the AI in VS Code and GitHub Copilot. I co-created Copilot Fusion, #1 on the Artificial Analysis Coding Agent Index in December 2026, and co-authored HyDRA, the router behind Copilot’s Auto mode. I help developers and engineering teams get real work out of AI coding agents, and spend less on the models behind them.';
+  'I’m Federico, a research engineer at Microsoft in Zürich working on the AI in VS Code and GitHub Copilot. I co-created Copilot Fusion, #1 on the Artificial Analysis Coding Agent Index in December 2026, and co-authored HyDRA, the router behind Copilot’s Auto mode. I help developers, teams and companies get real work out of AI: coding agents, AI in your everyday processes, spending less on models, and learning to use it well.';
 
 export const HELP_TOPICS: HelpTopic[] = [
   {
     title: 'Working with AI coding agents',
-    text: 'Copilot agent mode and the Copilot CLI, Claude Code, Codex: how to give an agent context, split the work, review what it writes, and turn what works into skills and custom agents your team reuses.',
+    text: 'I know most coding-agent harnesses well: Claude Code, Codex, GitHub Copilot in VS Code and the Copilot CLI, and others. I can help you pick the right one and get real work out of it: give the agent the right context, split the work, review what it writes, and turn what works into skills and custom agents your team reuses.',
+  },
+  {
+    title: 'AI in your processes',
+    text: 'Beyond code, I can help you find where AI fits in your team’s everyday work, choose the tools, and set them up so people can trust what comes out.',
   },
   {
     title: 'Spending less on AI models',
-    text: 'Which requests need a frontier model and which don’t, and how routing works in production. HyDRA matches Claude Sonnet’s quality on SWE-Bench Verified at 54% lower cost; Copilot Fusion reached #1 at about a third of the cost per task of Claude Opus 5.5 in Claude Code.',
+    text: 'Which requests need a frontier model and which don’t, and how routing works in production. Copilot Fusion, which I co-created, reached #1 on the Artificial Analysis Coding Agent Index at about a third of the cost per task of Claude Opus 5.5 in Claude Code.',
   },
   {
-    title: 'Talks and workshops',
-    text: 'For universities, meetups and engineering teams: how AI coding tools choose their models, and how to build and review code with agents. My guest lecture at the University of St.Gallen is the long version.',
+    title: 'Education, talks and workshops',
+    text: 'Teaching people to use AI well, from students to engineering teams: lectures, talks and hands-on workshops on how AI coding tools work and how to build and review code with agents. I also wrote a free illustrated deep learning book. My guest lecture at the University of St.Gallen is the long version.',
     link: { label: 'Watch the lecture', url: 'https://www.youtube.com/watch?v=hzTURDNQYeo' },
   },
 ];

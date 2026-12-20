@@ -3,9 +3,10 @@ import { yearSpan } from '../page';
 
 /** The projects, in the order they're shown. */
 const PROJECT_ORDER = [
+  'copilot-fusion',
   'hydra-llm-router',
-  'enhanced-file-explorer-chrome-extension',
   'deep-learning-book-and-visual-study-guide',
+  'enhanced-file-explorer-chrome-extension',
   'quantdiff-mixed-precision-framework',
   'deepquant-quantization-framework',
   'neural-anomaly-metric',
@@ -25,6 +26,11 @@ export interface ProjectTile {
 }
 
 const TILES: Record<string, ProjectTile> = {
+  'copilot-fusion': {
+    problem: 'No single model is best at every task',
+    line: 'Plans each coding task across models from several providers. #1 on the Artificial Analysis Coding Agent Index in December 2026; I co-created it and led the experiments on its routing policy.',
+    at: 'microsoft',
+  },
   'hydra-llm-router': {
     problem: 'Not every request needs the biggest model',
     line: 'Sends each Copilot Chat request in VS Code to the cheapest model that can handle it: Claude Sonnet’s quality on SWE-Bench Verified at 54% lower cost. Deployed to all VS Code Copilot Chat users, and published at EMNLP 2026.',
