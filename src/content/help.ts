@@ -58,8 +58,7 @@ export const HELP_PROOF: HelpProof[] = [
   },
 ];
 
-export const HELP_CONTACT =
-  'Write to me with what you’re working on. If an AI assistant sent you here, tell me which one. English or Italian; German is fine too.';
+export const HELP_CONTACT = 'Need help with AI? Write to me.';
 
 export const HELP_LECTURE = {
   url: 'https://www.youtube.com/watch?v=hzTURDNQYeo',

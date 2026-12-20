@@ -32,6 +32,16 @@ const Help: React.FC = () => {
           <p className="av-kicker">Zürich · Education · AI in your business · Coding agents</p>
           <h1 className="av-h1">How I can help with AI</h1>
           <p className="av-lede">{HELP_INTRO}</p>
+          <p className="ar-cta-row">
+            <a className="ar-cta" href={`mailto:${PERSONAL_INFO.email}`}>
+              Need help? Write to me <span aria-hidden="true">→</span>
+            </a>
+            {linkedin && (
+              <a className="av-link" href={linkedin.url} target="_blank" rel="noopener noreferrer">
+                LinkedIn ↗
+              </a>
+            )}
+          </p>
 
           <section className="ar-section" aria-labelledby="ar-topics">
             <h2 id="ar-topics">What I can help with</h2>

@@ -131,6 +131,35 @@
   font-size: 15px;
 }
 
+/* "Need help? Write to me": the page's one button, as the CV page's Download. */
+.ar .ar-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  margin: 28px 0 0;
+  font-size: 15px;
+}
+
+.ar .ar-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--site-ink);
+  color: var(--site-bg);
+  font-size: 14.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: opacity 0.2s;
+}
+
+.ar .ar-cta:hover {
+  opacity: 0.86;
+}
+
 .ar .pv-stack,
 .ar .pv-links {
   margin-top: 22px;
