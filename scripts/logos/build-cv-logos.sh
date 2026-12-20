@@ -7,6 +7,7 @@
 #   University of Trento   en.wikipedia.org, File:University_of_Trento_logo.svg (the seal, cropped from the logo)
 #   Aalto University       Wikimedia Commons, File:Aalto_University_logo.svg (the "A!", without the name)
 #   ELTE                   Wikimedia Commons, File:ELTE_logo_new.svg ("ELTE", without the seal and the name)
+#   St.Gallen (HSG)        Wikimedia Commons, File:HSG_Logo_EN_RGB.svg (public domain; the mark, without the name)
 #   Imperial College       Wikimedia Commons, File:Imperial_logo.svg ("Imperial", the name it has used since 2024)
 #   IELTS                  Wikimedia Commons, File:IELTS_logo.svg (without the tagline)
 #   AWS                    Wikimedia Commons, File:Amazon_Web_Services_Logo.svg
@@ -45,6 +46,8 @@ logo aalto "$commons/6/60/Aalto_University_logo.svg" \
 	d999299c21dd857f5b7a8474c40d3d646b44d5d9bdb99c338b30576708b31b7c 0 0 1 0.74
 logo elte "$commons/8/80/ELTE_logo_new.svg" \
 	57d7e2df6bc1d1776e3c7870a4f7f7fbcaf248a56efd6393546e4cc11a6baeea 0.218 0 0.6 1
+logo hsg "$commons/8/84/HSG_Logo_EN_RGB.svg" \
+	8581c5884cc055cc58b4e11aaa88573b57ec04028ecf174449a76493fb5c368d 0 0 0.2 1
 logo imperial "$commons/d/de/Imperial_logo.svg" \
 	bb4d6111f2208e1d5a89e414be19693a4227fad72de2e07ddcc6115d6d6f3658 0 0 0.525 0.52
 logo ielts "$commons/7/7f/IELTS_logo.svg" \
@@ -67,7 +70,7 @@ python3 scripts/logos/crop-svg.py "$out/eth.svg" "$out/eth-mark.svg" 0 0 0.44 1
 
 # Smaller files: svgo for all; the Trento seal, still 145 KB as an SVG, as a 256 px WebP instead, on a white disc as
 # it's printed (its white parts are holes in the file, which go dark on the black page).
-names=(trento aalto elte imperial ielts aws openai google chrome anthropic nvidia kaggle github microsoft-mark eth-mark)
+names=(trento aalto elte hsg imperial ielts aws openai google chrome anthropic nvidia kaggle github microsoft-mark eth-mark)
 for name in "${names[@]}"; do
 	npx -y svgo@3.3.2 -q "$out/$name.svg"
 done

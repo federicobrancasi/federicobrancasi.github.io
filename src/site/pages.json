@@ -1,11 +1,11 @@
 {
   "/": {
     "title": "Federico Brancasi | Research Engineer in Zürich",
-    "description": "Federico Brancasi is a research engineer at Microsoft in Zürich, working on AI in VS Code. Before that, machine learning research at CERN and ETH Zürich."
+    "description": "Federico Brancasi is a research engineer at Microsoft in Zürich, working on AI in VS Code and GitHub Copilot. He co-created Copilot Fusion, #1 on the Artificial Analysis Coding Agent Index in December 2026. Before that, machine learning research at CERN and ETH Zürich."
   },
   "/work": {
     "title": "Work | Federico Brancasi",
-    "description": "What Federico Brancasi has worked on: AI in VS Code at Microsoft, machine learning research at CERN and ETH Zürich, and selected projects, from a paper at EMNLP to a browser extension and a free book."
+    "description": "What Federico Brancasi has worked on: AI in VS Code and GitHub Copilot at Microsoft, including Copilot Fusion (#1 on the Artificial Analysis Coding Agent Index, December 2026), machine learning research at CERN and ETH Zürich, and selected projects, from a paper at EMNLP to a browser extension and a free book."
   },
   "/films": {
     "title": "Films | Federico Brancasi",
@@ -13,6 +13,6 @@
   },
   "/cv": {
     "title": "CV | Federico Brancasi",
-    "description": "The CV of Federico Brancasi, research engineer at Microsoft in Zürich: experience at Microsoft, CERN and ETH Zürich, education, projects, awards and skills. Two PDFs to download."
+    "description": "The CV of Federico Brancasi, research engineer at Microsoft in Zürich: experience at Microsoft, CERN and ETH Zürich, education, projects, talks (including a guest lecture at the University of St.Gallen), awards and skills. Two PDFs to download."
   }
 }

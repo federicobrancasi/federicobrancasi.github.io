@@ -84,7 +84,7 @@ const RAW_SECTIONS: (Omit<CvSectionData, 'items'> & { items: Omit<CvItem, 'mater
   },
   {
     id: 'awards',
-    label: 'Awards',
+    label: 'Talks and awards',
     items: achievementHighlights.map((entry) => ({
       key: entry.title,
       logos: logosForAward(entry.title),

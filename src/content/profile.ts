@@ -91,9 +91,10 @@ export const experienceEntries: ExperienceEntry[] = [
     period: 'February 2026 - Present',
     summary: [
       'At Microsoft, I work on many of the AI features in VS Code.',
+      'I co-created GitHub Copilot Fusion, which plans each coding task across models from several providers: one model solves it, a cheaper one drafts for a stronger one, or another model reviews the work.',
+      'I led the experiments on Fusion’s routing policy that took it to #1 on the Artificial Analysis Coding Agent Index in December 2026.',
       'I also improved performance and landed new features in the VS Code core repository, and built tools that help the team work faster with AI.',
-      'I also work on the GitHub Copilot runtime and the Copilot API, mainly on Copilot Fusion.',
-      'I co-authored HyDRA, the router behind Copilot Chat’s Auto mode in VS Code, accepted to EMNLP 2026.',
+      'I co-authored HyDRA, the router behind Copilot Chat’s Auto mode in VS Code, published at EMNLP 2026.',
     ],
   },
   {
@@ -172,6 +173,33 @@ export const educationEntries: EducationEntry[] = [
 
 export const projectEntries: ProjectEntry[] = [
   {
+    slug: 'copilot-fusion',
+    title: 'GitHub Copilot Fusion',
+    period: '2026',
+    category: 'Shipped product',
+    summary:
+      'Plans each coding task across models from several providers. #1 on the Artificial Analysis Coding Agent Index in December 2026, as Satya Nadella shared. I co-created it and led the experiments on its routing policy.',
+    role: 'Co-creator at Microsoft; led the experiments on its routing policy.',
+    challenge: 'No single model is best at every coding task, and the strongest ones cost the most.',
+    build: [
+      'For each request it picks a workflow: one model on its own, a cheaper model drafting with a quality gate that can hand the task to a stronger one, or a draft reviewed by a model from another family.',
+      'I led the experiments on the routing policy that decides which workflow and which models each task gets.',
+    ],
+    outcome: [
+      '#1 on the Artificial Analysis Coding Agent Index v2.1 in December 2026, scoring 60 at $4.13 per task, about a third of the cost per task of Claude Opus 5.5 in Claude Code.',
+      'Satya Nadella: “Copilot Fusion is now #1 on the Artificial Analysis Agent Index, delivering the highest quality of any coding agent tested, at up to 67% lower cost per task.”',
+    ],
+    stack: ['LLM routing', 'Model orchestration', 'Agent evaluation', 'Terminal-Bench', 'GitHub Copilot'],
+    links: [
+      { label: 'Satya Nadella on X', url: 'https://x.com/satyanadella/status/2128913324612219128' },
+      { label: 'Artificial Analysis Coding Agent Index', url: 'https://artificialanalysis.ai/agents/coding-agents' },
+      {
+        label: 'Project HydraFusion on the GitHub blog',
+        url: 'https://github.blog/ai-and-ml/github-copilot/project-hydrafusion-frontier-quality-via-multi-model-orchestration/',
+      },
+    ],
+  },
+  {
     slug: 'hydra-llm-router',
     title: 'HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous LLM Pools',
     period: '2026',
@@ -189,13 +217,13 @@ export const projectEntries: ProjectEntry[] = [
     outcome: [
       'Matches Claude Sonnet’s quality on SWE-Bench Verified at 54% lower cost, six times the savings of the previous router.',
       'Deployed to all VS Code Copilot Chat users, after an A/B test with close to a million users per arm.',
-      'Accepted to EMNLP 2026.',
+      'Published at EMNLP 2026 (Industry Track).',
     ],
     stack: ['LLM routing', 'ModernBERT', 'Evaluation', 'SWE-Bench', 'Python'],
     links: [
       {
         label: 'Paper',
-        url: 'https://arxiv.org/abs/2605.17106',
+        url: 'https://aclanthology.org/2026.emnlp-industry.82/',
       },
       {
         label: 'PDF',
@@ -403,6 +431,23 @@ export const projectEntries: ProjectEntry[] = [
       { label: 'Gallery', url: 'https://branca.si/ms-deck-studio/' },
     ],
   },
+  {
+    slug: 'nameplate',
+    title: 'nameplate',
+    period: '2026',
+    category: 'Open-source tool',
+    summary:
+      'Animated name banners for GitHub profile READMEs: a growing set of designs, each one self-contained SVG, built with your name and role by a GitHub Action or one command.',
+    role: 'Designed the banners and built the tool.',
+    challenge: 'An animated banner for a profile README usually means drawing and animating an SVG by hand.',
+    build: [
+      'A growing set of animated designs, each one self-contained SVG in a light and a dark version.',
+      'A GitHub Action or one command builds them with your name, your role and your links.',
+    ],
+    outcome: ['The banner on my own GitHub profile.'],
+    stack: ['SVG', 'Animation', 'Python', 'GitHub Actions'],
+    links: [{ label: 'GitHub repository', url: 'https://github.com/federicobrancasi/nameplate' }],
+  },
 ];
 
 export const resumeSkillGroups = [
@@ -522,11 +567,26 @@ export const resumeSkillGroups = [
   },
 ];
 
+/** Talks and awards, in the order the CV lists them. */
 export const achievementHighlights: AchievementEntry[] = [
+  {
+    title: 'Guest lecture, University of St.Gallen',
+    description:
+      '“Abundant intelligence, scarce trust: coding with AI agents”: how we build and review code with AI agents on the VS Code team, and what I learned along the way. Hosted by Dr. Luca Di Grazia, December 2026.',
+    year: '2026',
+    url: 'https://www.youtube.com/watch?v=hzTURDNQYeo',
+  },
   {
     title: 'Anthropic Claude 4 Hackathon London',
     description: 'Won the London hackathon in June 2025 by shipping a full-stack prototype under tight time constraints.',
     url: 'https://www.linkedin.com/posts/federicobrancasi_honored-to-have-been-selected-as-a-winner-activity-7344707397388570624-6gCj/',
+  },
+  {
+    title: 'Claude Code talk, Zurich',
+    description:
+      'Shared a practical Claude Code workflow with the Zurich community at an Anthropic Claude Code community event in October 2025: prompt engineering, subagents, MCP setup and AI coding workflows.',
+    year: '2025',
+    url: 'https://www.linkedin.com/posts/federicobrancasi_how-can-you-maximize-your-development-workflow-activity-7383781182938812416-86sU',
   },
   {
     title: 'AI Hackathon Munich',

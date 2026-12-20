@@ -9,7 +9,9 @@ import { Footer, Header } from '../shell';
 import '../work.css';
 
 const pad = (value: number) => String(value).padStart(2, '0');
-const HYDRA_URL = 'https://arxiv.org/abs/2605.17106';
+const HYDRA_URL = 'https://aclanthology.org/2026.emnlp-industry.82/';
+const FUSION_URL = 'https://x.com/satyanadella/status/2128913324612219128';
+const LECTURE_URL = 'https://www.youtube.com/watch?v=hzTURDNQYeo';
 
 /** What the focused badge's role was: next to the badges on desktop, under them on phones. */
 const RoleText: React.FC<{ badge: BadgeEntry; index: number }> = ({ badge, index }) => {
@@ -43,11 +45,23 @@ const RoleText: React.FC<{ badge: BadgeEntry; index: number }> = ({ badge, index
             </span>
           </p>
           <p className="avw-chips">
+            <span className="avw-chips-label">Fusion</span>
+            <a href={FUSION_URL} target="_blank" rel="noopener noreferrer">
+              #1 on Artificial Analysis · Satya Nadella ↗
+            </a>
+          </p>
+          <p className="avw-chips">
             <span className="avw-chips-label">Paper</span>
             <a href={HYDRA_URL} target="_blank" rel="noopener noreferrer">
               HyDRA · EMNLP 2026 ↗
             </a>
             <a href="#hydra-llm-router">The project</a>
+          </p>
+          <p className="avw-chips">
+            <span className="avw-chips-label">Talk</span>
+            <a href={LECTURE_URL} target="_blank" rel="noopener noreferrer">
+              University of St.Gallen ↗
+            </a>
           </p>
         </>
       ) : (

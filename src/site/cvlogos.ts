@@ -11,6 +11,7 @@ export type CvLogoId =
   | 'trento'
   | 'aalto'
   | 'elte'
+  | 'hsg'
   | 'imperial'
   | 'ielts'
   | 'aws'
@@ -40,6 +41,7 @@ export const CV_LOGOS: Record<CvLogoId, CvLogoInfo> = {
   trento: { src: '/logos/trento.webp', name: 'University of Trento', ratio: 1, c: '#c8102e', cd: '#ef5468', img: 'both', boost: 1.12 },
   aalto: { src: '/logos/aalto.svg', name: 'Aalto University', ratio: 170 / 127.1, c: '#000000', cd: '#ffcd00', img: 'light' },
   elte: { src: '/logos/elte.svg', name: 'Eötvös Loránd University', ratio: 330.188 / 101.102, c: '#1f3c71', cd: '#8aa8dc', img: 'light' },
+  hsg: { src: '/logos/hsg.svg', name: 'University of St.Gallen', ratio: 90.52 / 100.44, c: '#00802f', cd: '#5cc98a', img: 'light' },
   imperial: { src: '/logos/imperial.svg', name: 'Imperial College London', ratio: 394.333 / 108.667, c: '#003e74', cd: '#6fa6df', img: 'light' },
   ielts: { src: '/logos/ielts.svg', name: 'IELTS', ratio: 778.447 / 228.802, c: '#c8102e', cd: '#ef5468', img: 'light' },
   aws: { src: '/logos/aws.svg', name: 'Amazon Web Services', ratio: 300.96 / 180.247, c: '#232f3e', cd: '#ff9900', img: 'light' },
@@ -69,8 +71,10 @@ const BY_NAME: Record<string, CvLogoId> = {
   Google: 'google',
 };
 
-/** Who ran each award. */
+/** Who ran each award, or where each talk was. */
 const AWARDS: Record<string, CvLogoId[]> = {
+  'Guest lecture, University of St.Gallen': ['hsg'],
+  'Claude Code talk, Zurich': ['anthropic'],
   'Anthropic Claude 4 Hackathon London': ['anthropic'],
   'AI Hackathon Munich': ['openai', 'aws'],
   'Startup Lab': ['trento'],
@@ -79,6 +83,7 @@ const AWARDS: Record<string, CvLogoId[]> = {
 
 /** Where each project was built; my own are on GitHub (the Chrome extension with Chrome's icon too). */
 const PROJECTS: Record<string, CvLogoId[]> = {
+  'copilot-fusion': ['microsoft'],
   'hydra-llm-router': ['microsoft'],
   'quantdiff-mixed-precision-framework': ['cern'],
   'neural-anomaly-metric': ['cern'],

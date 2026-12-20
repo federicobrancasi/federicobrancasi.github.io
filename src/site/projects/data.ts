@@ -27,7 +27,7 @@ export interface ProjectTile {
 const TILES: Record<string, ProjectTile> = {
   'hydra-llm-router': {
     problem: 'Not every request needs the biggest model',
-    line: 'Sends each Copilot Chat request in VS Code to the cheapest model that can handle it: Claude Sonnet’s quality on SWE-Bench Verified at 54% lower cost. Deployed to all VS Code Copilot Chat users, and accepted to EMNLP 2026.',
+    line: 'Sends each Copilot Chat request in VS Code to the cheapest model that can handle it: Claude Sonnet’s quality on SWE-Bench Verified at 54% lower cost. Deployed to all VS Code Copilot Chat users, and published at EMNLP 2026.',
     at: 'microsoft',
   },
   'enhanced-file-explorer-chrome-extension': {
