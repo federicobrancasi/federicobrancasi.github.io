@@ -254,3 +254,17 @@
     min-height: 44px;
   }
 }
+
+/* A tile's title opens the project's own page (/work/<slug>). */
+.pv4-title-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+  transition: text-decoration-color 0.2s;
+}
+
+.pv4-title-link:hover {
+  text-decoration-color: var(--av-faint);
+}

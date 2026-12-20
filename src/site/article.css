@@ -1,0 +1,166 @@
+/* The text pages: How I can help (/help) and each project's page (/work/<slug>). One column, in the site's type. */
+
+.ar-main {
+  padding: calc(var(--av-top) + 72px) 0 96px;
+}
+
+.ar-back {
+  display: inline-block;
+  margin-bottom: 28px;
+  font-size: 13px;
+  color: var(--av-dim);
+  transition: color 0.2s;
+}
+
+.ar-back:hover {
+  color: var(--site-ink);
+}
+
+.ar-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.ar .av-lede {
+  margin: 28px 0 0;
+  text-wrap: pretty;
+}
+
+.ar-section {
+  margin-top: 64px;
+}
+
+.ar-section h2 {
+  margin: 0 0 18px;
+  font-family: var(--av-serif);
+  font-weight: 400;
+  font-size: clamp(28px, 3.2vw, 40px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--site-ink);
+}
+
+.ar-text {
+  max-width: 640px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--av-soft);
+}
+
+.ar-list {
+  display: grid;
+  gap: 10px;
+  max-width: 640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ar-list li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--av-soft);
+}
+
+.ar-list li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--av-faint);
+}
+
+.ar-list a {
+  color: inherit;
+}
+
+.ar-topics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.ar-topic h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--site-ink);
+}
+
+.ar-topic .ar-text + .av-link {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.ar-figure {
+  display: block;
+  margin: 48px 0 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--av-card);
+}
+
+.ar-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+.ar-figure:hover img {
+  transform: scale(1.015);
+}
+
+.ar-caption {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--av-dim);
+}
+
+.ar-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+.ar .pv-stack,
+.ar .pv-links {
+  margin-top: 22px;
+}
+
+.ar-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.ar-more a {
+  color: var(--av-soft);
+}
+
+@media (max-width: 760px) {
+  .ar-main {
+    padding-top: calc(var(--av-top) + 40px);
+  }
+
+  .ar-topics {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .ar-section {
+    margin-top: 52px;
+  }
+}

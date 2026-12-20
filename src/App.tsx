@@ -6,6 +6,8 @@ import Home from './site/pages/Home';
 const Work = lazy(() => import('./site/pages/Work'));
 const Films = lazy(() => import('./site/pages/Films'));
 const Cv = lazy(() => import('./site/pages/Cv'));
+const Help = lazy(() => import('./site/pages/Help'));
+const Project = lazy(() => import('./site/pages/Project'));
 const NotFound = lazy(() => import('./site/pages/NotFound'));
 
 /** The page's colors while its code loads. */
@@ -54,8 +56,10 @@ const App: React.FC = () => (
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/work" element={<Work />} />
+        <Route path="/work/:slug" element={<Project />} />
         <Route path="/films" element={<Films />} />
         <Route path="/cv" element={<Cv />} />
+        <Route path="/help" element={<Help />} />
         {MOVED.map(([from, to, hash]) => (
           <Route key={from} path={from} element={<Moved to={to} hash={hash} />} />
         ))}

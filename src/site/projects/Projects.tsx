@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { OrgLogo } from '../inline';
 import { PROJECTS } from './data';
 import { ProjectLinks, Stack } from './parts';
@@ -29,7 +30,11 @@ export const Projects: React.FC = () => (
           </p>
           <p className="pv4-kicker">The problem</p>
           <p className="pv4-big pv4-big--quote">{project.problem}</p>
-          <h3>{project.title}</h3>
+          <h3>
+            <Link to={`/work/${project.slug}`} className="pv4-title-link">
+              {project.title}
+            </Link>
+          </h3>
           <p className="av-body pv4-text">{project.line}</p>
           <Stack items={project.stack} max={size === 'small' ? 3 : 5} />
           <ProjectLinks project={project} className="pv4-links" />

@@ -21,6 +21,8 @@ export const CV_PICTURE: Picture = { pages: ['/cv/professional-1-700w.webp', '/c
 export const ZURICH_PICTURE: Picture = { gallery: Array.from({ length: 9 }, (_, index) => `/pictures/zurich-${index + 1}.webp`) };
 /** VS Code Insiders: Copilot Chat answering about this site's code, then the Agents window (scripts/pictures/vscode-shot.mjs). */
 export const VSCODE_PICTURE: Picture = { gallery: ['/pictures/vscode-chat.webp', '/pictures/vscode-agents.webp'], shape: 'wide' };
+/** The guest lecture at the University of St.Gallen (its YouTube thumbnail), for "how I can help with AI". */
+export const HELP_PICTURE: Picture = { src: '/pictures/st-gallen-lecture.webp', shape: 'landscape' };
 /** Every picture of the home sentence, loaded while the page is idle. */
 export const HOME_PICTURES: Picture[] = [
   badgePicture('microsoft'),
@@ -28,6 +30,7 @@ export const HOME_PICTURES: Picture[] = [
   badgePicture('eth'),
   ZURICH_PICTURE,
   VSCODE_PICTURE,
+  HELP_PICTURE,
   CV_PICTURE,
 ];
 

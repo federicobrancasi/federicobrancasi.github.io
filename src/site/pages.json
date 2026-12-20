@@ -14,5 +14,9 @@
   "/cv": {
     "title": "CV | Federico Brancasi",
     "description": "The CV of Federico Brancasi, research engineer at Microsoft in Zürich: experience at Microsoft, CERN and ETH Zürich, education, projects, talks (including a guest lecture at the University of St.Gallen), awards and skills. Two PDFs to download."
+  },
+  "/help": {
+    "title": "How I can help with AI | Federico Brancasi",
+    "description": "Federico Brancasi, research engineer on GitHub Copilot at Microsoft in Zürich and co-creator of Copilot Fusion, helps developers and engineering teams work with AI coding agents and spend less on AI models: talks, workshops and advice."
   }
 }

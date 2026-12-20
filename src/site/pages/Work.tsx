@@ -49,13 +49,14 @@ const RoleText: React.FC<{ badge: BadgeEntry; index: number }> = ({ badge, index
             <a href={FUSION_URL} target="_blank" rel="noopener noreferrer">
               #1 on Artificial Analysis · Satya Nadella ↗
             </a>
+            <Link to="/work/copilot-fusion">The project</Link>
           </p>
           <p className="avw-chips">
             <span className="avw-chips-label">Paper</span>
             <a href={HYDRA_URL} target="_blank" rel="noopener noreferrer">
               HyDRA · EMNLP 2026 ↗
             </a>
-            <a href="#hydra-llm-router">The project</a>
+            <Link to="/work/hydra-llm-router">The project</Link>
           </p>
           <p className="avw-chips">
             <span className="avw-chips-label">Talk</span>

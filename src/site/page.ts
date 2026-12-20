@@ -138,6 +138,13 @@ export function projectsFor(company: string): ProjectEntry[] {
   return (PROJECTS_BY_COMPANY[company] ?? []).flatMap((slug) => projectEntries.filter((project) => project.slug === slug));
 }
 
+/** A project's own page (/work/<slug>): its title and summary. scripts/static-pages.mjs writes the same into its HTML file. */
+export const projectPage = (project: ProjectEntry): PageMeta => ({
+  title: `${project.title} | Federico Brancasi`,
+  description: project.summary,
+  path: `/work/${project.slug}`,
+});
+
 /** A handful of posters for previews, the same ones every time. */
 const PREVIEW_TITLES = ['Arrival', 'Heat', 'Her', 'Parasite', 'The Lighthouse', 'Whiplash', 'Sicario', 'Oldboy'];
 const posterOf = (size: 'thumb' | 'large', title: string) => {

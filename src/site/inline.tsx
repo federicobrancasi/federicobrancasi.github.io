@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PREVIEW_THUMBS } from './page';
-import { CV_PICTURE, LOGOS, POSTERS, VSCODE_PICTURE, ZURICH_PICTURE, badgePicture, workPath, type Picture } from './data';
+import { CV_PICTURE, HELP_PICTURE, LOGOS, POSTERS, VSCODE_PICTURE, ZURICH_PICTURE, badgePicture, workPath, type Picture } from './data';
 import './inline.css';
 
 /**
@@ -140,6 +140,10 @@ export const Sentence: React.FC<{
     </h1>
     <p className={className ? `av-statement av-statement--second il-sentence ${className}` : 'av-statement av-statement--second il-sentence'}>
       On this site you'll also find{' '}
+      <SentenceLink to="/help" picture={HELP_PICTURE} onPicture={onPicture}>
+        how I can help with AI
+      </SentenceLink>
+      ,{' '}
       <SentenceLink to="/films" picture={POSTERS} onPicture={onPicture}>
         <PosterFan cycle={cycle} />
         my film list
