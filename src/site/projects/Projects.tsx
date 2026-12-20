@@ -8,14 +8,14 @@ import './projects.css';
 type Size = 'feature' | 'large' | 'small';
 
 /**
- * The selected projects as a bento: Fusion and HyDRA across the top, the two widest-reaching next, then threes. Each
- * tile starts from the problem it answers, then names the project and says, in one line with its numbers, what it
- * did. Its main tool sits faint in the corner.
+ * The selected projects as a bento: Copilot Fusion across the top, then the rest in threes. Each tile starts from the
+ * problem it answers, then names the project and says, in one line with its numbers, what it did. Its main tool sits
+ * faint in the corner.
  */
 export const Projects: React.FC = () => (
   <div className="pv4">
     {PROJECTS.map((project, index) => {
-      const size: Size = index < 2 ? 'feature' : index < 4 ? 'large' : 'small';
+      const size: Size = index === 0 ? 'feature' : 'small';
       return (
         <article key={project.slug} id={project.slug} className="pv4-tile" data-size={size}>
           <p className="pv-meta pv4-meta">
