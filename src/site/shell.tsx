@@ -22,7 +22,7 @@ export const ThemeSwitch: React.FC = () => {
   );
 };
 
-/** Name, the three pages and Dark · Light, as on the films page. */
+/** Name, the four pages and Dark · Light, as on the films page. */
 export const HeaderItems: React.FC = () => {
   const { pathname } = useLocation();
   return (
@@ -35,6 +35,7 @@ export const HeaderItems: React.FC = () => {
           ['work', 'Work'],
           ['films', 'Films'],
           ['cv', 'CV'],
+          ['help', 'How I can help'],
         ].map(([path, label]) => (
           <NavLink
             key={path}
