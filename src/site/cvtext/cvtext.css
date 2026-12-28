@@ -148,6 +148,13 @@ button.ct21-head {
 .ct21-logo .cvl-slot[data-count='2'] {
   --s: 23px;
 }
+.ct21-logo .cvl-slot[data-count='4'] {
+  --s: 15px;
+  --cap: 24px;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 7px 4px;
+}
 .ct21-main {
   grid-area: main;
   display: flex;
@@ -363,6 +370,11 @@ button.ct21-head {
   }
   .ct21-logo .cvl-slot[data-count='2'] {
     --s: 20px;
+  }
+  .ct21-logo .cvl-slot[data-count='4'] {
+    --s: 13px;
+    --cap: 20px;
+    gap: 6px 3px;
   }
   .ct21-wm .cvl-slot {
     --s: 110px;

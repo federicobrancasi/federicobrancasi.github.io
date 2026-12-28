@@ -131,37 +131,15 @@ export const experienceEntries: ExperienceEntry[] = [
 
 export const educationEntries: EducationEntry[] = [
   {
-    institution: 'ETH Zurich',
-    role: 'Master’s thesis',
+    institution: 'ETH Zurich, University of Trento, Eötvös Loránd University, Aalto University',
     degree: 'Master in Computer Science',
-    location: 'Zurich, Switzerland',
-    period: 'September 2023 - January 2026',
-    details: ['Master’s thesis on machine learning quantization.'],
-  },
-  {
-    institution: 'University of Trento',
-    degree: 'Master in Computer Science',
-    location: 'Trento, Italy',
-    period: 'September 2023 - January 2026',
+    location: 'Zurich, Trento, Budapest and Helsinki',
+    period: 'September 2023 - February 2026',
     details: [
-      'One of 200 students in Europe selected for the programme, studying in two countries: Trento and Budapest.',
-      'Student ambassador for the programme.',
+      'Graduated 110/110 cum laude. One of 200 students in Europe selected for the programme, studying across 4 cities.',
+      'Student ambassador, helping prospective students learn about the programme.',
+      'Data engineer at the ETH Entrepreneur Club, one of Europe’s most active student startup societies: 490+ startups supported, 45+ events and 6,500 event registrations a year.',
     ],
-  },
-  {
-    institution: 'Aalto University',
-    role: 'Summer school',
-    degree: 'Master in Computer Science',
-    location: 'Helsinki, Finland',
-    period: 'September 2023 - January 2026',
-    details: ['Summer school on smart cities.'],
-  },
-  {
-    institution: 'Eötvös Loránd University',
-    degree: 'Master in Computer Science',
-    location: 'Budapest, Hungary',
-    period: 'September 2023 - January 2026',
-    details: ['Studied in Budapest as part of the same programme.'],
   },
   {
     institution: 'University of Trento',
@@ -597,16 +575,21 @@ export const achievementHighlights: AchievementEntry[] = [
     url: 'https://www.youtube.com/watch?v=hzTURDNQYeo',
   },
   {
-    title: 'Anthropic Claude 4 Hackathon London',
-    description: 'Won the London hackathon in June 2025 by shipping a full-stack prototype under tight time constraints.',
-    url: 'https://www.linkedin.com/posts/federicobrancasi_honored-to-have-been-selected-as-a-winner-activity-7344707397388570624-6gCj/',
-  },
-  {
     title: 'Claude Code talk, Zurich',
     description:
       'Shared a practical Claude Code workflow with the Zurich community at an Anthropic Claude Code community event in October 2025: prompt engineering, subagents, MCP setup and AI coding workflows.',
     year: '2025',
     url: 'https://www.linkedin.com/posts/federicobrancasi_how-can-you-maximize-your-development-workflow-activity-7383781182938812416-86sU',
+  },
+  {
+    title: 'Anthropic Claude 4 Hackathon London',
+    description: 'Won the London hackathon in June 2025 by shipping a full-stack prototype under tight time constraints.',
+    url: 'https://www.linkedin.com/posts/federicobrancasi_honored-to-have-been-selected-as-a-winner-activity-7344707397388570624-6gCj/',
+  },
+  {
+    title: 'Microsoft Global Hackathon',
+    description:
+      'Placed third in the Agentic Enterprise Touchpoints challenge in October 2026 with Agent Collab: a team of AI agents with no manager. You give one goal; Claude, GPT and Gemini agents split the work, message each other and re-run each other’s results before trusting them.',
   },
   {
     title: 'AI Hackathon Munich',
@@ -675,7 +658,6 @@ export const certificationEntries: CertificationEntry[] = [
     title: 'Building RAG Agents with LLMs',
     issuer: 'NVIDIA',
     issued: 'June 2024',
-    credentialId: 'j2Df5LzUQ5SHZbV4YqnMKg',
   },
   {
     title: 'Kaggle Learn Courses',

@@ -64,14 +64,17 @@ const TILES: Record<string, ProjectTile> = {
   'pet-studio': {
     problem: 'Every new pet clip needed an animator',
     line: 'Ask an agent in chat and get a film, a reel, wallpapers or a new move for the VS Code pet, from its real sprites. It made the @code “Meet Blobby” video.',
+    at: 'microsoft',
   },
   'pr-studio': {
     problem: 'Big pull requests are slow to read cold',
     line: 'Paste a pull request link and an agent makes a short narrated video that explains it, every fact checked against the code. 100 seconds render in about 12.',
+    at: 'microsoft',
   },
   'ms-deck-studio': {
     problem: 'Good slides take hours by hand',
     line: 'Slides as plain data: one command builds a checked 16:9 PDF and PowerPoint with speaker notes, in the Microsoft look. An agent writes and draws them.',
+    at: 'microsoft',
   },
   nameplate: {
     problem: 'Animated banners are drawn by hand',

@@ -53,7 +53,7 @@ export const CV_FILES: CvFile[] = [
     pdf: '/Federico_Brancasi_Resume_Professional.pdf',
     pages: ['/cv/professional-1.webp', '/cv/professional-2.webp'],
     ratio: 1400 / 1980,
-    size: '175 KB',
+    size: '116 KB',
   },
   {
     id: 'standard',
@@ -61,8 +61,8 @@ export const CV_FILES: CvFile[] = [
     note: 'Plain single column, for application forms and ATS',
     pdf: '/Federico_Brancasi_Resume_Standard.pdf',
     pages: ['/cv/standard-1.webp', '/cv/standard-2.webp'],
-    ratio: 1400 / 1812,
-    size: '111 KB',
+    ratio: 1400 / 1980,
+    size: '42 KB',
   },
 ];
 

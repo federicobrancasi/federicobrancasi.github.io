@@ -76,6 +76,7 @@ const AWARDS: Record<string, CvLogoId[]> = {
   'Guest lecture, University of St.Gallen': ['hsg'],
   'Claude Code talk, Zurich': ['anthropic'],
   'Anthropic Claude 4 Hackathon London': ['anthropic'],
+  'Microsoft Global Hackathon': ['microsoft'],
   'AI Hackathon Munich': ['openai', 'aws'],
   'Startup Lab': ['trento'],
   'Industrial AI Challenge': ['trento'],
@@ -85,12 +86,16 @@ const AWARDS: Record<string, CvLogoId[]> = {
 const PROJECTS: Record<string, CvLogoId[]> = {
   'copilot-fusion': ['microsoft'],
   'hydra-llm-router': ['microsoft'],
+  'pet-studio': ['microsoft'],
+  'pr-studio': ['microsoft'],
+  'ms-deck-studio': ['microsoft'],
   'quantdiff-mixed-precision-framework': ['cern'],
   'neural-anomaly-metric': ['cern'],
   'deepquant-quantization-framework': ['eth'],
   'enhanced-file-explorer-chrome-extension': ['github', 'chrome'],
 };
 
-export const logosForName = (name: string): CvLogoId[] => (BY_NAME[name] ? [BY_NAME[name]] : []);
+/** The logos of one name, or of several with commas between them (the master's universities). */
+export const logosForName = (names: string): CvLogoId[] => names.split(', ').flatMap((name) => BY_NAME[name] ?? []);
 export const logosForAward = (title: string): CvLogoId[] => AWARDS[title] ?? [];
 export const logosForProject = (slug: string): CvLogoId[] => PROJECTS[slug] ?? ['github'];
