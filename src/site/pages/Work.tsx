@@ -139,6 +139,7 @@ const Work: React.FC = () => {
           name={null}
           continueBelow
           startAt={startAt}
+          focusOnTouch={false}
           onStageChange={onStageChange}
           onFocusChange={onFocusChange}
         >

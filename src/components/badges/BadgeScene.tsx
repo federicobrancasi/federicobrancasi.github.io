@@ -250,7 +250,12 @@ export interface BadgeSceneProps {
   onStageChange?: (badge: BadgeEntry, index: number) => void;
   /** Called when a badge is touched (clicked, tapped or grabbed). */
   onTouch?: (badge: BadgeEntry, index: number) => void;
-  /** Called when the badge in focus changes (the newest, or the one clicked or grabbed since it dropped in). */
+  /**
+   * Whether a clicked or grabbed badge takes the focus, with its room and labels (on by default). Off, they stay with
+   * the newest badge, and the others can still be grabbed and swung.
+   */
+  focusOnTouch?: boolean;
+  /** Called when the badge in focus changes (the newest, or with `focusOnTouch` the one touched since it dropped in). */
   onFocusChange?: (badge: BadgeEntry, index: number) => void;
   /** The wall's color in each color mode, instead of each badge's brand room ('transparent' shows the page). */
   wall?: Record<BadgeTheme, string>;
@@ -279,6 +284,7 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
   logos = true,
   paintPage = true,
   startAt = 0,
+  focusOnTouch = true,
   onStageChange,
   onTouch: onTouchProp,
   onFocusChange,
@@ -312,7 +318,8 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
   useWheelStepper(badges.length, firstStep, scrolling, continueBelow, continueAbove);
   // The room is the newest hanging badge's, so it changes as each badge drops in; when it follows the badges, it's
   // the one touched last instead, until the next one drops in or leaves.
-  const roomIndex = (roomMode === 'follow' ? touched : null) ?? activeCount - 1;
+  const focused = focusOnTouch ? touched : null;
+  const roomIndex = (roomMode === 'follow' ? focused : null) ?? activeCount - 1;
   const wall = wallOverride?.[theme] ?? badges[roomIndex].backdrop.rooms[theme].wall;
   useRoomChrome(theme, wall, paintPage);
   // A badge touched before the mode changed doesn't bring up its room afterwards.
@@ -387,9 +394,9 @@ export const BadgeScene: React.FC<BadgeSceneProps> = ({
     onStageChange?.(badges[activeCount - 1], activeCount - 1);
   }, [activeCount, onStageChange, badges]);
 
-  // The newest badge takes the labels (and the role's text); clicking or grabbing another one moves them there, with
-  // its room. Hovering changes nothing.
-  const shownFocus = Math.min(touched ?? activeCount - 1, activeCount - 1);
+  // The newest badge takes the labels (and the role's text); with `focusOnTouch`, clicking or grabbing another one
+  // moves them there, with its room. Hovering changes nothing.
+  const shownFocus = Math.min(focused ?? activeCount - 1, activeCount - 1);
   useEffect(() => {
     onFocusChange?.(badges[shownFocus], shownFocus);
   }, [shownFocus, onFocusChange, badges]);
