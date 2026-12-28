@@ -18,12 +18,53 @@ const SPEEDUP_MIN_PX = 6;
 /** How far (in pixels) a gesture must travel before it moves a badge: a deliberate swipe, not a touch. */
 const MIN_TRAVEL_PX = 90;
 /** After a step, another in the same direction waits this long, so a badge can drop in before the next one. */
-const COOLDOWN_MS = 700;
+export const COOLDOWN_MS = 700;
+/** Scrolling that goes on keeps its pace from one window to the next; a swipe's momentum loses about half of it. */
+const PACE_WINDOW_MS = 300;
+const STEADY_RATIO = 0.85;
+const STEADY_MIN_PX = 40;
 const LINE_HEIGHT_PX = 16;
 const DELTA_LINE = 1;
 const DELTA_PAGE = 2;
 
 export type WheelIntentEvent = Pick<WheelEvent, 'deltaY' | 'deltaMode' | 'timeStamp'>;
+
+function pixels(event: WheelIntentEvent): number {
+  return event.deltaMode === DELTA_LINE
+    ? event.deltaY * LINE_HEIGHT_PX
+    : event.deltaMode === DELTA_PAGE
+      ? event.deltaY * window.innerHeight
+      : event.deltaY;
+}
+
+/**
+ * For each event of a stream, whether someone is still scrolling (or swiped again), rather than a swipe's momentum
+ * fading out. Each event's distance counts as covered evenly since the one before, as browsers merge several into one.
+ */
+export function createSteadyCheck(): (event: WheelIntentEvent) => boolean {
+  // The distance scrolled up to each event, oldest first.
+  const points: { time: number; total: number }[] = [];
+  const totalAt = (time: number) => {
+    const next = points.findIndex((point) => point.time >= time);
+    if (next <= 0) {
+      return points[0].total;
+    }
+    const [from, to] = [points[next - 1], points[next]];
+    return from.total + ((to.total - from.total) * (time - from.time)) / (to.time - from.time);
+  };
+  return (event) => {
+    const now = event.timeStamp;
+    const total = (points[points.length - 1]?.total ?? 0) + Math.abs(pixels(event));
+    points.push({ time: now, total });
+    while (points.length > 2 && points[1].time <= now - 2 * PACE_WINDOW_MS) {
+      points.shift();
+    }
+    const middle = totalAt(now - PACE_WINDOW_MS);
+    const latest = total - middle;
+    const before = middle - totalAt(now - 2 * PACE_WINDOW_MS);
+    return latest >= STEADY_MIN_PX && latest >= before * STEADY_RATIO;
+  };
+}
 
 /**
  * Turns a stream of wheel events into discrete scroll intents: for each event it returns 1 (down),
@@ -61,12 +102,7 @@ export function createWheelIntent(): (event: WheelIntentEvent) => number {
   };
 
   return (event) => {
-    const delta =
-      event.deltaMode === DELTA_LINE
-        ? event.deltaY * LINE_HEIGHT_PX
-        : event.deltaMode === DELTA_PAGE
-          ? event.deltaY * window.innerHeight
-          : event.deltaY;
+    const delta = pixels(event);
     const magnitude = Math.abs(delta);
     const sign = Math.sign(delta);
     const interval = event.timeStamp - lastTime;
