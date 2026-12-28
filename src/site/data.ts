@@ -15,8 +15,11 @@ export function badgePicture(id: BadgeEntry['id']): Picture {
 }
 
 export const POSTERS: Picture = { posters: true };
+/** When the CVs last changed. It's in their files' addresses, so browsers don't show the old ones they saved: change it with every new PDF. */
+const CV_VERSION = '2026-12-28';
+export const cvFile = (path: string) => `${path}?v=${CV_VERSION}`;
 /** Both CVs' first pages, side by side. */
-export const CV_PICTURE: Picture = { pages: ['/cv/professional-1-700w.webp', '/cv/standard-1-700w.webp'] };
+export const CV_PICTURE: Picture = { pages: [cvFile('/cv/professional-1-700w.webp'), cvFile('/cv/standard-1-700w.webp')] };
 /** Nine photos of Zürich, its lake and its lights, landing like prints (scripts/pictures/build-pictures.sh lists their authors). */
 export const ZURICH_PICTURE: Picture = { gallery: Array.from({ length: 9 }, (_, index) => `/pictures/zurich-${index + 1}.webp`) };
 /** VS Code Insiders: Copilot Chat answering about this site's code, then the Agents window (scripts/pictures/vscode-shot.mjs). */
@@ -50,8 +53,8 @@ export const CV_FILES: CvFile[] = [
     id: 'professional',
     label: 'Designed',
     note: 'Laid out to be read, with links',
-    pdf: '/Federico_Brancasi_Resume_Professional.pdf',
-    pages: ['/cv/professional-1.webp', '/cv/professional-2.webp'],
+    pdf: cvFile('/Federico_Brancasi_Resume_Professional.pdf'),
+    pages: [cvFile('/cv/professional-1.webp'), cvFile('/cv/professional-2.webp')],
     ratio: 1400 / 1980,
     size: '116 KB',
   },
@@ -59,8 +62,8 @@ export const CV_FILES: CvFile[] = [
     id: 'standard',
     label: 'ATS-friendly',
     note: 'Plain single column, for application forms and ATS',
-    pdf: '/Federico_Brancasi_Resume_Standard.pdf',
-    pages: ['/cv/standard-1.webp', '/cv/standard-2.webp'],
+    pdf: cvFile('/Federico_Brancasi_Resume_Standard.pdf'),
+    pages: [cvFile('/cv/standard-1.webp'), cvFile('/cv/standard-2.webp')],
     ratio: 1400 / 1980,
     size: '42 KB',
   },

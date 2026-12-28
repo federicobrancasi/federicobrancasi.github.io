@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PREVIEW_THUMBS } from './page';
-import { CV_PICTURE, HELP_PICTURE, LOGOS, POSTERS, VSCODE_PICTURE, ZURICH_PICTURE, badgePicture, workPath, type Picture } from './data';
+import { CV_PICTURE, HELP_PICTURE, LOGOS, POSTERS, VSCODE_PICTURE, ZURICH_PICTURE, badgePicture, cvFile, workPath, type Picture } from './data';
 import './inline.css';
 
 /**
@@ -82,8 +82,8 @@ export const PosterFan: React.FC<{ cycle?: boolean; className?: string }> = ({ c
 /** Both CVs' first pages, small, as two sheets of paper. */
 export const CvThumb: React.FC<{ className?: string }> = ({ className }) => (
   <span className={className ? `il-cv ${className}` : 'il-cv'} aria-hidden="true">
-    <img src="/cv/professional-1-700w.webp" alt="" />
-    <img src="/cv/standard-1-700w.webp" alt="" />
+    <img src={cvFile('/cv/professional-1-700w.webp')} alt="" />
+    <img src={cvFile('/cv/standard-1-700w.webp')} alt="" />
   </span>
 );
 

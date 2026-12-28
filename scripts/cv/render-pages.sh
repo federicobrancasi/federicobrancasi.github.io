@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Renders each page of the two CV PDFs to a WebP image in public/cv, for the CV page's viewer (PDFs don't embed
-# on phones), at 1400 px and at 700 px for small screens. Run again whenever a PDF changes. Needs Ghostscript and ImageMagick.
+# on phones), at 1400 px and at 700 px for small screens. Run again whenever a PDF changes,
+# and set CV_VERSION in src/site/data.ts to that day. Needs Ghostscript and ImageMagick.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 tmp=$(mktemp -d)
